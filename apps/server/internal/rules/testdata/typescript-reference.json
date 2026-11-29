@@ -1,0 +1,3816 @@
+[
+  {
+    "name": "opening-0",
+    "fen": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvpbpbpbpbpbpbpbpbpypypsnsr/nbnp12opob/nqnp12opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp12cpcq/rbrp12cpcb/srsnppppwpwpwpwpwpwpwpwpgpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 1 w b CELNceln 0",
+    "legal": [
+      {
+        "from": 5,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 5,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 41,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 52,
+        "promotion": 0
+      },
+      {
+        "from": 21,
+        "to": 37,
+        "promotion": 0
+      },
+      {
+        "from": 21,
+        "to": 53,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 23,
+        "to": 39,
+        "promotion": 0
+      },
+      {
+        "from": 23,
+        "to": 55,
+        "promotion": 0
+      },
+      {
+        "from": 24,
+        "to": 40,
+        "promotion": 0
+      },
+      {
+        "from": 24,
+        "to": 56,
+        "promotion": 0
+      },
+      {
+        "from": 25,
+        "to": 41,
+        "promotion": 0
+      },
+      {
+        "from": 25,
+        "to": 57,
+        "promotion": 0
+      },
+      {
+        "from": 26,
+        "to": 42,
+        "promotion": 0
+      },
+      {
+        "from": 26,
+        "to": 58,
+        "promotion": 0
+      },
+      {
+        "from": 27,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 27,
+        "to": 59,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 5,
+      "to": 36,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvpbpbpbpbpbpbpbpbpypypsnsr/nbnp12opob/nqnp12opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp12cpcq/rbrp2wn9cpcb/srsnppppwpwpwpwpwpwpwpwpgpgpanar/sqsbprpnwr1wbwqwkwbwnwrgngrabaq",
+      "turn": 1,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 1,
+      "check": false,
+      "notation": "wNf1-e3"
+    }
+  },
+  {
+    "name": "opening-1",
+    "fen": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvpbpbpbpbpbpbpbpbpypypsnsr/nbnp12opob/nqnp12opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp8cpcq/rbrp12cpcb/srsnppppwp1wpwpwpwpwpwpgpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 2 w b CELNceln 1",
+    "legal": [
+      {
+        "from": 228,
+        "to": 196,
+        "promotion": 0
+      },
+      {
+        "from": 228,
+        "to": 212,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 197,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 213,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 198,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 231,
+        "to": 199,
+        "promotion": 0
+      },
+      {
+        "from": 231,
+        "to": 215,
+        "promotion": 0
+      },
+      {
+        "from": 232,
+        "to": 200,
+        "promotion": 0
+      },
+      {
+        "from": 232,
+        "to": 216,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 201,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 234,
+        "to": 202,
+        "promotion": 0
+      },
+      {
+        "from": 234,
+        "to": 218,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 203,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 212,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 219,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 228,
+      "to": 196,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvp1bpbpbpbpbpbpbpypypsnsr/nbnp12opob/nqnp2bp9opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp8cpcq/rbrp12cpcb/srsnppppwp1wpwpwpwpwpwpgpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq",
+      "turn": 0,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 2,
+      "check": false,
+      "notation": "bPe15-e13"
+    }
+  },
+  {
+    "name": "opening-2",
+    "fen": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvpbpbpbp1bpbpbpbpypypsnsr/nbnp12opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp8cpcq/rbrp12cpcb/srsnppppwp1wpwpwpwpwpwpgpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 1 w b CELNceln 2",
+    "legal": [
+      {
+        "from": 5,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 5,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 51,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 66,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 41,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 52,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 23,
+        "to": 39,
+        "promotion": 0
+      },
+      {
+        "from": 23,
+        "to": 55,
+        "promotion": 0
+      },
+      {
+        "from": 24,
+        "to": 40,
+        "promotion": 0
+      },
+      {
+        "from": 24,
+        "to": 56,
+        "promotion": 0
+      },
+      {
+        "from": 25,
+        "to": 41,
+        "promotion": 0
+      },
+      {
+        "from": 25,
+        "to": 57,
+        "promotion": 0
+      },
+      {
+        "from": 26,
+        "to": 42,
+        "promotion": 0
+      },
+      {
+        "from": 26,
+        "to": 58,
+        "promotion": 0
+      },
+      {
+        "from": 27,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 27,
+        "to": 59,
+        "promotion": 0
+      },
+      {
+        "from": 53,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 53,
+        "to": 69,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 5,
+      "to": 36,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvpbpbpbp1bpbpbpbpypypsnsr/nbnp12opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp8cpcq/rbrp2wn9cpcb/srsnppppwp1wpwpwpwpwpwpgpgpanar/sqsbprpnwr1wbwqwkwbwnwrgngrabaq",
+      "turn": 1,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 3,
+      "check": false,
+      "notation": "wNf1-e3"
+    }
+  },
+  {
+    "name": "opening-3",
+    "fen": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvpbpbpbp1bpbpbpbpypypsnsr/nbnp12opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp12cpcb/srsnppppwp1wpwpwpwp1wpgpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 2 w b CELNceln 3",
+    "legal": [
+      {
+        "from": 199,
+        "to": 183,
+        "promotion": 0
+      },
+      {
+        "from": 228,
+        "to": 196,
+        "promotion": 0
+      },
+      {
+        "from": 228,
+        "to": 212,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 197,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 213,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 198,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 232,
+        "to": 200,
+        "promotion": 0
+      },
+      {
+        "from": 232,
+        "to": 216,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 201,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 234,
+        "to": 202,
+        "promotion": 0
+      },
+      {
+        "from": 234,
+        "to": 218,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 203,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 212,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 141,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 156,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 171,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 186,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 201,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 216,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 247,
+        "to": 215,
+        "promotion": 0
+      },
+      {
+        "from": 247,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 219,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 199,
+      "to": 183,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvpbpbpbp1bpbpbpbpypypsnsr/nbnp12opob/nqnp12opoq/crcp5bp6rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp12cpcb/srsnppppwp1wpwpwpwp1wpgpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq",
+      "turn": 0,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 4,
+      "check": false,
+      "notation": "bPh13-h12"
+    }
+  },
+  {
+    "name": "opening-4",
+    "fen": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvp1bpbp1bpbpbpbpypypsnsr/nbnp2bp9opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp12cpcb/srsnppppwp1wpwpwpwp1wpgpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 1 w b CELNceln 4",
+    "legal": [
+      {
+        "from": 5,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 5,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 51,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 66,
+        "promotion": 0
+      },
+      {
+        "from": 9,
+        "to": 26,
+        "promotion": 0
+      },
+      {
+        "from": 9,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 9,
+        "to": 60,
+        "promotion": 0
+      },
+      {
+        "from": 9,
+        "to": 77,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 41,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 52,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 23,
+        "to": 39,
+        "promotion": 0
+      },
+      {
+        "from": 23,
+        "to": 55,
+        "promotion": 0
+      },
+      {
+        "from": 24,
+        "to": 40,
+        "promotion": 0
+      },
+      {
+        "from": 24,
+        "to": 56,
+        "promotion": 0
+      },
+      {
+        "from": 25,
+        "to": 41,
+        "promotion": 0
+      },
+      {
+        "from": 25,
+        "to": 57,
+        "promotion": 0
+      },
+      {
+        "from": 27,
+        "to": 26,
+        "promotion": 0
+      },
+      {
+        "from": 27,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 27,
+        "to": 59,
+        "promotion": 0
+      },
+      {
+        "from": 53,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 53,
+        "to": 69,
+        "promotion": 0
+      },
+      {
+        "from": 58,
+        "to": 57,
+        "promotion": 0
+      },
+      {
+        "from": 58,
+        "to": 74,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 5,
+      "to": 36,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvp1bpbp1bpbpbpbpypypsnsr/nbnp2bp9opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp2wn9cpcb/srsnppppwp1wpwpwpwp1wpgpgpanar/sqsbprpnwr1wbwqwkwbwnwrgngrabaq",
+      "turn": 1,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 5,
+      "check": false,
+      "notation": "wNf1-e3"
+    }
+  },
+  {
+    "name": "opening-5",
+    "fen": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvp1bpbp1bpbpbpbpypypsnsr/nbnp2bp9opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp12cpcb/srsnppppwp1wpwpwpwpwp1gpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 2 w b CELNceln 5",
+    "legal": [
+      {
+        "from": 199,
+        "to": 183,
+        "promotion": 0
+      },
+      {
+        "from": 212,
+        "to": 196,
+        "promotion": 0
+      },
+      {
+        "from": 212,
+        "to": 213,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 197,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 213,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 198,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 232,
+        "to": 200,
+        "promotion": 0
+      },
+      {
+        "from": 232,
+        "to": 216,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 201,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 234,
+        "to": 202,
+        "promotion": 0
+      },
+      {
+        "from": 234,
+        "to": 218,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 203,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 244,
+        "to": 228,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 141,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 156,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 171,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 186,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 201,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 216,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 247,
+        "to": 215,
+        "promotion": 0
+      },
+      {
+        "from": 247,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 219,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 199,
+      "to": 183,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvp1bpbp1bpbpbpbpypypsnsr/nbnp2bp9opob/nqnp12opoq/crcp5bp6rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp12cpcb/srsnppppwp1wpwpwpwpwp1gpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq",
+      "turn": 0,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 6,
+      "check": false,
+      "notation": "bPh13-h12"
+    }
+  },
+  {
+    "name": "opening-6",
+    "fen": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvp1bpbp2bpbpbpypypsnsr/nbnp2bp3bp5opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp12cpcb/srsnppppwp1wpwpwpwpwp1gpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 1 w b CELNceln 6",
+    "legal": [
+      {
+        "from": 5,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 5,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 51,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 66,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 41,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 27,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 59,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 75,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 91,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 107,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 123,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 139,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 52,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 23,
+        "to": 39,
+        "promotion": 0
+      },
+      {
+        "from": 23,
+        "to": 55,
+        "promotion": 0
+      },
+      {
+        "from": 24,
+        "to": 40,
+        "promotion": 0
+      },
+      {
+        "from": 24,
+        "to": 56,
+        "promotion": 0
+      },
+      {
+        "from": 25,
+        "to": 41,
+        "promotion": 0
+      },
+      {
+        "from": 25,
+        "to": 57,
+        "promotion": 0
+      },
+      {
+        "from": 26,
+        "to": 42,
+        "promotion": 0
+      },
+      {
+        "from": 53,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 53,
+        "to": 69,
+        "promotion": 0
+      },
+      {
+        "from": 58,
+        "to": 57,
+        "promotion": 0
+      },
+      {
+        "from": 58,
+        "to": 74,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 5,
+      "to": 36,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvp1bpbp2bpbpbpypypsnsr/nbnp2bp3bp5opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp2wn9cpcb/srsnppppwp1wpwpwpwpwp1gpgpanar/sqsbprpnwr1wbwqwkwbwnwrgngrabaq",
+      "turn": 1,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 7,
+      "check": false,
+      "notation": "wNf1-e3"
+    }
+  },
+  {
+    "name": "opening-7",
+    "fen": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvp1bpbp2bpbpbpypypsnsr/nbnp2bp3bp5opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp7wp4cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 2 w b CELNceln 7",
+    "legal": [
+      {
+        "from": 199,
+        "to": 183,
+        "promotion": 0
+      },
+      {
+        "from": 212,
+        "to": 196,
+        "promotion": 0
+      },
+      {
+        "from": 212,
+        "to": 213,
+        "promotion": 0
+      },
+      {
+        "from": 216,
+        "to": 200,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 197,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 213,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 198,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 201,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 234,
+        "to": 202,
+        "promotion": 0
+      },
+      {
+        "from": 234,
+        "to": 218,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 203,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 244,
+        "to": 228,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 247,
+        "to": 157,
+        "promotion": 0
+      },
+      {
+        "from": 247,
+        "to": 172,
+        "promotion": 0
+      },
+      {
+        "from": 247,
+        "to": 187,
+        "promotion": 0
+      },
+      {
+        "from": 247,
+        "to": 202,
+        "promotion": 0
+      },
+      {
+        "from": 247,
+        "to": 215,
+        "promotion": 0
+      },
+      {
+        "from": 247,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 247,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 247,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 130,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 147,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 164,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 181,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 198,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 215,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 232,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 199,
+      "to": 183,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvp1bpbp2bpbpbpypypsnsr/nbnp2bp3bp5opob/nqnp12opoq/crcp5bp6rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp7wp4cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq",
+      "turn": 0,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 8,
+      "check": false,
+      "notation": "bPh13-h12"
+    }
+  },
+  {
+    "name": "opening-8",
+    "fen": "aqabvrvnbrbnbb1bkbbbnbrynyrsbsq/aranvpvp1bpbp2bpbpbpypypsnsr/nbnp2bp3bp5opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp11bqpppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp7wp4cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 1 w b CELNceln 8",
+    "legal": [
+      {
+        "from": 5,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 5,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 51,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 66,
+        "promotion": 0
+      },
+      {
+        "from": 8,
+        "to": 25,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 27,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 59,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 75,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 91,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 107,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 123,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 139,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 52,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 23,
+        "to": 39,
+        "promotion": 0
+      },
+      {
+        "from": 23,
+        "to": 55,
+        "promotion": 0
+      },
+      {
+        "from": 24,
+        "to": 40,
+        "promotion": 0
+      },
+      {
+        "from": 24,
+        "to": 56,
+        "promotion": 0
+      },
+      {
+        "from": 26,
+        "to": 25,
+        "promotion": 0
+      },
+      {
+        "from": 26,
+        "to": 42,
+        "promotion": 0
+      },
+      {
+        "from": 41,
+        "to": 40,
+        "promotion": 0
+      },
+      {
+        "from": 41,
+        "to": 57,
+        "promotion": 0
+      },
+      {
+        "from": 53,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 53,
+        "to": 69,
+        "promotion": 0
+      },
+      {
+        "from": 58,
+        "to": 57,
+        "promotion": 0
+      },
+      {
+        "from": 58,
+        "to": 74,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 5,
+      "to": 36,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbb1bkbbbnbrynyrsbsq/aranvpvp1bpbp2bpbpbpypypsnsr/nbnp2bp3bp5opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp11bqpppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp2wn4wp4cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnwr1wbwqwkwbwnwrgngrabaq",
+      "turn": 1,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 9,
+      "check": false,
+      "notation": "wNf1-e3"
+    }
+  },
+  {
+    "name": "opening-9",
+    "fen": "aqabvrvnbrbnbb1bkbbbnbrynyrsbsq/aranvpvp1bpbp2bpbpbpypypsnsr/nbnp2bp3bp5opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp11bqpppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp6wp5cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 2 w b CELNceln 9",
+    "legal": [
+      {
+        "from": 157,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 45,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 55,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 61,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 72,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 77,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 89,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 93,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 106,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 109,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 123,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 125,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 140,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 141,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 149,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 150,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 151,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 152,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 153,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 154,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 155,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 156,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 172,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 173,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 187,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 189,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 202,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 205,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 221,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 247,
+        "promotion": 0
+      },
+      {
+        "from": 199,
+        "to": 183,
+        "promotion": 0
+      },
+      {
+        "from": 212,
+        "to": 196,
+        "promotion": 0
+      },
+      {
+        "from": 212,
+        "to": 213,
+        "promotion": 0
+      },
+      {
+        "from": 216,
+        "to": 200,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 197,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 213,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 198,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 201,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 234,
+        "to": 202,
+        "promotion": 0
+      },
+      {
+        "from": 234,
+        "to": 218,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 203,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 244,
+        "to": 228,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 247,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 130,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 147,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 164,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 181,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 198,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 215,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 232,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 157,
+      "to": 21,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbb1bkbbbnbrynyrsbsq/aranvpvp1bpbp2bpbpbpypypsnsr/nbnp2bp3bp5opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp6wp5cpcb/srsnppppwpbqwpwpwp1wp1gpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq",
+      "turn": 0,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 10,
+      "check": false,
+      "notation": "bQn10-f2"
+    }
+  },
+  {
+    "name": "opening-10",
+    "fen": "aqabvrvnbrbnbb1bkbbbnbrynyrsbsq/aranvpvp1bpbp2bp1bpypypsnsr/nbnp2bp3bp1bp3opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp11bqpppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp6wp5cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 1 w b CELNceln 10",
+    "legal": [
+      {
+        "from": 5,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 5,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 51,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 66,
+        "promotion": 0
+      },
+      {
+        "from": 8,
+        "to": 25,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 41,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 27,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 59,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 75,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 91,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 107,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 123,
+        "promotion": 0
+      },
+      {
+        "from": 11,
+        "to": 139,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 52,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 23,
+        "to": 39,
+        "promotion": 0
+      },
+      {
+        "from": 23,
+        "to": 55,
+        "promotion": 0
+      },
+      {
+        "from": 26,
+        "to": 25,
+        "promotion": 0
+      },
+      {
+        "from": 26,
+        "to": 42,
+        "promotion": 0
+      },
+      {
+        "from": 40,
+        "to": 56,
+        "promotion": 0
+      },
+      {
+        "from": 53,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 53,
+        "to": 69,
+        "promotion": 0
+      },
+      {
+        "from": 58,
+        "to": 57,
+        "promotion": 0
+      },
+      {
+        "from": 58,
+        "to": 74,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 5,
+      "to": 36,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbb1bkbbbnbrynyrsbsq/aranvpvp1bpbp2bp1bpypypsnsr/nbnp2bp3bp1bp3opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp11bqpppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wp3cpcq/rbrp2wn3wp5cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnwr1wbwqwkwbwnwrgngrabaq",
+      "turn": 1,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 11,
+      "check": false,
+      "notation": "wNf1-e3"
+    }
+  },
+  {
+    "name": "opening-11",
+    "fen": "aqabvrvnbrbnbb1bkbbbnbrynyrsbsq/aranvpvp1bpbp2bp1bpypypsnsr/nbnp2bp3bp1bp3opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp11bqpppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wpwr2cpcq/rbrp6wp5cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnwrwnwbwqwkwbwn1gngrabaq 2 w b CENceln 11",
+    "legal": [
+      {
+        "from": 157,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 45,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 55,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 61,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 72,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 77,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 89,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 93,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 106,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 109,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 123,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 125,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 140,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 141,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 149,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 150,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 151,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 152,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 153,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 154,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 155,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 156,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 172,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 173,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 187,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 189,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 202,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 205,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 221,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 157,
+        "to": 247,
+        "promotion": 0
+      },
+      {
+        "from": 199,
+        "to": 183,
+        "promotion": 0
+      },
+      {
+        "from": 212,
+        "to": 196,
+        "promotion": 0
+      },
+      {
+        "from": 212,
+        "to": 213,
+        "promotion": 0
+      },
+      {
+        "from": 216,
+        "to": 200,
+        "promotion": 0
+      },
+      {
+        "from": 218,
+        "to": 202,
+        "promotion": 0
+      },
+      {
+        "from": 218,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 197,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 213,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 198,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 201,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 203,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 234,
+        "promotion": 0
+      },
+      {
+        "from": 244,
+        "to": 228,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 247,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 130,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 147,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 164,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 181,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 189,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 198,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 204,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 215,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 234,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 232,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 157,
+      "to": 21,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbb1bkbbbnbrynyrsbsq/aranvpvp1bpbp2bp1bpypypsnsr/nbnp2bp3bp1bp3opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp4wpwr2cpcq/rbrp6wp5cpcb/srsnppppwpbqwpwpwp1wp1gpgpanar/sqsbprpnwrwnwbwqwkwbwn1gngrabaq",
+      "turn": 0,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 12,
+      "check": false,
+      "notation": "bQn10-f2"
+    }
+  },
+  {
+    "name": "opening-12",
+    "fen": "aqabvrvnbrbnbb1bkbbbnbrynyrsbsq/aranvpvp1bpbp2bp1bpypypsnsr/nbnp2bp3bp1bp3opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp1bq2wpwr2cpcq/rbrp6wp5cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnwrwnwbwqwkwbwn1gngrabaq 1 w b CENceln 12",
+    "legal": [
+      {
+        "from": 5,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 5,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 51,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 66,
+        "promotion": 0
+      },
+      {
+        "from": 8,
+        "to": 25,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 41,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 52,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 23,
+        "to": 39,
+        "promotion": 0
+      },
+      {
+        "from": 26,
+        "to": 25,
+        "promotion": 0
+      },
+      {
+        "from": 26,
+        "to": 42,
+        "promotion": 0
+      },
+      {
+        "from": 40,
+        "to": 55,
+        "promotion": 0
+      },
+      {
+        "from": 40,
+        "to": 56,
+        "promotion": 0
+      },
+      {
+        "from": 53,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 53,
+        "to": 69,
+        "promotion": 0
+      },
+      {
+        "from": 58,
+        "to": 57,
+        "promotion": 0
+      },
+      {
+        "from": 58,
+        "to": 74,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 11,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 27,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 60,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 61,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 75,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 91,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 107,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 123,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 139,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 155,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 171,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 187,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 5,
+      "to": 36,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbb1bkbbbnbrynyrsbsq/aranvpvp1bpbp2bp1bpypypsnsr/nbnp2bp3bp1bp3opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp3wp1bq2wpwr2cpcq/rbrp2wn3wp5cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnwr1wbwqwkwbwn1gngrabaq",
+      "turn": 1,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 13,
+      "check": false,
+      "notation": "wNf1-e3"
+    }
+  },
+  {
+    "name": "opening-13",
+    "fen": "aqabvrvnbrbnbb1bkbbbnbrynyrsbsq/aranvpvp1bpbp2bp1bpypypsnsr/nbnp2bp3bp1bp3opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp4wpbq2wpwr2cpcq/rbrp6wp5cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnwrwnwbwqwkwbwn1gngrabaq 2 w b CENceln 13",
+    "legal": [
+      {
+        "from": 55,
+        "to": 4,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 23,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 39,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 40,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 56,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 57,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 58,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 70,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 71,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 72,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 85,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 87,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 89,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 100,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 103,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 106,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 115,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 123,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 130,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 135,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 140,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 151,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 157,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 167,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 183,
+        "promotion": 0
+      },
+      {
+        "from": 199,
+        "to": 183,
+        "promotion": 0
+      },
+      {
+        "from": 212,
+        "to": 196,
+        "promotion": 0
+      },
+      {
+        "from": 212,
+        "to": 213,
+        "promotion": 0
+      },
+      {
+        "from": 216,
+        "to": 200,
+        "promotion": 0
+      },
+      {
+        "from": 218,
+        "to": 202,
+        "promotion": 0
+      },
+      {
+        "from": 218,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 197,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 213,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 198,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 201,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 203,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 234,
+        "promotion": 0
+      },
+      {
+        "from": 244,
+        "to": 228,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 247,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 130,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 147,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 164,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 181,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 189,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 198,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 204,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 215,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 249,
+        "to": 234,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 232,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 55,
+      "to": 4,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbb1bkbbbnbrynyrsbsq/aranvpvp1bpbp2bp1bpypypsnsr/nbnp2bp3bp1bp3opob/nqnp5bp6opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp4wp3wpwr2cpcq/rbrp6wp5cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnbqwnwbwqwkwbwn1gngrabaq",
+      "turn": 0,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 14,
+      "check": false,
+      "notation": "bQh4xe1"
+    }
+  },
+  {
+    "name": "opening-14",
+    "fen": "aqabvrvnbrbnbb1bk1bnbrynyrsbsq/aranvpvp1bpbp2bp1bpypypsnsr/nbnp2bp3bp1bp3opob/nqnp5bp6opoq/crcp11bbrprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp4wpbq2wpwr2cpcq/rbrp6wp5cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnwrwnwbwqwkwbwn1gngrabaq 1 w b CENceln 14",
+    "legal": [
+      {
+        "from": 5,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 5,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 51,
+        "promotion": 0
+      },
+      {
+        "from": 6,
+        "to": 66,
+        "promotion": 0
+      },
+      {
+        "from": 8,
+        "to": 25,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 41,
+        "promotion": 0
+      },
+      {
+        "from": 10,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 36,
+        "promotion": 0
+      },
+      {
+        "from": 20,
+        "to": 52,
+        "promotion": 0
+      },
+      {
+        "from": 22,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 23,
+        "to": 39,
+        "promotion": 0
+      },
+      {
+        "from": 26,
+        "to": 25,
+        "promotion": 0
+      },
+      {
+        "from": 26,
+        "to": 42,
+        "promotion": 0
+      },
+      {
+        "from": 40,
+        "to": 55,
+        "promotion": 0
+      },
+      {
+        "from": 40,
+        "to": 56,
+        "promotion": 0
+      },
+      {
+        "from": 54,
+        "to": 70,
+        "promotion": 0
+      },
+      {
+        "from": 58,
+        "to": 57,
+        "promotion": 0
+      },
+      {
+        "from": 58,
+        "to": 74,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 11,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 27,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 43,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 60,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 61,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 75,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 91,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 107,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 123,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 139,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 155,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 171,
+        "promotion": 0
+      },
+      {
+        "from": 59,
+        "to": 187,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 5,
+      "to": 36,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbb1bk1bnbrynyrsbsq/aranvpvp1bpbp2bp1bpypypsnsr/nbnp2bp3bp1bp3opob/nqnp5bp6opoq/crcp11bbrprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp4wpbq2wpwr2cpcq/rbrp2wn3wp5cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnwr1wbwqwkwbwn1gngrabaq",
+      "turn": 1,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 15,
+      "check": false,
+      "notation": "wNf1-e3"
+    }
+  },
+  {
+    "name": "opening-15",
+    "fen": "aqabvrvnbrbnbb1bk1bnbrynyrsbsq/aranvpvp1bpbp2bp1bpypypsnsr/nbnp2bp3bp1bp3opob/nqnp5bp6opoq/crcp11bbrprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp4wpbq2wpwr2cpcq/rbrp4wn1wp5cpcb/srsnppppwp1wpwpwp1wp1gpgpanar/sqsbprpnwr1wbwqwkwbwn1gngrabaq 2 w b CENceln 15",
+    "legal": [
+      {
+        "from": 55,
+        "to": 23,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 38,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 39,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 40,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 54,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 56,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 57,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 58,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 70,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 71,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 72,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 85,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 87,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 89,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 100,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 103,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 106,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 115,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 123,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 130,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 135,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 140,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 151,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 157,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 167,
+        "promotion": 0
+      },
+      {
+        "from": 55,
+        "to": 183,
+        "promotion": 0
+      },
+      {
+        "from": 189,
+        "to": 53,
+        "promotion": 0
+      },
+      {
+        "from": 189,
+        "to": 70,
+        "promotion": 0
+      },
+      {
+        "from": 189,
+        "to": 87,
+        "promotion": 0
+      },
+      {
+        "from": 189,
+        "to": 104,
+        "promotion": 0
+      },
+      {
+        "from": 189,
+        "to": 121,
+        "promotion": 0
+      },
+      {
+        "from": 189,
+        "to": 138,
+        "promotion": 0
+      },
+      {
+        "from": 189,
+        "to": 155,
+        "promotion": 0
+      },
+      {
+        "from": 189,
+        "to": 172,
+        "promotion": 0
+      },
+      {
+        "from": 189,
+        "to": 204,
+        "promotion": 0
+      },
+      {
+        "from": 189,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 189,
+        "to": 234,
+        "promotion": 0
+      },
+      {
+        "from": 189,
+        "to": 249,
+        "promotion": 0
+      },
+      {
+        "from": 199,
+        "to": 183,
+        "promotion": 0
+      },
+      {
+        "from": 212,
+        "to": 196,
+        "promotion": 0
+      },
+      {
+        "from": 212,
+        "to": 213,
+        "promotion": 0
+      },
+      {
+        "from": 216,
+        "to": 200,
+        "promotion": 0
+      },
+      {
+        "from": 218,
+        "to": 202,
+        "promotion": 0
+      },
+      {
+        "from": 218,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 197,
+        "promotion": 0
+      },
+      {
+        "from": 229,
+        "to": 213,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 198,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 230,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 201,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 233,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 203,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 235,
+        "to": 234,
+        "promotion": 0
+      },
+      {
+        "from": 244,
+        "to": 228,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 214,
+        "promotion": 0
+      },
+      {
+        "from": 245,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 246,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 231,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 247,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 249,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 217,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 219,
+        "promotion": 0
+      },
+      {
+        "from": 250,
+        "to": 232,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 55,
+      "to": 23,
+      "promotion": 0
+    },
+    "result": {
+      "board": "aqabvrvnbrbnbb1bk1bnbrynyrsbsq/aranvpvp1bpbp2bp1bpypypsnsr/nbnp2bp3bp1bp3opob/nqnp5bp6opoq/crcp11bbrprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp4wp3wpwr2cpcq/rbrp4wn1wp5cpcb/srsnppppwp1wpbqwp1wp1gpgpanar/sqsbprpnwr1wbwqwkwbwn1gngrabaq",
+      "turn": 0,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 16,
+      "check": true,
+      "notation": "bQh4xh2+"
+    }
+  },
+  {
+    "name": "king-step",
+    "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/16/16/16/1wk14/16 1 w b - 0",
+    "legal": [
+      {
+        "from": 17,
+        "to": 0,
+        "promotion": 0
+      },
+      {
+        "from": 17,
+        "to": 1,
+        "promotion": 0
+      },
+      {
+        "from": 17,
+        "to": 2,
+        "promotion": 0
+      },
+      {
+        "from": 17,
+        "to": 16,
+        "promotion": 0
+      },
+      {
+        "from": 17,
+        "to": 18,
+        "promotion": 0
+      },
+      {
+        "from": 17,
+        "to": 32,
+        "promotion": 0
+      },
+      {
+        "from": 17,
+        "to": 33,
+        "promotion": 0
+      },
+      {
+        "from": 17,
+        "to": 34,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 17,
+      "to": 0,
+      "promotion": 0
+    },
+    "result": {
+      "board": "8bk7/16/16/16/16/16/16/16/16/16/16/16/16/16/16/wk15",
+      "turn": 1,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 1,
+      "check": false,
+      "notation": "wKb2-a1"
+    }
+  },
+  {
+    "name": "pinned-queen",
+    "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/16/16/16/16/br3wq3wk7 1 w b - 0",
+    "legal": [
+      {
+        "from": 4,
+        "to": 5,
+        "promotion": 0
+      },
+      {
+        "from": 4,
+        "to": 6,
+        "promotion": 0
+      },
+      {
+        "from": 4,
+        "to": 7,
+        "promotion": 0
+      },
+      {
+        "from": 8,
+        "to": 7,
+        "promotion": 0
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "promotion": 0
+      },
+      {
+        "from": 8,
+        "to": 23,
+        "promotion": 0
+      },
+      {
+        "from": 8,
+        "to": 24,
+        "promotion": 0
+      },
+      {
+        "from": 8,
+        "to": 25,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 4,
+      "to": 5,
+      "promotion": 0
+    },
+    "result": {
+      "board": "8bk7/16/16/16/16/16/16/16/16/16/16/16/16/16/16/br4wq2wk7",
+      "turn": 1,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 1,
+      "check": false,
+      "notation": "wQe1-f1"
+    },
+    "intentionalGoOnly": [
+      {
+        "from": 4,
+        "to": 0,
+        "promotion": 0
+      },
+      {
+        "from": 4,
+        "to": 1,
+        "promotion": 0
+      },
+      {
+        "from": 4,
+        "to": 2,
+        "promotion": 0
+      },
+      {
+        "from": 4,
+        "to": 3,
+        "promotion": 0
+      }
+    ]
+  },
+  {
+    "name": "capture-controller",
+    "fen": "8bk7/16/6rq9/16/16/16/16/16/16/12bn3/16/11wp4/16/16/16/8wk7 2 w b - 0",
+    "legal": [
+      {
+        "from": 108,
+        "to": 75,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 232,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 233,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 247,
+        "promotion": 0
+      },
+      {
+        "from": 248,
+        "to": 249,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 108,
+      "to": 75,
+      "promotion": 0
+    },
+    "result": {
+      "board": "8bk7/16/6rq9/16/16/16/16/16/16/16/16/11bn4/16/16/16/8wk7",
+      "turn": 0,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 1,
+      "check": false,
+      "notation": "bNm7xl5"
+    }
+  },
+  {
+    "name": "chain-control",
+    "fen": "8bk7/16/5wq10/16/11bp4/5np4yp5/16/16/16/16/7gp8/16/16/16/16/8wk1vq5 1 w b - 0",
+    "legal": [
+      {
+        "from": 8,
+        "to": 23,
+        "promotion": 0
+      },
+      {
+        "from": 8,
+        "to": 24,
+        "promotion": 0
+      },
+      {
+        "from": 213,
+        "to": 165,
+        "promotion": 0
+      }
+    ],
+    "sample": {
+      "from": 8,
+      "to": 23,
+      "promotion": 0
+    },
+    "result": {
+      "board": "8bk7/16/5wq10/16/11bp4/5np4yp5/16/16/16/16/7gp8/16/16/16/7wk8/10vq5",
+      "turn": 1,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 1,
+      "check": false,
+      "notation": "wKi1-h2"
+    }
+  },
+  {
+    "name": "promotion",
+    "fen": "8bk7/16/16/16/16/16/16/16/16/16/7wp8/16/16/16/16/8wk7 1 w b - 0",
+    "legal": [
+      {
+        "from": 8,
+        "to": 7,
+        "promotion": 0
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "promotion": 0
+      },
+      {
+        "from": 8,
+        "to": 23,
+        "promotion": 0
+      },
+      {
+        "from": 8,
+        "to": 24,
+        "promotion": 0
+      },
+      {
+        "from": 8,
+        "to": 25,
+        "promotion": 0
+      },
+      {
+        "from": 87,
+        "to": 103,
+        "promotion": 2
+      },
+      {
+        "from": 87,
+        "to": 103,
+        "promotion": 3
+      },
+      {
+        "from": 87,
+        "to": 103,
+        "promotion": 4
+      },
+      {
+        "from": 87,
+        "to": 103,
+        "promotion": 5
+      },
+      {
+        "from": 87,
+        "to": 103,
+        "promotion": 6
+      }
+    ],
+    "sample": {
+      "from": 8,
+      "to": 7,
+      "promotion": 0
+    },
+    "result": {
+      "board": "8bk7/16/16/16/16/16/16/16/16/16/7wp8/16/16/16/16/7wk8",
+      "turn": 1,
+      "owned": [
+        1,
+        4
+      ],
+      "ply": 1,
+      "check": false,
+      "notation": "wKi1-h1"
+    }
+  }
+]

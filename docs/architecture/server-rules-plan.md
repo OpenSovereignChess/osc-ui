@@ -20,7 +20,7 @@ Do not begin the rules port or change gameplay behavior as part of that cleanup.
 | Phase | Scope | Complete |
 | --- | --- | --- |
 | 1 | SQLite-only persistence and tests | [x] |
-| 2 | Pure Go rules engine and correctness tests | [ ] |
+| 2 | Pure Go rules engine and correctness tests | [x] |
 | 3 | Authoritative move acceptance and durable position state | [ ] |
 | 4 | Online frontend consumes authoritative snapshots | [ ] |
 | 5 | Server-backed analysis and removal of TypeScript rules | [ ] |
@@ -45,6 +45,15 @@ Do not begin the rules port or change gameplay behavior as part of that cleanup.
   optimistic moves; server-backed analysis precedes WebAssembly.
 - No Redis, additional service, ORM, generic repository framework, or authoritative
   in-memory position cache is needed for this plan.
+- Phase 2 implements atomic defection-and-king-move in the pure engine now because
+  the own-color-square exception is validation-critical. Its protocol/UI workflow
+  remains for later phases. Opening color choice and draw/game lifecycle features
+  remain deferred. Complete engine state uses versioned JSON, not setup FEN.
+- The official expanded rules preserve castling eligibility after a stationary
+  defection. Rights track physical unmoved kings/rooks, including neutral rooks;
+  castling uses currently controlled eligible rooks. Specification-based fixes
+  and intentional TypeScript differences are documented in
+  `apps/server/internal/rules/README.md`.
 
 ## Starting point before Phase 1
 
@@ -106,27 +115,34 @@ a new rules/service boundary is introduced only when Phase 3 needs it.
 
 ## Phase 2 — Implement the pure Go rules engine
 
-- [ ] Create `apps/server/internal/rules`, independent of transport, users, and SQL.
-- [ ] Define position, pieces, ownership/control, and typed actions. Allow the model
+- [x] Create `apps/server/internal/rules`, independent of transport, users, and SQL.
+- [x] Define position, pieces, ownership/control, and typed actions. Allow the model
   to accommodate compound defection-and-king-move actions without implementing a
   general multi-step workflow system.
-- [ ] Implement setup, complete state serialization, movement/attacks, army control,
+- [x] Implement setup, complete state serialization, movement/attacks, army control,
   legal actions, application, castling, promotion, defection, notation, and status.
-- [ ] Prefer readable board representation and resulting-position king-safety
+- [x] Prefer readable board representation and resulting-position king-safety
   checks. Start with a 256-square array/bounded loops unless benchmarks justify
   bitboards or specialized pin/check optimizations.
-- [ ] Port useful TypeScript test scenarios; add specification-based tests from
+- [x] Port useful TypeScript test scenarios; add specification-based tests from
   `docs/game-rules.md` and the expanded official rules linked by the site.
-- [ ] Add validation-critical regression tests: mandatory promotion, new-king safety,
+- [x] Add validation-critical regression tests: mandatory promotion, new-king safety,
   control changes exposing check, defection legality, castling with controlled rooks,
   captured-rook rights, and malformed actions.
-- [ ] Use differential tests against TypeScript where behavior should agree. Document
+- [x] Use differential tests against TypeScript where behavior should agree. Document
   intentional differences: existing TypeScript behavior is not the specification.
-- [ ] Benchmark initial and representative midgame legal-action generation.
+- [x] Benchmark initial and representative midgame legal-action generation.
 
-**Exit:** a deterministic, tested engine suitable for authoritative validation.
+**Exit: [x]** a deterministic, tested engine suitable for authoritative validation.
 Do not call the port complete while it knowingly accepts illegal king exposure or
 incomplete promotion. Broader rule/product features can remain for Phase 6.
+
+Verified 2026-11-27: server tests/race detector/vet, specification regressions,
+21 checked-in TypeScript differential fixtures (with explicit pin-filter fixes),
+state/action fuzz smoke tests, and initial/midgame benchmarks. See
+`apps/server/internal/rules/README.md` for API, sources, differences, commands and
+baseline timings. No server acceptance, schema, protocol or frontend changes
+were made; online games are not yet rules-authoritative.
 
 ## Phase 3 — Make server move acceptance authoritative
 
@@ -214,3 +230,5 @@ not permission to ship knowingly illegal acceptance.
 | --- | --- | --- |
 | 2026-11-16 | Phase 1: SQLite-only persistence, explicit constructors, migrated tests and docs | `go test ./apps/server/...`; `go test -race ./apps/server/...`; regression tests in `httpapi/persistence_test.go` and `rooms/presence_test.go` |
 | 2026-11-16 | Phase 1 production smoke verification | Built `./apps/server/cmd/server`; temporary-file SQLite startup/shutdown, HTTP create/list with cookie recovery after process restart, invalid database path fails fast; real WebSocket two-player/observer joins, rejected moves, ordered broadcasts, and cookie/seat/history recovery after process restart all passed. |
+| 2026-11-27 | Phase 2: isolated pure Go rules engine, complete versioned state, typed/compound actions, specification and differential regressions | `go test ./apps/server/...`; `go test -race ./apps/server/...`; `go vet ./apps/server/...`; `internal/rules` tests and 21 regenerated TypeScript reference fixtures. |
+| 2026-11-27 | Phase 2 fuzz/benchmark verification | `FuzzDecode` and `FuzzAction`, five seconds each with four workers; `BenchmarkLegalActions` three runs: initial 109–111 µs/op, midgame 283–286 µs/op on linux/amd64 i9-12900K; details in `apps/server/internal/rules/README.md`. |

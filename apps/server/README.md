@@ -17,7 +17,10 @@ The web client will use the existing TypeScript rules engine for the first
 playable version. The server should validate message shape, room membership,
 turn ownership, and move sequence numbers, but it will not initially perform
 full Sovereign Chess move validation. Treat this mode as casual/untrusted until
-a Go rules implementation performs full move validation.
+the Go rules implementation is connected to transactional move acceptance in
+Phase 3. The isolated engine now exists in `internal/rules`; it is not yet used
+by the live acceptance path. See [engine API, rule sources, intentional TypeScript
+differences and benchmarks](internal/rules/README.md).
 
 ## Profile game list
 
@@ -48,7 +51,7 @@ internal/httpapi/    HTTP routes, health checks, websocket upgrade handlers
 internal/rooms/      live websocket presence and broadcasting
 internal/protocol/   JSON message envelopes and payloads
 internal/storage/    SQLite persistence for users, sessions, games, seats, moves
-internal/rules/      future Go rule validation
+internal/rules/      pure Go engine (not yet wired into move acceptance)
 ```
 
 Keep the server small and authoritative over room state. Avoid distributed
