@@ -80,7 +80,7 @@ func TestApplyMoveValidatesTurnAndSequence(t *testing.T) {
 	move, err := store.ApplyMove(
 		room.Code,
 		player1.UserID,
-		protocol.ClientMove{Seq: 1, Orig: "a2", Dest: "a3"},
+		protocol.ClientMove{Seq: 1, Orig: "e2", Dest: "e4"},
 	)
 	if err != nil {
 		t.Fatalf("apply move: %v", err)
@@ -107,27 +107,32 @@ func TestApplyMovePreservesTypedActions(t *testing.T) {
 	_, player1, _ := store.Join(room.Code, user1)
 	_, player2, _ := store.Join(room.Code, user2)
 
-	castle, err := store.ApplyMove(
-		room.Code,
-		player1.UserID,
-		protocol.ClientMove{Seq: 1, Kind: "castle", Orig: "i1", Dest: "j1"},
-	)
-	if err != nil {
-		t.Fatalf("apply castle: %v", err)
+	if _, err := store.ApplyMove(room.Code, player1.UserID, protocol.ClientMove{Seq: 1, Kind: "castle", Orig: "i1", Dest: "j1"}); err == nil {
+		t.Fatal("blocked castle accepted")
 	}
-	if castle.Kind != "castle" || castle.Orig != "i1" || castle.Dest != "j1" {
-		t.Fatalf("unexpected castle: %+v", castle)
+	for i, move := range []protocol.ClientMove{
+		{Seq: 1, Kind: "move", Orig: "l2", Dest: "l4"},
+		{Seq: 2, Kind: "move", Orig: "l15", Dest: "l13"},
+		{Seq: 3, Kind: "move", Orig: "l4", Dest: "l5"},
+		{Seq: 4, Kind: "move", Orig: "l13", Dest: "l12"},
+	} {
+		user := player1.UserID
+		if i%2 == 1 {
+			user = player2.UserID
+		}
+		if _, err := store.ApplyMove(room.Code, user, move); err != nil {
+			t.Fatal(err)
+		}
 	}
-
 	defect, err := store.ApplyMove(
 		room.Code,
-		player2.UserID,
-		protocol.ClientMove{Seq: 2, Kind: "defect", Color: "navy"},
+		player1.UserID,
+		protocol.ClientMove{Seq: 5, Kind: "defect", Color: "red"},
 	)
 	if err != nil {
 		t.Fatalf("apply defection: %v", err)
 	}
-	if defect.Kind != "defect" || defect.Color != "navy" {
+	if defect.Kind != "defect" || defect.Color != "red" {
 		t.Fatalf("unexpected defection: %+v", defect)
 	}
 
@@ -135,7 +140,7 @@ func TestApplyMovePreservesTypedActions(t *testing.T) {
 	if err != nil {
 		t.Fatalf("snapshot: %v", err)
 	}
-	if len(state.Moves) != 2 || state.Moves[1].Color != "navy" {
+	if len(state.Moves) != 5 || state.Moves[4].Color != "red" {
 		t.Fatalf("unexpected move history: %+v", state.Moves)
 	}
 }

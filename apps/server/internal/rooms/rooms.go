@@ -16,6 +16,8 @@ var (
 	ErrNotPlayer    = errors.New("observers cannot move")
 	ErrWrongTurn    = errors.New("wrong turn")
 	ErrBadSequence  = errors.New("bad sequence")
+	ErrLegacyGame   = errors.New("legacy game is read-only; create a new room")
+	ErrGameInactive = errors.New("game is not active")
 )
 
 type Repository interface {
@@ -28,9 +30,11 @@ type Repository interface {
 }
 
 type Store struct {
-	mu      sync.Mutex
-	repo    Repository
-	clients map[string]map[string]*Client
+	// Serialize commit-to-broadcast ordering. No durable state is cached here.
+	operations sync.Mutex
+	mu         sync.Mutex
+	repo       Repository
+	clients    map[string]map[string]*Client
 }
 
 type Room struct {
@@ -127,8 +131,36 @@ func (s *Store) Snapshot(code string, userID string) (protocol.RoomState, error)
 	return s.repo.Snapshot(context.Background(), normalizeCode(code), userID)
 }
 
+// SendSnapshot orders reconnect/refresh snapshots with committed broadcasts, so
+// a newly joined client cannot receive a stale snapshot after a newer move.
+func (s *Store) SendSnapshot(code, userID, clientID string) error {
+	s.operations.Lock()
+	defer s.operations.Unlock()
+	state, err := s.Snapshot(code, userID)
+	if err != nil {
+		return err
+	}
+	message, err := protocol.Encode(protocol.TypeRoomState, state)
+	if err != nil {
+		return err
+	}
+	s.Send(code, clientID, message)
+	return nil
+}
+
 func (s *Store) ApplyMove(code string, userID string, move protocol.ClientMove) (protocol.Move, error) {
-	return s.repo.ApplyMove(context.Background(), normalizeCode(code), userID, move)
+	s.operations.Lock()
+	defer s.operations.Unlock()
+	applied, err := s.repo.ApplyMove(context.Background(), normalizeCode(code), userID, move)
+	if err != nil {
+		return protocol.Move{}, err
+	}
+	message, err := protocol.Encode(protocol.TypeMoveApplied, applied)
+	if err != nil {
+		return protocol.Move{}, err
+	}
+	s.Broadcast(code, message)
+	return applied, nil
 }
 
 func (s *Store) Broadcast(code string, message []byte) {

@@ -6,7 +6,8 @@ export interface BoardPlayerTelemetry {
   readonly label: string;
   readonly currentRegime: PieceColor;
   readonly controlledRegimes: readonly PieceColor[];
-  readonly capturedPieces: readonly Piece[];
+  // Undefined means the complete capture history is unavailable.
+  readonly capturedPieces: readonly Piece[] | undefined;
 }
 
 export interface BoardTelemetry {
@@ -32,19 +33,19 @@ export function buildBoardTelemetry(
   position: Position,
   viewerSeat: OnlineSeat | undefined,
   turnStartedAt: number,
-  capturedPieces: Readonly<Record<Side, readonly Piece[]>>,
+  capturedPieces: Readonly<Record<Side, readonly Piece[]>> | undefined,
 ): BoardTelemetry {
   const players: Record<Side, BoardPlayerTelemetry> = {
     player1: playerTelemetry(
       position,
       "player1",
-      capturedPieces.player1,
+      capturedPieces?.player1,
       viewerSeat,
     ),
     player2: playerTelemetry(
       position,
       "player2",
-      capturedPieces.player2,
+      capturedPieces?.player2,
       viewerSeat,
     ),
   };
@@ -82,7 +83,7 @@ export function clockTextForPlayer(
 function playerTelemetry(
   position: Position,
   side: Side,
-  capturedPieces: readonly Piece[],
+  capturedPieces: readonly Piece[] | undefined,
   viewerSeat: OnlineSeat | undefined,
 ): BoardPlayerTelemetry {
   return {
@@ -95,6 +96,6 @@ function playerTelemetry(
           : "Player 2",
     currentRegime: position.board.ownedColorOf(side),
     controlledRegimes: [...position.board.controlledColorsOf(side)],
-    capturedPieces: [...capturedPieces],
+    capturedPieces: capturedPieces && [...capturedPieces],
   };
 }

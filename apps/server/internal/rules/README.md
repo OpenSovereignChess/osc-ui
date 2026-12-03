@@ -1,9 +1,9 @@
 # Pure Sovereign Chess engine
 
 `rules` is a deterministic value-based Go implementation for **two players**.
-It imports only the standard library. Phase 2 adds no handler, SQL, protocol or
-browser integration; the live server still accepts actions through its old
-shape/seat/turn/sequence checks until Phase 3.
+It imports only the standard library. Phase 2 added the pure engine; Phase 3
+connects it to transactional SQLite acceptance through `internal/gameops`, without
+adding transport or persistence dependencies to this package.
 
 ## API
 
@@ -108,8 +108,12 @@ than treating TypeScript as authoritative:
 - FEN/state/action parsing is strict; partial FENs and invalid analysis boards
   accepted by some TypeScript tests are not valid authoritative positions.
 
-These differences are not deployed to online games until the Phase 3/4
-compatibility and rollout work is done.
+Phase 3 deploys these authoritative validation fixes with a small rendering
+snapshot bridge: accepted positions and notation come from Go, never TS replay.
+TypeScript still supplies temporary legal hints, which may omit valid Go actions
+or suggest actions the server rejects; Phase 4 removes that discrepancy. Compound
+defection is still not exposed by the online action protocol. See the
+[rollout guide](../../../../docs/architecture/server-rules-rollout.md).
 
 ## Verification and baseline
 

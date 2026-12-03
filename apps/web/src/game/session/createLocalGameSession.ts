@@ -2,6 +2,8 @@ import { createMemo, createSignal } from "solid-js";
 import type { SetStoreFunction } from "solid-js/store";
 import {
   squareFromName,
+  Setup,
+  SovereignChess,
   type Piece,
   type Position,
   type Role,
@@ -50,7 +52,10 @@ export function createLocalGameSession(
   const createInitialRulesPosition =
     options.initialRulesPosition ?? initialRulesPosition;
   let rulesPosition = createInitialRulesPosition();
-  let capturedPieces: Record<Side, Piece[]> = { player1: [], player2: [] };
+  let capturedPieces: Record<Side, Piece[]> | undefined = {
+    player1: [],
+    player2: [],
+  };
   const now = options.now ?? Date.now;
   let currentTurnStartedAt = now();
   const [history, setHistory] = createSignal<SessionHistoryMove[]>([]);
@@ -103,10 +108,17 @@ export function createLocalGameSession(
   ): types.Key[] | undefined {
     const movingSide = rulesPosition.turn;
     const capturedPiece = capturedPieceForAction(rulesPosition, move);
-    const result = applyRulesAction(rulesPosition, move);
+    // Online acceptance is authoritative. Do not ask the temporary TS engine
+    // to validate or execute a Go action (notably castles and regime changes).
+    const result = move.position
+      ? {
+          position: SovereignChess.fromSetup(Setup.parseFen(move.position.fen)),
+          san: move.notation ?? "",
+        }
+      : applyRulesAction(rulesPosition, move);
     rulesPosition = result.position;
     setHistory((current) => [...current, { san: result.san }]);
-    if (capturedPiece) {
+    if (capturedPiece && capturedPieces) {
       capturedPieces = {
         ...capturedPieces,
         [movingSide]: [...capturedPieces[movingSide], capturedPiece],
@@ -202,7 +214,25 @@ export function createLocalGameSession(
 
   return {
     applyServerMove: applyRulesMove,
-    applyServerMoves: (moves: readonly SessionAction[]) => {
+    applyServerMoves: (
+      moves: readonly SessionAction[],
+      position?: { fen: string },
+    ) => {
+      if (position) {
+        rulesPosition = SovereignChess.fromSetup(Setup.parseFen(position.fen));
+        // Setup snapshots do not include capture history. Do not present later
+        // captures as a complete list after restoring a game in progress.
+        capturedPieces =
+          rulesPosition.ply === 0 ? { player1: [], player2: [] } : undefined;
+        setHistory(moves.map((move) => ({ san: move.notation ?? "" })));
+        resetTurnStartedAt();
+        markRulesChanged();
+        const last = moves.at(-1);
+        syncRulesState(
+          last && "orig" in last ? [last.orig, last.dest] : undefined,
+        );
+        return;
+      }
       rulesPosition = createInitialRulesPosition();
       capturedPieces = { player1: [], player2: [] };
       setHistory([]);

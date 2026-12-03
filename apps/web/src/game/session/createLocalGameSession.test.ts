@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { Setup, SovereignChess, squareName, type Position } from "@osc/rules";
 import { defaults } from "../state/state.ts";
 import { createLocalGameSession } from "./createLocalGameSession.ts";
-import { initialRulesPosition } from "./rulesPosition.ts";
+import { applyRulesAction, initialRulesPosition } from "./rulesPosition.ts";
 import type { LocalGameSession, SessionAction, SessionMove } from "./types.ts";
 import { handleServerMessage, type RoomInfo } from "../play/PlayMain.tsx";
 import type { RoomMove, Seat } from "../online/protocol.ts";
@@ -43,6 +43,84 @@ test("session telemetry records captures and rebuilds them during replay", () =>
     },
     () => 0,
     immediateCapturePosition,
+  );
+});
+
+test("snapshot recovery marks capture history unavailable, including after later captures", () => {
+  const before = SovereignChess.fromSetup(
+    Setup.parseFen(
+      "8bk7/16/16/16/9br6/16/9bq6/16/16/9wq6/16/16/16/16/16/8wk7 1 w b - 0",
+    ),
+  );
+  const capture: SessionAction = { kind: "move", orig: "j7", dest: "j10" };
+  const afterCapture = applyRulesAction(before, capture);
+  const move = {
+    ...capture,
+    position: { fen: afterCapture.position.fen },
+    notation: afterCapture.san,
+  };
+  const reply: SessionAction = { kind: "move", orig: "i16", dest: "h16" };
+  const afterReply = applyRulesAction(afterCapture.position, reply);
+  const secondCapture: SessionAction = {
+    kind: "move",
+    orig: "j10",
+    dest: "j12",
+  };
+  const afterSecondCapture = applyRulesAction(
+    afterReply.position,
+    secondCapture,
+  );
+
+  withSession(
+    (session) => {
+      session.applyServerMoves([], { fen: before.fen });
+      expect(
+        session.getBoardTelemetry().players.player1.capturedPieces,
+      ).toEqual([]);
+      expect(session.applyServerMove(move)).toBe(true);
+      expect(
+        session.getBoardTelemetry().players.player1.capturedPieces,
+      ).toEqual([{ color: "black", role: "queen" }]);
+
+      session.applyServerMoves([move], move.position);
+      expect(
+        session.getBoardTelemetry().players.player1.capturedPieces,
+      ).toBeUndefined();
+      expect(
+        session.getBoardTelemetry().players.player2.capturedPieces,
+      ).toBeUndefined();
+      expect(
+        session.applyServerMove({
+          ...reply,
+          position: { fen: afterReply.position.fen },
+          notation: afterReply.san,
+        }),
+      ).toBe(true);
+      expect(
+        session.applyServerMove({
+          ...secondCapture,
+          position: { fen: afterSecondCapture.position.fen },
+          notation: afterSecondCapture.san,
+        }),
+      ).toBe(true);
+      expect(
+        session.getBoardTelemetry().players.player1.capturedPieces,
+      ).toBeUndefined();
+
+      session.applyServerMoves([], { fen: before.fen });
+      expect(
+        session.getBoardTelemetry().players.player1.capturedPieces,
+      ).toEqual([]);
+      expect(
+        session.getBoardTelemetry().players.player2.capturedPieces,
+      ).toEqual([]);
+      expect(session.applyServerMove(move)).toBe(true);
+      expect(
+        session.getBoardTelemetry().players.player1.capturedPieces,
+      ).toEqual([{ color: "black", role: "queen" }]);
+    },
+    undefined,
+    () => before,
   );
 });
 

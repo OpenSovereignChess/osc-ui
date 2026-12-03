@@ -50,7 +50,7 @@ func TestSQLiteListActiveGames(t *testing.T) {
 	if _, err := db.db.ExecContext(ctx, `UPDATE games SET status = 'completed' WHERE room_code = 'FINISHED'`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.ApplyMove(ctx, "PLAYING", creator, protocol.ClientMove{Seq: 1, Orig: "a2", Dest: "a3"}); err != nil {
+	if _, err := db.ApplyMove(ctx, "PLAYING", creator, protocol.ClientMove{Seq: 1, Orig: "e2", Dest: "e4"}); err != nil {
 		t.Fatal(err)
 	}
 	// Reopening proves discovery is based on persistence, not live clients.

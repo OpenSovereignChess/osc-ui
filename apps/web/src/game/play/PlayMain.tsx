@@ -286,7 +286,8 @@ function PlayRoomConnection(props: {
         message: (message) => {
           handleServerMessage(message, {
             applyMove: (move) => session.applyServerMove(move),
-            applyMoves: (moves) => session.applyServerMoves(moves),
+            applyMoves: (moves, position) =>
+              session.applyServerMoves(moves, position),
             setError: props.setError,
             setInfo: props.setRoomInfo,
             setSeat: (seat) => session.setOnlineSeat(seat),
@@ -346,7 +347,10 @@ export function handleServerMessage(
   message: ServerMessage,
   handlers: {
     applyMove: (move: RoomMove) => boolean;
-    applyMoves: (moves: readonly RoomMove[]) => void;
+    applyMoves: (
+      moves: readonly RoomMove[],
+      position?: { fen: string },
+    ) => void;
     setError: (message: string | undefined) => unknown;
     setInfo: ValueSetter<RoomInfo>;
     setSeat: (seat: Seat) => void;
@@ -388,13 +392,23 @@ export function handleServerMessage(
 function applyRoomState(
   state: RoomState,
   handlers: {
-    applyMoves: (moves: readonly RoomMove[]) => void;
+    setError: (message: string | undefined) => unknown;
+    applyMoves: (
+      moves: readonly RoomMove[],
+      position?: { fen: string },
+    ) => void;
     setInfo: ValueSetter<RoomInfo>;
     setSeat: (seat: Seat) => void;
   },
 ): void {
-  handlers.setSeat(state.you.seat);
-  handlers.applyMoves(state.moves ?? []);
+  handlers.setSeat(state.readOnlyReason ? "observer" : state.you.seat);
+  if (state.readOnlyReason) handlers.setError(state.readOnlyReason);
+  // Unvalidated legacy histories are preserved by the server, not replayed as
+  // though they were legal authoritative games.
+  handlers.applyMoves(
+    state.readOnlyReason ? [] : (state.moves ?? []),
+    state.position,
+  );
   handlers.setInfo({
     code: state.roomCode,
     role: state.you.seat,

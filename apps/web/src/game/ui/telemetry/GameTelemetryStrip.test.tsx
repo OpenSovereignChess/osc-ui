@@ -32,4 +32,26 @@ test("renders board-area player telemetry without placeholder metadata", () => {
   expect(html).not.toContain("Avatar");
   expect(html).not.toContain("Rating");
   expect(html).not.toContain("Material");
+  expect(html).not.toContain("Captures unavailable");
 });
+
+test.each([true, false])(
+  "distinguishes unavailable capture history from an empty list (%s)",
+  (unavailable) => {
+    const html = renderToString(() => (
+      <GameTelemetryStrip
+        clock="0:00"
+        player={{
+          side: "player1",
+          label: "Player 1",
+          currentRegime: "white",
+          controlledRegimes: [],
+          capturedPieces: unavailable ? undefined : [],
+        }}
+      />
+    ));
+
+    expect(html.includes("Captures unavailable")).toBe(unavailable);
+    expect(html).not.toContain("captured-piece piece");
+  },
+);

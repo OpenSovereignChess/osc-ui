@@ -50,16 +50,14 @@ Checklist from the review of the SQLite/session/room persistence changes.
   - Embedded SQL strings are acceptable and idiomatic for a small Go `database/sql` service.
   - Avoid letting SQL leak into HTTP, websocket, or room-presence layers.
 
-- [ ] Consider versioned migrations once schema changes become frequent.
-  - `CREATE TABLE IF NOT EXISTS` in startup code is fine for the first small schema.
-  - Later, use migration files/tooling to handle schema evolution safely.
+- [x] Consider versioned migrations once schema changes become frequent.
+  - Phase 3 adds transactional `PRAGMA user_version` migration to schema 2 before accepting authoritative moves, including preservation/read-only handling of legacy games.
 
 - [ ] Use named query constants for longer or reused SQL statements.
   - This can improve readability without adding a heavy abstraction.
 
-- [ ] Avoid parsing SQLite error strings for constraint handling.
-  - Current `mapConstraintToBadSequence` checks whether the error text contains `"constraint"`.
-  - Prefer inspecting driver-specific SQLite error codes and mapping only expected unique/primary-key conflicts.
+- [x] Avoid parsing SQLite error strings for constraint handling.
+  - Phase 3 removes `mapConstraintToBadSequence`. Revision conflicts are checked under an immediate transaction; unexpected insertion/constraint failures remain storage errors rather than being mislabeled as sequence errors.
 
 - [ ] Handle random ID generation errors.
   - Current `prefixedID` ignores `rand.Read` errors.
@@ -73,8 +71,7 @@ Checklist from the review of the SQLite/session/room persistence changes.
 
 - [x] Remove duplicated acceptance logic between memory and SQLite repositories.
   - Phase 1 of `docs/architecture/server-rules-plan.md` removes the memory game/session backends and implicit constructor defaults; durable behavior is tested against SQLite.
-  - `SQLite.ApplyMove` remains the single acceptance path for membership, turn, sequence, and unchanged action-shape checks.
-  - Full Sovereign Chess legality and a rules/service boundary remain future work (Phases 2–3), not part of this cleanup.
+  - Phase 1 kept action-shape behavior unchanged. Phase 2 subsequently added the pure engine; Phase 3 connects `internal/gameops` to the single `SQLite.ApplyMove` transaction for authoritative legality, complete state and history persistence.
 
 - [ ] Clarify the responsibility of `rooms.Store`.
   - It currently mixes live websocket client management with repository-mediated game state.

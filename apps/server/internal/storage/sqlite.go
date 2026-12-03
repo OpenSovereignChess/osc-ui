@@ -5,13 +5,17 @@ import (
 	"crypto/rand"
 	"database/sql"
 	"encoding/base32"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"strings"
 	"time"
 
+	"github.com/opensovereignchess/osc-ui/apps/server/internal/gameops"
 	"github.com/opensovereignchess/osc-ui/apps/server/internal/protocol"
 	"github.com/opensovereignchess/osc-ui/apps/server/internal/rooms"
+	"github.com/opensovereignchess/osc-ui/apps/server/internal/rules"
 	_ "modernc.org/sqlite"
 )
 
@@ -20,7 +24,18 @@ type SQLite struct {
 }
 
 func OpenSQLite(path string) (*SQLite, error) {
-	db, err := sql.Open("sqlite", path)
+	// Reserve the writer before reading a revision, including across independent
+	// connections. A competing submission then observes the committed revision
+	// rather than failing a deferred-transaction upgrade with SQLITE_BUSY.
+	name, query, _ := strings.Cut(path, "?")
+	params, err := url.ParseQuery(query)
+	if err != nil {
+		return nil, err
+	}
+	params.Set("_txlock", "immediate")
+	params.Add("_pragma", "foreign_keys(1)")
+	params.Add("_pragma", "busy_timeout(5000)")
+	db, err := sql.Open("sqlite", name+"?"+params.Encode())
 	if err != nil {
 		return nil, err
 	}
@@ -38,10 +53,28 @@ func (s *SQLite) Close() error {
 }
 
 func (s *SQLite) init(ctx context.Context) error {
+	for _, pragma := range []string{`PRAGMA journal_mode = WAL`, `PRAGMA foreign_keys = ON`, `PRAGMA busy_timeout = 5000`} {
+		if _, err := s.db.ExecContext(ctx, pragma); err != nil {
+			return err
+		}
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer rollback(tx)
+	var version int
+	if err := tx.QueryRowContext(ctx, `PRAGMA user_version`).Scan(&version); err != nil {
+		return err
+	}
+	if version > 2 {
+		return fmt.Errorf("unsupported database schema version %d", version)
+	}
+	if version == 2 {
+		return tx.Commit()
+	}
+	// Version 0 is the original unversioned schema. Preserve every existing row.
 	statements := []string{
-		`PRAGMA journal_mode = WAL`,
-		`PRAGMA foreign_keys = ON`,
-		`PRAGMA busy_timeout = 5000`,
 		`CREATE TABLE IF NOT EXISTS users (
 			id TEXT PRIMARY KEY,
 			kind TEXT NOT NULL,
@@ -90,11 +123,17 @@ func (s *SQLite) init(ctx context.Context) error {
 		)`,
 	}
 	for _, statement := range statements {
-		if _, err := s.db.ExecContext(ctx, statement); err != nil {
+		if _, err := tx.ExecContext(ctx, statement); err != nil {
 			return err
 		}
 	}
-	return nil
+	if err := migratePositions(ctx, tx); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `PRAGMA user_version = 2`); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func (s *SQLite) CreateAnonymousSession(ctx context.Context, tokenHash string) (string, error) {
@@ -149,9 +188,9 @@ func (s *SQLite) CreateGame(ctx context.Context, roomCode string, createdByUserI
 	now := nowString()
 	code := normalizeCode(roomCode)
 	result, err := s.db.ExecContext(ctx, `
-		INSERT OR IGNORE INTO games (id, room_code, status, turn_seat, seq, created_by_user_id, created_at, updated_at)
-		VALUES (?, ?, 'active', ?, 0, ?, ?, ?)
-	`, prefixedID("gam"), code, protocol.SeatPlayer1, createdByUserID, now, now)
+		INSERT OR IGNORE INTO games (id, room_code, status, turn_seat, seq, created_by_user_id, created_at, updated_at, current_state)
+		VALUES (?, ?, 'active', ?, 0, ?, ?, ?, ?)
+	`, prefixedID("gam"), code, protocol.SeatPlayer1, createdByUserID, now, now, initialState())
 	if err != nil {
 		return nil, err
 	}
@@ -253,10 +292,17 @@ func (s *SQLite) ClaimSeat(ctx context.Context, roomCode string, userID string) 
 
 func (s *SQLite) Snapshot(ctx context.Context, roomCode string, userID string) (protocol.RoomState, error) {
 	code := normalizeCode(roomCode)
+	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return protocol.RoomState{}, err
+	}
+	defer rollback(tx)
 	var gameID string
 	var turn protocol.Seat
 	var seq int
-	err := s.db.QueryRowContext(ctx, `SELECT id, turn_seat, seq FROM games WHERE room_code = ?`, code).Scan(&gameID, &turn, &seq)
+	var state sql.NullString
+	var readOnlyReason string
+	err = tx.QueryRowContext(ctx, `SELECT id, turn_seat, seq, current_state, read_only_reason FROM games WHERE room_code = ?`, code).Scan(&gameID, &turn, &seq, &state, &readOnlyReason)
 	if errors.Is(err, sql.ErrNoRows) {
 		return protocol.RoomState{}, rooms.ErrRoomNotFound
 	}
@@ -266,7 +312,7 @@ func (s *SQLite) Snapshot(ctx context.Context, roomCode string, userID string) (
 
 	players := []protocol.Player{}
 	you := protocol.Player{ID: userID, Seat: protocol.SeatObserver}
-	rows, err := s.db.QueryContext(ctx, `SELECT user_id, seat FROM game_seats WHERE game_id = ? ORDER BY seat`, gameID)
+	rows, err := tx.QueryContext(ctx, `SELECT user_id, seat FROM game_seats WHERE game_id = ? ORDER BY seat`, gameID)
 	if err != nil {
 		return protocol.RoomState{}, err
 	}
@@ -285,18 +331,22 @@ func (s *SQLite) Snapshot(ctx context.Context, roomCode string, userID string) (
 		return protocol.RoomState{}, err
 	}
 
-	moves, err := s.moves(ctx, gameID)
+	moves, err := loadMoves(ctx, tx, gameID)
 	if err != nil {
 		return protocol.RoomState{}, err
 	}
-	return protocol.RoomState{RoomCode: code, You: you, Players: players, Turn: turn, Seq: seq, Moves: moves}, nil
+	var view *protocol.PositionView
+	if state.Valid {
+		p, err := decodePosition(state.String, seq, turn)
+		if err != nil {
+			return protocol.RoomState{}, err
+		}
+		view = gameops.View(p)
+	}
+	return protocol.RoomState{Position: view, ReadOnlyReason: readOnlyReason, RoomCode: code, You: you, Players: players, Turn: turn, Seq: seq, Moves: moves}, nil
 }
 
 func (s *SQLite) ApplyMove(ctx context.Context, roomCode string, moveUserID string, move protocol.ClientMove) (protocol.Move, error) {
-	if err := rooms.ValidateMoveShape(move); err != nil {
-		return protocol.Move{}, err
-	}
-
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return protocol.Move{}, err
@@ -306,7 +356,9 @@ func (s *SQLite) ApplyMove(ctx context.Context, roomCode string, moveUserID stri
 	var gameID string
 	var turn protocol.Seat
 	var seq int
-	err = tx.QueryRowContext(ctx, `SELECT id, turn_seat, seq FROM games WHERE room_code = ?`, normalizeCode(roomCode)).Scan(&gameID, &turn, &seq)
+	var state sql.NullString
+	var status, readOnlyReason string
+	err = tx.QueryRowContext(ctx, `SELECT id, turn_seat, seq, current_state, status, read_only_reason FROM games WHERE room_code = ?`, normalizeCode(roomCode)).Scan(&gameID, &turn, &seq, &state, &status, &readOnlyReason)
 	if errors.Is(err, sql.ErrNoRows) {
 		return protocol.Move{}, rooms.ErrRoomNotFound
 	}
@@ -321,21 +373,42 @@ func (s *SQLite) ApplyMove(ctx context.Context, roomCode string, moveUserID stri
 	if !found || seat == protocol.SeatObserver {
 		return protocol.Move{}, rooms.ErrNotPlayer
 	}
-	if seat != turn {
-		return protocol.Move{}, rooms.ErrWrongTurn
+	if !state.Valid || readOnlyReason != "" {
+		return protocol.Move{}, rooms.ErrLegacyGame
+	}
+	if status != "active" {
+		return protocol.Move{}, rooms.ErrGameInactive
 	}
 	if move.Seq != seq+1 {
 		return protocol.Move{}, rooms.ErrBadSequence
 	}
-
-	applied := protocol.Move{Seq: move.Seq, Seat: seat, Kind: move.Kind, Orig: move.Orig, Dest: move.Dest, Promotion: move.Promotion, Color: move.Color}
-	if _, err := tx.ExecContext(ctx, `
-		INSERT INTO moves (game_id, seq, seat, kind, orig, dest, promotion, color, created_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, gameID, applied.Seq, applied.Seat, applied.Kind, applied.Orig, applied.Dest, applied.Promotion, applied.Color, nowString()); err != nil {
-		return protocol.Move{}, mapConstraintToBadSequence(err)
+	if seat != turn {
+		return protocol.Move{}, rooms.ErrWrongTurn
 	}
-	if _, err := tx.ExecContext(ctx, `UPDATE games SET seq = ?, turn_seat = ?, updated_at = ? WHERE id = ?`, move.Seq, oppositeSeat(turn), nowString(), gameID); err != nil {
+	position, err := decodePosition(state.String, seq, turn)
+	if err != nil {
+		return protocol.Move{}, err
+	}
+	next, action, notation, err := gameops.Apply(position, move)
+	if err != nil {
+		return protocol.Move{}, err
+	}
+	encoded, err := next.Encode()
+	if err != nil {
+		return protocol.Move{}, err
+	}
+	actionJSON, err := json.Marshal(action)
+	if err != nil {
+		return protocol.Move{}, err
+	}
+	applied := protocol.Move{Position: gameops.View(next), Notation: notation, Seq: move.Seq, Seat: seat, Kind: move.Kind, Orig: move.Orig, Dest: move.Dest, Promotion: move.Promotion, Color: move.Color}
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO moves (game_id, seq, seat, kind, orig, dest, promotion, color, created_at, action_json, notation)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, gameID, applied.Seq, applied.Seat, applied.Kind, applied.Orig, applied.Dest, applied.Promotion, applied.Color, nowString(), string(actionJSON), notation); err != nil {
+		return protocol.Move{}, err
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE games SET seq = ?, turn_seat = ?, updated_at = ?, current_state = ? WHERE id = ?`, move.Seq, gameops.Seat(next), nowString(), string(encoded), gameID); err != nil {
 		return protocol.Move{}, err
 	}
 	if err := tx.Commit(); err != nil {
@@ -344,8 +417,19 @@ func (s *SQLite) ApplyMove(ctx context.Context, roomCode string, moveUserID stri
 	return applied, nil
 }
 
-func (s *SQLite) moves(ctx context.Context, gameID string) ([]protocol.Move, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT seq, seat, kind, orig, dest, promotion, color FROM moves WHERE game_id = ? ORDER BY seq`, gameID)
+func decodePosition(state string, seq int, turn protocol.Seat) (rules.Position, error) {
+	p, err := rules.Decode([]byte(state))
+	if err != nil {
+		return rules.Position{}, fmt.Errorf("invalid persisted position: %v", err)
+	}
+	if seq < 0 || p.Ply != uint64(seq) || gameops.Seat(p) != turn {
+		return rules.Position{}, errors.New("inconsistent persisted position revision/turn")
+	}
+	return p, nil
+}
+
+func loadMoves(ctx context.Context, tx *sql.Tx, gameID string) ([]protocol.Move, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT seq, seat, kind, orig, dest, promotion, color, notation FROM moves WHERE game_id = ? ORDER BY seq`, gameID)
 	if err != nil {
 		return nil, err
 	}
@@ -353,7 +437,7 @@ func (s *SQLite) moves(ctx context.Context, gameID string) ([]protocol.Move, err
 	moves := []protocol.Move{}
 	for rows.Next() {
 		var move protocol.Move
-		if err := rows.Scan(&move.Seq, &move.Seat, &move.Kind, &move.Orig, &move.Dest, &move.Promotion, &move.Color); err != nil {
+		if err := rows.Scan(&move.Seq, &move.Seat, &move.Kind, &move.Orig, &move.Dest, &move.Promotion, &move.Color, &move.Notation); err != nil {
 			return nil, err
 		}
 		moves = append(moves, move)
@@ -383,13 +467,6 @@ func rollback(tx *sql.Tx) {
 	_ = tx.Rollback()
 }
 
-func oppositeSeat(seat protocol.Seat) protocol.Seat {
-	if seat == protocol.SeatPlayer1 {
-		return protocol.SeatPlayer2
-	}
-	return protocol.SeatPlayer1
-}
-
 func normalizeCode(code string) string {
 	return strings.ToUpper(strings.TrimSpace(code))
 }
@@ -402,11 +479,4 @@ func prefixedID(prefix string) string {
 	var b [16]byte
 	_, _ = rand.Read(b[:])
 	return fmt.Sprintf("%s_%s", prefix, strings.TrimRight(base32.StdEncoding.EncodeToString(b[:]), "="))
-}
-
-func mapConstraintToBadSequence(err error) error {
-	if strings.Contains(strings.ToLower(err.Error()), "constraint") {
-		return rooms.ErrBadSequence
-	}
-	return err
 }

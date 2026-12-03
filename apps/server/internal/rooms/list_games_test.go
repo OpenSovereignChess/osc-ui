@@ -52,7 +52,7 @@ func TestListActiveGamesMembershipAndDurableSeats(t *testing.T) {
 			t.Fatalf("expected empty list for %s: %+v, %v", user, games, err)
 		}
 	}
-	if _, err := store.ApplyMove(room.Code, creatorID, protocol.ClientMove{Seq: 1, Orig: "a2", Dest: "a3"}); err != nil {
+	if _, err := store.ApplyMove(room.Code, creatorID, protocol.ClientMove{Seq: 1, Orig: "e2", Dest: "e4"}); err != nil {
 		t.Fatal(err)
 	}
 	games, err = store.ListActiveGames(ctx, creatorID)

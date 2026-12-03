@@ -120,6 +120,29 @@ test("room_state tolerates a null move list", () => {
   expect(h.replayed).toEqual([[]]);
 });
 
+test("legacy games show a notice, disable play, and never replay unvalidated history", () => {
+  const h = harness();
+  handleServerMessage(
+    {
+      type: "room_state",
+      payload: {
+        roomCode: "LEGACY",
+        you: { id: "c1", seat: "player1" },
+        players: [{ id: "c1", seat: "player1" }],
+        turn: "player2",
+        seq: 1,
+        moves: [{ seq: 1, seat: "player1", orig: "a2", dest: "p16" }],
+        readOnlyReason: "Legacy game is read-only; create a new room.",
+      },
+    },
+    h.handlers,
+  );
+  expect(h.error).toBe("Legacy game is read-only; create a new room.");
+  expect(h.seat).toBe("observer");
+  expect(h.replayed).toEqual([[]]);
+  expect(h.info.role).toBe("player1"); // the durable seat is still preserved
+});
+
 test("move_applied updates sequence and next turn", () => {
   const h = harness();
 

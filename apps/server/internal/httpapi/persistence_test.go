@@ -76,12 +76,15 @@ func TestSQLiteActionMessagesAndCookieRecovery(t *testing.T) {
 		{"observer", clients[2], protocol.ClientMove{Seq: 1, Orig: "a2", Dest: "a3"}, "observers cannot move"},
 		{"wrong turn", clients[1], protocol.ClientMove{Seq: 1, Orig: "a2", Dest: "a3"}, "wrong turn"},
 		{"wrong sequence", clients[0], protocol.ClientMove{Seq: 2, Orig: "a2", Dest: "a3"}, "bad sequence"},
-		{"missing origin", clients[0], protocol.ClientMove{Seq: 1, Dest: "a3"}, "bad sequence"},
-		{"missing destination", clients[0], protocol.ClientMove{Seq: 1, Orig: "a2"}, "bad sequence"},
-		{"same square", clients[0], protocol.ClientMove{Seq: 1, Orig: "a2", Dest: "a2"}, "bad sequence"},
-		{"bad castle", clients[0], protocol.ClientMove{Seq: 1, Kind: "castle", Orig: "i1"}, "bad sequence"},
-		{"missing defection color", clients[0], protocol.ClientMove{Seq: 1, Kind: "defect"}, "bad sequence"},
-		{"unknown action", clients[0], protocol.ClientMove{Seq: 1, Kind: "unknown"}, "bad sequence"},
+		{"missing origin", clients[0], protocol.ClientMove{Seq: 1, Dest: "a3"}, "illegal action: malformed_action"},
+		{"missing destination", clients[0], protocol.ClientMove{Seq: 1, Orig: "a2"}, "illegal action: malformed_action"},
+		{"same square", clients[0], protocol.ClientMove{Seq: 1, Orig: "a2", Dest: "a2"}, "illegal action: malformed_action"},
+		{"bad castle", clients[0], protocol.ClientMove{Seq: 1, Kind: "castle", Orig: "i1"}, "illegal action: malformed_action"},
+		{"missing defection color", clients[0], protocol.ClientMove{Seq: 1, Kind: "defect"}, "illegal action: malformed_action"},
+		{"unknown action", clients[0], protocol.ClientMove{Seq: 1, Kind: "unknown"}, "illegal action: malformed_action"},
+		{"neutral piece", clients[0], protocol.ClientMove{Seq: 1, Orig: "a2", Dest: "a3"}, "illegal action: not_controlled"},
+		{"illegal movement", clients[0], protocol.ClientMove{Seq: 1, Orig: "e2", Dest: "e8"}, "illegal action: movement"},
+		{"unexpected promotion", clients[0], protocol.ClientMove{Seq: 1, Orig: "e2", Dest: "e4", Promotion: "queen"}, "illegal action: unexpected_promotion"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			before, err := store.Snapshot(room.RoomCode, user1)
@@ -95,7 +98,7 @@ func TestSQLiteActionMessagesAndCookieRecovery(t *testing.T) {
 			h.handleClientMessage(room.RoomCode, tc.client.ID, tc.client.UserID, mustEncode(protocol.TypeMakeMove, tc.move))
 			envelope := receiveEnvelope(t, tc.client, protocol.TypeMoveRejected)
 			rejected, err := protocol.Decode[protocol.MoveRejected](envelope.Payload)
-			if err != nil || rejected.Seq != tc.move.Seq || rejected.Reason != tc.reason {
+			if err != nil || rejected.Code == "" || rejected.Seq != tc.move.Seq || rejected.Reason != tc.reason {
 				t.Fatalf("unexpected rejection: %+v %v", rejected, err)
 			}
 			after, err := store.Snapshot(room.RoomCode, user1)
@@ -116,9 +119,11 @@ func TestSQLiteActionMessagesAndCookieRecovery(t *testing.T) {
 		})
 	}
 	moves := []protocol.ClientMove{
-		{Seq: 1, Orig: "a2", Dest: "a3", Promotion: "queen"},
-		{Seq: 2, Kind: "castle", Orig: "i16", Dest: "j16"},
-		{Seq: 3, Kind: "defect", Color: "navy"},
+		{Seq: 1, Kind: "move", Orig: "l2", Dest: "l4"},
+		{Seq: 2, Kind: "move", Orig: "l15", Dest: "l13"},
+		{Seq: 3, Kind: "move", Orig: "l4", Dest: "l5"},
+		{Seq: 4, Kind: "move", Orig: "l13", Dest: "l12"},
+		{Seq: 5, Kind: "defect", Color: "red"},
 	}
 	for i, move := range moves {
 		client := clients[i%2]
@@ -126,7 +131,7 @@ func TestSQLiteActionMessagesAndCookieRecovery(t *testing.T) {
 		for _, recipient := range clients {
 			envelope := receiveEnvelope(t, recipient, protocol.TypeMoveApplied)
 			applied, err := protocol.Decode[protocol.Move](envelope.Payload)
-			if err != nil || applied.Seq != move.Seq || applied.Seat != client.Seat || applied.Kind != move.Kind || applied.Orig != move.Orig || applied.Dest != move.Dest || applied.Color != move.Color || applied.Promotion != move.Promotion {
+			if err != nil || applied.Position == nil || applied.Notation == "" || applied.Seq != move.Seq || applied.Seat != client.Seat || applied.Kind != move.Kind || applied.Orig != move.Orig || applied.Dest != move.Dest || applied.Color != move.Color || applied.Promotion != move.Promotion {
 				t.Fatalf("unexpected accepted action: %+v %v", applied, err)
 			}
 		}

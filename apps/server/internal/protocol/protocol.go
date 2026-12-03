@@ -1,6 +1,7 @@
 package protocol
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 )
@@ -42,14 +43,21 @@ type ClientMove struct {
 	Color     string `json:"color,omitempty"`
 }
 
+// PositionView is a transitional client setup snapshot, not the persisted engine state.
+type PositionView struct {
+	FEN string `json:"fen"`
+}
+
 type Move struct {
-	Seq       int    `json:"seq"`
-	Seat      Seat   `json:"seat"`
-	Kind      string `json:"kind,omitempty"`
-	Orig      string `json:"orig,omitempty"`
-	Dest      string `json:"dest,omitempty"`
-	Promotion string `json:"promotion,omitempty"`
-	Color     string `json:"color,omitempty"`
+	Position  *PositionView `json:"position,omitempty"`
+	Notation  string        `json:"notation,omitempty"`
+	Seq       int           `json:"seq"`
+	Seat      Seat          `json:"seat"`
+	Kind      string        `json:"kind,omitempty"`
+	Orig      string        `json:"orig,omitempty"`
+	Dest      string        `json:"dest,omitempty"`
+	Promotion string        `json:"promotion,omitempty"`
+	Color     string        `json:"color,omitempty"`
 }
 
 type Player struct {
@@ -58,12 +66,14 @@ type Player struct {
 }
 
 type RoomState struct {
-	RoomCode string   `json:"roomCode"`
-	You      Player   `json:"you"`
-	Players  []Player `json:"players"`
-	Turn     Seat     `json:"turn"`
-	Seq      int      `json:"seq"`
-	Moves    []Move   `json:"moves"`
+	Position       *PositionView `json:"position,omitempty"`
+	ReadOnlyReason string        `json:"readOnlyReason,omitempty"`
+	RoomCode       string        `json:"roomCode"`
+	You            Player        `json:"you"`
+	Players        []Player      `json:"players"`
+	Turn           Seat          `json:"turn"`
+	Seq            int           `json:"seq"`
+	Moves          []Move        `json:"moves"`
 }
 
 // ActiveGameSummary contains only the information needed by a player's profile.
@@ -94,6 +104,7 @@ type PlayerEvent struct {
 }
 
 type MoveRejected struct {
+	Code   string `json:"code"`
 	Reason string `json:"reason"`
 	Seq    int    `json:"seq"`
 }
@@ -107,7 +118,9 @@ func Decode[T any](payload json.RawMessage) (T, error) {
 	if len(payload) == 0 {
 		return value, errors.New("missing payload")
 	}
-	if err := json.Unmarshal(payload, &value); err != nil {
+	decoder := json.NewDecoder(bytes.NewReader(payload))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&value); err != nil {
 		return value, err
 	}
 	return value, nil

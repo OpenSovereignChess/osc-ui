@@ -38,7 +38,7 @@ func TestSQLitePersistsAnonymousGame(t *testing.T) {
 	if !claimed1 || !claimed2 || seat1 != protocol.SeatPlayer1 || seat2 != protocol.SeatPlayer2 {
 		t.Fatalf("unexpected seats: %s %s", seat1, seat2)
 	}
-	if _, err := db.ApplyMove(ctx, "ABCD1234", user1, protocol.ClientMove{Seq: 1, Orig: "a2", Dest: "a3"}); err != nil {
+	if _, err := db.ApplyMove(ctx, "ABCD1234", user1, protocol.ClientMove{Seq: 1, Orig: "e2", Dest: "e4"}); err != nil {
 		t.Fatalf("apply move: %v", err)
 	}
 	if err := db.Close(); err != nil {

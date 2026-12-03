@@ -52,9 +52,19 @@ export interface DefectionMove {
   color: PieceColor;
 }
 
-export type RoomMove = Move | CastleMove | DefectionMove;
+// Transitional setup snapshot: display accepted Go state without TS replay.
+export interface PositionView {
+  fen: string;
+}
+
+export type RoomMove = (Move | CastleMove | DefectionMove) & {
+  position?: PositionView;
+  notation?: string;
+};
 
 export interface RoomState {
+  position?: PositionView;
+  readOnlyReason?: string;
   roomCode: string;
   you: Player;
   players: Player[];
@@ -64,6 +74,7 @@ export interface RoomState {
 }
 
 export interface MoveRejected {
+  code?: string;
   reason: string;
   seq: number;
 }
@@ -162,7 +173,10 @@ export function roomWebsocketUrl(
   roomCode: string,
   origin = serverHttpOrigin(),
 ): string {
-  const url = new URL(`/api/rooms/${normalizeRoomCode(roomCode)}/ws`, origin);
+  const url = new URL(
+    `/api/rooms/${normalizeRoomCode(roomCode)}/ws?rules=1`,
+    origin,
+  );
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   return url.toString();
 }

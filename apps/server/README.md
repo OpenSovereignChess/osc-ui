@@ -13,14 +13,17 @@ Start with invite-only casual play:
 - persist player seat claims and move history for reconnects/server restarts
 - keep only live websocket presence and broadcast channels in process memory
 
-The web client will use the existing TypeScript rules engine for the first
-playable version. The server should validate message shape, room membership,
-turn ownership, and move sequence numbers, but it will not initially perform
-full Sovereign Chess move validation. Treat this mode as casual/untrusted until
-the Go rules implementation is connected to transactional move acceptance in
-Phase 3. The isolated engine now exists in `internal/rules`; it is not yet used
-by the live acceptance path. See [engine API, rule sources, intentional TypeScript
-differences and benchmarks](internal/rules/README.md).
+Move acceptance is authoritative: SQLite checks the durable seat and expected
+revision, then `internal/gameops` adapts the action to `internal/rules`. One
+transaction saves the complete versioned engine position, revision/turn, typed
+action and notation. Rejections are durable no-ops. Accepted position updates
+are broadcast only after commit, ordered with reconnect snapshots.
+
+The browser temporarily uses TypeScript for legal hints/telemetry, but displays
+accepted server setup snapshots without executing or replaying accepted actions.
+Phase 4 replaces these remaining hints with server legal options. See
+[engine API and intentional TypeScript differences](internal/rules/README.md)
+and the [Phase 3 rollout guide](../../docs/architecture/server-rules-rollout.md).
 
 ## Profile game list
 
@@ -38,7 +41,6 @@ completion detection and results are not implemented yet.
 ## Later responsibilities
 
 - completed match views and retention/cleanup policies
-- authoritative Go move validation
 - clocks
 - basic matchmaking, if invite-only rooms are not enough
 - accounts only when they unlock a concrete product need
@@ -50,8 +52,9 @@ cmd/server/          process entrypoint, flags, and config
 internal/httpapi/    HTTP routes, health checks, websocket upgrade handlers
 internal/rooms/      live websocket presence and broadcasting
 internal/protocol/   JSON message envelopes and payloads
-internal/storage/    SQLite persistence for users, sessions, games, seats, moves
-internal/rules/      pure Go engine (not yet wired into move acceptance)
+internal/storage/    SQLite transactions, schema migrations and durable state
+internal/gameops/    stateless protocol-to-rules action/position adapter
+internal/rules/      pure authoritative Go engine
 ```
 
 Keep the server small and authoritative over room state. Avoid distributed
@@ -72,7 +75,23 @@ session token hashes in SQLite, then sends an `HttpOnly` `osc_session` cookie.
 Seat ownership is stored in `game_seats`; disconnecting does not free a player
 seat, so reloading or reconnecting from the same browser restores the same seat.
 
-Database failures are errors; there is no in-memory fallback.
+Database failures are errors; there is no in-memory fallback or position cache.
+Schema `PRAGMA user_version=2` adds complete `games.current_state` JSON plus
+`moves.action_json` and notation. Opening an older database migrates atomically;
+newer unsupported schemas fail closed. Existing nonempty games are preserved as
+read-only with a notice, never silently replayed. Only pristine legacy games
+receive an initial position. Back up the database before deploying; see the
+[rollout guide](../../docs/architecture/server-rules-rollout.md).
+
+WebSocket clients must use `/api/rooms/{code}/ws?rules=1` to declare support for
+the transitional `position.fen` rendering snapshot. Old clients receive HTTP 426
+and must refresh. `seq` is the current position revision; a move submits
+`seq=current+1` (expected revision is the submitted `seq-1`). Rejections contain
+`code`, human-readable `reason`, and the submitted `seq`. `move_applied` includes
+notation and the committed position; `room_state` includes current position and
+history, or a `readOnlyReason` for archived legacy games. Setup FEN is never used
+as durable engine state. Compound defection remains unavailable in this protocol;
+incomplete stationary defection is rejected when an immediate king move is required.
 
 Integration tests use temporary SQLite files and real anonymous users/sessions,
 including restart, identity/seat recovery, action ordering, and rejection checks.

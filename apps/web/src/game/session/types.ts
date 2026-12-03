@@ -42,7 +42,10 @@ export interface SessionDefection {
   color: PieceColor;
 }
 
-export type SessionAction = SessionMove | SessionCastle | SessionDefection;
+export type SessionAction = (SessionMove | SessionCastle | SessionDefection) & {
+  position?: { fen: string };
+  notation?: string;
+};
 
 export interface SessionActionOption {
   label: string;
@@ -65,7 +68,10 @@ export interface LocalGameSession {
   board: BoardActions;
   editor: EditorActions;
   applyServerMove: (move: SessionAction) => boolean;
-  applyServerMoves: (moves: readonly SessionAction[]) => void;
+  applyServerMoves: (
+    moves: readonly SessionAction[],
+    position?: { fen: string },
+  ) => void;
   flipOrientation: () => void;
   getCastleActions: Accessor<readonly SessionActionOption[]>;
   getDefectActions: Accessor<readonly SessionActionOption[]>;

@@ -41,7 +41,8 @@ Owns:
 - invite-only rooms, transient WebSocket clients/presence, and broadcasting
 - SQLite-only persistence for anonymous users/sessions, rooms, durable seats,
   and ordered action history, including restart/reconnect recovery
-- membership, turn, sequence, and action-shape validation (full Go rules are future work)
+- authoritative Go legality checks and complete current positions, committed
+  atomically with membership, turn, revision and history checks
 - transport endpoints compatible with the web client's message types
 
 `cmd/server/main.go` owns database opening/closing and explicitly wires
@@ -51,19 +52,24 @@ and channels in memory and delegates durable operations through its small
 repository interface. Disconnects do not release seats. Tests use temporary
 SQLite files and real anonymous identities; test-local wrappers cover failures.
 Keep `apps/server/internal` for Go's compiler-enforced import boundary.
-Completed matches/results and authoritative Go rule validation remain planned;
+`internal/gameops` adapts protocol actions to the pure `internal/rules` engine;
+SQLite alone owns transaction/state persistence. Schema migrations preserve old
+histories as explicitly read-only rather than assuming they are legal.
+Completed matches/results and server-provided legal options remain planned;
 see [the phased server rules plan](server-rules-plan.md).
 
-The first online milestone is casual/untrusted play: the TypeScript client uses
-`@osc/rules`, while the Go server validates room membership, turn/sequence
-shape, and broadcasts accepted events. Transport definitions live in
+Online acceptance is authoritative. A transitional setup snapshot/notation bridge
+lets the browser render Go-accepted actions without TS execution or history replay.
+The browser still uses `@osc/rules` for legal hints/telemetry until Phase 4. Transport definitions live in
 `apps/web/src/game/online/protocol.ts` and
 `apps/server/internal/protocol/protocol.go` and must be kept aligned. The server
 should not depend on TypeScript browser packages.
 
 ### `packages/rules`
 
-TypeScript Sovereign Chess rules engine.
+Temporary TypeScript Sovereign Chess rules engine, retained for analysis/editor
+consumers and online legal hints while the authoritative Go migration proceeds.
+It is scheduled for removal in Phase 5, not a permanent second implementation.
 
 Owns:
 

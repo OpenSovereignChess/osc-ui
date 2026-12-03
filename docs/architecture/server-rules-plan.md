@@ -21,7 +21,7 @@ Do not begin the rules port or change gameplay behavior as part of that cleanup.
 | --- | --- | --- |
 | 1 | SQLite-only persistence and tests | [x] |
 | 2 | Pure Go rules engine and correctness tests | [x] |
-| 3 | Authoritative move acceptance and durable position state | [ ] |
+| 3 | Authoritative move acceptance and durable position state | [x] |
 | 4 | Online frontend consumes authoritative snapshots | [ ] |
 | 5 | Server-backed analysis and removal of TypeScript rules | [ ] |
 | 6 | Remaining game rules and completion features | [ ] |
@@ -49,6 +49,16 @@ Do not begin the rules port or change gameplay behavior as part of that cleanup.
   the own-color-square exception is validation-critical. Its protocol/UI workflow
   remains for later phases. Opening color choice and draw/game lifecycle features
   remain deferred. Complete engine state uses versioned JSON, not setup FEN.
+- Phase 3 preserves every non-pristine legacy game as explicitly read-only;
+  only pristine games receive initial engine state. No unvalidated history is
+  silently replayed or deleted. The available local database was inspected
+  read-only; deployment inventory/backup instructions are in
+  [the rollout guide](server-rules-rollout.md).
+- Phase 3 brings forward a minimal setup-snapshot/notation rendering bridge from
+  Phase 4 to avoid executing incompatible Go-accepted actions in TypeScript.
+  WebSocket `?rules=1` gates bridge-capable clients. Legal hints/status remain
+  temporary TS consumers; this does not complete Phase 4. Compound defection
+  remains unexposed by the deployed action protocol and incomplete actions reject.
 - The official expanded rules preserve castling eligibility after a stationary
   defection. Rights track physical unmoved kings/rooks, including neutral rooks;
   castling uses currently controlled eligible rooks. Specification-based fixes
@@ -146,28 +156,38 @@ were made; online games are not yet rules-authoritative.
 
 ## Phase 3 — Make server move acceptance authoritative
 
-- [ ] Introduce the smallest game-operation boundary needed to connect rules and
+- [x] Introduce the smallest game-operation boundary needed to connect rules and
   SQLite. Keep rule logic in `rules`; do not put it in handlers or duplicate it
   between validation and persistence paths.
-- [ ] Persist complete current engine state alongside accepted action history.
+- [x] Persist complete current engine state alongside accepted action history.
   Include all legality-relevant state; a board-only FEN is not sufficient.
-- [ ] Add a versioned schema migration before altering existing databases; preserve
+- [x] Add a versioned schema migration before altering existing databases; preserve
   current users, sessions, seats, and history.
-- [ ] In one transaction, check identity/seat, turn, and expected revision; load the
+- [x] In one transaction, check identity/seat, turn, and expected revision; load the
   position; validate/apply the action; save state, revision, and history.
-- [ ] Return structured rejection reasons. Rejections change no durable game state.
-- [ ] Broadcast accepted state only after commit. Test competing submissions against
+- [x] Return structured rejection reasons. Rejections change no durable game state.
+- [x] Broadcast accepted state only after commit. Test competing submissions against
   the same revision, transaction failure, restart, and reconnect.
-- [ ] Inspect existing histories before rollout. Decide whether incompatible legacy
+- [x] Inspect existing histories before rollout. Decide whether incompatible legacy
   games are migrated, made read-only, or restarted with a notice; do not silently
   replay illegal histories or delete production data.
-- [ ] Until Phase 4 removes browser execution, verify that supported accepted actions
+- [x] Until Phase 4 removes browser execution, verify that supported accepted actions
   can still be consumed by the deployed client. Coordinate incompatible rule/action
   changes with the frontend rollout rather than leaving mismatched engines live.
 
-**Exit:** illegal client actions cannot change games; accepted games survive restart
+**Exit: [x]** illegal client actions cannot change games; accepted games survive restart
 without replaying the entire history on every action. SQLite remains authoritative;
 no position cache is required initially.
+
+Verified 2026-12-01: server tests/race detector/vet, migration and rollback regressions,
+independent-connection revision conflicts, actual commit-failure no-broadcast tests,
+restart/reconnect snapshot ordering, shared Go/browser compatibility fixtures,
+frontend checks/tests/build, and a temporary-database production-binary real
+WebSocket/restart smoke test. See [the rollout guide](server-rules-rollout.md) for
+schema/state/revision contracts, local history inspection, legacy policy, coordinated
+deployment, and the deliberately limited rendering bridge. No production data was
+modified. Full server legal options, pending/stale-update handling and removal of
+remaining browser rule-derived hints/status remain Phase 4 work.
 
 ## Phase 4 — Switch online play to server snapshots
 
@@ -232,3 +252,5 @@ not permission to ship knowingly illegal acceptance.
 | 2026-11-16 | Phase 1 production smoke verification | Built `./apps/server/cmd/server`; temporary-file SQLite startup/shutdown, HTTP create/list with cookie recovery after process restart, invalid database path fails fast; real WebSocket two-player/observer joins, rejected moves, ordered broadcasts, and cookie/seat/history recovery after process restart all passed. |
 | 2026-11-27 | Phase 2: isolated pure Go rules engine, complete versioned state, typed/compound actions, specification and differential regressions | `go test ./apps/server/...`; `go test -race ./apps/server/...`; `go vet ./apps/server/...`; `internal/rules` tests and 21 regenerated TypeScript reference fixtures. |
 | 2026-11-27 | Phase 2 fuzz/benchmark verification | `FuzzDecode` and `FuzzAction`, five seconds each with four workers; `BenchmarkLegalActions` three runs: initial 109–111 µs/op, midgame 283–286 µs/op on linux/amd64 i9-12900K; details in `apps/server/internal/rules/README.md`. |
+| 2026-12-01 | Phase 3: authoritative transactional acceptance, complete current state, schema-2 migration, read-only legacy policy, ordered committed position broadcasts and client compatibility bridge | `go test ./apps/server/...`; `go test -race ./apps/server/...`; `go vet ./apps/server/...`; `pnpm check`; `pnpm test` (174 tests); `pnpm build`; regressions in `storage/authoritative_test.go`, `storage/migrations_test.go`, `httpapi/authoritative_test.go`, `gameops/bridge_test.go` and web `session/serverBridge.test.ts`. |
+| 2026-12-01 | Phase 3 rollout inspection and production-binary smoke verification | Available local `osc.db` inspected read-only (9 games, 47 moves), left unchanged; real WebSocket two-player/observer rejection and accepted snapshots, old-client gate, cookie/seat/history/position recovery after process restart, subsequent acceptance and refresh passed using a temporary database. See `server-rules-rollout.md`. |

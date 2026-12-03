@@ -1,0 +1,84 @@
+[
+  {
+    "name": "opening",
+    "before": {
+      "fen": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvpbpbpbpbpbpbpbpbpypypsnsr/nbnp12opob/nqnp12opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp12cpcq/rbrp12cpcb/srsnppppwpwpwpwpwpwpwpwpgpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 1 w b CELNceln 0"
+    },
+    "move": {
+      "position": {
+        "fen": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvpbpbpbpbpbpbpbpbpypypsnsr/nbnp12opob/nqnp12opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp2wp9cpcq/rbrp12cpcb/srsnpppp1wpwpwpwpwpwpwpgpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 2 w b CELNceln 1"
+      },
+      "notation": "wPe2-e4",
+      "seq": 1,
+      "seat": "player1",
+      "orig": "e2",
+      "dest": "e4"
+    }
+  },
+  {
+    "name": "controlled-rook-castle",
+    "before": {
+      "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/4wn11/16/16/16/8wk2nr4 1 w b L 0"
+    },
+    "move": {
+      "position": {
+        "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/4wn11/16/16/16/8nrwk6 2 w b - 1"
+      },
+      "notation": "O-O@j1",
+      "seq": 1,
+      "seat": "player1",
+      "kind": "castle",
+      "orig": "i1",
+      "dest": "j1"
+    }
+  },
+  {
+    "name": "king-promotion",
+    "before": {
+      "fen": "8bk7/16/16/16/16/16/16/16/16/16/7np8/4wn11/16/16/16/8wk7 1 w b - 0"
+    },
+    "move": {
+      "position": {
+        "fen": "8bk7/16/16/16/16/16/16/16/16/7nk8/16/4wn11/16/16/16/16 2 n b - 1"
+      },
+      "notation": "nPh6-h7=K",
+      "seq": 1,
+      "seat": "player1",
+      "orig": "h6",
+      "dest": "h7",
+      "promotion": "king"
+    }
+  },
+  {
+    "name": "defection",
+    "before": {
+      "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/4wn11/16/16/16/8wk2nr4 1 w b L 0"
+    },
+    "move": {
+      "position": {
+        "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/4wn11/16/16/16/8nk2nr4 2 n b L 1"
+      },
+      "notation": "wK=navy",
+      "seq": 1,
+      "seat": "player1",
+      "kind": "defect",
+      "color": "navy"
+    }
+  },
+  {
+    "name": "go-only-pin-correction",
+    "before": {
+      "fen": "8bk7/16/16/16/16/16/16/16/8br7/16/16/16/16/8wr7/16/8wk7 1 w b - 0"
+    },
+    "move": {
+      "position": {
+        "fen": "8bk7/16/16/16/16/16/16/16/8br7/16/16/16/8wr7/16/16/8wk7 2 w b - 1"
+      },
+      "notation": "wRi3-i4",
+      "seq": 1,
+      "seat": "player1",
+      "orig": "i3",
+      "dest": "i4"
+    }
+  }
+]

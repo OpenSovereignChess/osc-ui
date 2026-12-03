@@ -65,7 +65,10 @@ export default function GameTelemetryStrip(props: GameTelemetryStripProps) {
         </div>
       </Show>
 
-      <Show when={props.player.capturedPieces.length > 0}>
+      <Show when={props.player.capturedPieces === undefined}>
+        <span class="game-telemetry-strip__captured">Captures unavailable</span>
+      </Show>
+      <Show when={(props.player.capturedPieces?.length ?? 0) > 0}>
         <div
           aria-label={`${props.player.label} captured pieces`}
           class="game-telemetry-strip__captured"

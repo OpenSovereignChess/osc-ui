@@ -15,6 +15,7 @@ import (
 
 	"github.com/opensovereignchess/osc-ui/apps/server/internal/protocol"
 	"github.com/opensovereignchess/osc-ui/apps/server/internal/rooms"
+	"github.com/opensovereignchess/osc-ui/apps/server/internal/rules"
 	"github.com/opensovereignchess/osc-ui/apps/server/internal/ws"
 )
 
@@ -153,6 +154,12 @@ func (h *Handler) handleRoomWebsocket(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusNotFound, protocol.Error{Message: "room not found"})
 		return
 	}
+	// Older clients execute accepted actions with incompatible TypeScript rules.
+	// Require the rendering-snapshot bridge instead of silently desynchronizing.
+	if r.URL.Query().Get("rules") != "1" {
+		writeJSON(w, http.StatusUpgradeRequired, protocol.Error{Message: "refresh the page to update the game client"})
+		return
+	}
 	userID, err := h.userID(w, r)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, protocol.Error{Message: "could not create anonymous user"})
@@ -172,9 +179,9 @@ func (h *Handler) handleRoomWebsocket(w http.ResponseWriter, r *http.Request) {
 	}
 	defer h.leave(roomCode, client.ID)
 
-	state, err := h.rooms.Snapshot(roomCode, client.UserID)
-	if err == nil {
-		h.rooms.Send(roomCode, client.ID, mustEncode(protocol.TypeRoomState, state))
+	if err := h.rooms.SendSnapshot(roomCode, client.UserID, client.ID); err != nil {
+		_ = conn.WriteText(mustEncode(protocol.TypeError, protocol.Error{Message: "could not load room"}))
+		return
 	}
 	if client.NewlyClaimed && client.Seat != protocol.SeatObserver {
 		h.rooms.BroadcastExcept(roomCode, client.ID, mustEncode(protocol.TypePlayerJoined, protocol.PlayerEvent{
@@ -211,24 +218,20 @@ func (h *Handler) handleClientMessage(roomCode string, clientID string, userID s
 
 	switch envelope.Type {
 	case protocol.TypeJoinRoom:
-		state, err := h.rooms.Snapshot(roomCode, userID)
-		if err != nil {
-			h.sendError(roomCode, clientID, "room not found")
-			return
+		if err := h.rooms.SendSnapshot(roomCode, userID, clientID); err != nil {
+			h.sendError(roomCode, clientID, "could not load room")
 		}
-		h.rooms.Send(roomCode, clientID, mustEncode(protocol.TypeRoomState, state))
 	case protocol.TypeMakeMove:
 		move, err := protocol.Decode[protocol.ClientMove](envelope.Payload)
 		if err != nil {
-			h.sendMoveRejected(roomCode, clientID, 0, "invalid move")
+			h.sendMoveRejected(roomCode, clientID, 0, "malformed_action", "invalid move")
 			return
 		}
-		applied, err := h.rooms.ApplyMove(roomCode, userID, move)
+		_, err = h.rooms.ApplyMove(roomCode, userID, move)
 		if err != nil {
-			h.sendMoveRejected(roomCode, clientID, move.Seq, moveRejectReason(err))
+			h.sendMoveRejected(roomCode, clientID, move.Seq, moveRejectCode(err), moveRejectReason(err))
 			return
 		}
-		h.rooms.Broadcast(roomCode, mustEncode(protocol.TypeMoveApplied, applied))
 	default:
 		h.sendError(roomCode, clientID, "unknown message type")
 	}
@@ -246,8 +249,9 @@ func (h *Handler) sendError(roomCode string, clientID string, message string) {
 	h.rooms.Send(roomCode, clientID, mustEncode(protocol.TypeError, protocol.Error{Message: message}))
 }
 
-func (h *Handler) sendMoveRejected(roomCode string, clientID string, seq int, reason string) {
+func (h *Handler) sendMoveRejected(roomCode string, clientID string, seq int, code, reason string) {
 	h.rooms.Send(roomCode, clientID, mustEncode(protocol.TypeMoveRejected, protocol.MoveRejected{
+		Code:   code,
 		Reason: reason,
 		Seq:    seq,
 	}))
@@ -301,7 +305,32 @@ func isSecureRequest(r *http.Request) bool {
 	return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
 }
 
+func moveRejectCode(err error) string {
+	var ruleError *rules.RuleError
+	if errors.As(err, &ruleError) {
+		return ruleError.Code
+	}
+	switch {
+	case errors.Is(err, rooms.ErrNotPlayer):
+		return "not_player"
+	case errors.Is(err, rooms.ErrWrongTurn):
+		return "wrong_turn"
+	case errors.Is(err, rooms.ErrBadSequence):
+		return "revision_mismatch"
+	case errors.Is(err, rooms.ErrLegacyGame):
+		return "legacy_read_only"
+	case errors.Is(err, rooms.ErrGameInactive):
+		return "game_inactive"
+	default:
+		return "internal_error"
+	}
+}
+
 func moveRejectReason(err error) string {
+	var ruleError *rules.RuleError
+	if errors.As(err, &ruleError) {
+		return "illegal action: " + ruleError.Code
+	}
 	switch {
 	case errors.Is(err, rooms.ErrNotPlayer):
 		return "observers cannot move"
@@ -309,6 +338,8 @@ func moveRejectReason(err error) string {
 		return "wrong turn"
 	case errors.Is(err, rooms.ErrBadSequence):
 		return "bad sequence"
+	case errors.Is(err, rooms.ErrLegacyGame), errors.Is(err, rooms.ErrGameInactive):
+		return err.Error()
 	default:
 		return "move rejected"
 	}
