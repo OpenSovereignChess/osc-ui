@@ -7,6 +7,7 @@ import {
   onCleanup,
   onMount,
 } from "solid-js";
+import Button from "../../../app/components/Button.tsx";
 import { createBoardBounds } from "../board/createBoardBounds.ts";
 import PromotionPicker from "../promotion/PromotionPicker.tsx";
 import { useGameSession } from "../../session/useGameSession.ts";
@@ -74,8 +75,12 @@ export default function Container(props: ContainerProps) {
     });
   });
 
+  const viewingHistory = () =>
+    session.getHistoryIndex() !== session.getHistoryLength();
   const clockFor = (side: "player1" | "player2") =>
-    clockTextForPlayer(boardTelemetry(), side, clockNow());
+    viewingHistory()
+      ? "—"
+      : clockTextForPlayer(boardTelemetry(), side, clockNow());
 
   const BoardSurface = () => (
     <div class="wrap" ref={setWrapEl}>
@@ -130,6 +135,71 @@ export default function Container(props: ContainerProps) {
                 label: "Moves",
                 content: () => (
                   <section class="play-history" aria-label="Move history">
+                    <div
+                      class="play-history-controls"
+                      aria-label="History navigation"
+                    >
+                      <Button
+                        size="sm"
+                        aria-label="Go to first position"
+                        disabled={
+                          session.getHistoryIndex() === 0 ||
+                          !session.canViewHistory(0)
+                        }
+                        onClick={() => session.viewHistory(0)}
+                      >
+                        «
+                      </Button>
+                      <Button
+                        size="sm"
+                        aria-label="Go to previous move"
+                        disabled={
+                          !session.canViewHistory(session.getHistoryIndex() - 1)
+                        }
+                        onClick={() =>
+                          session.viewHistory(session.getHistoryIndex() - 1)
+                        }
+                      >
+                        ‹
+                      </Button>
+                      <Button
+                        size="sm"
+                        aria-label="Go to next move"
+                        disabled={
+                          !session.canViewHistory(session.getHistoryIndex() + 1)
+                        }
+                        onClick={() =>
+                          session.viewHistory(session.getHistoryIndex() + 1)
+                        }
+                      >
+                        ›
+                      </Button>
+                      <Button
+                        size="sm"
+                        aria-label="Return to live position"
+                        disabled={!viewingHistory()}
+                        onClick={() =>
+                          session.viewHistory(session.getHistoryLength())
+                        }
+                      >
+                        Live
+                      </Button>
+                    </div>
+                    <p class="play-history-status" aria-live="polite">
+                      {viewingHistory()
+                        ? `Viewing move ${session.getHistoryIndex()} of ${session.getHistoryLength()}. Live game continues.`
+                        : "Live position"}
+                    </p>
+                    <Show
+                      when={
+                        session.getHistoryLength() > 0 &&
+                        !session.canViewHistory(0)
+                      }
+                    >
+                      <p class="play-history-empty">
+                        Earlier positions unavailable.
+                      </p>
+                    </Show>
                     <ol class="play-history-list">
                       <For each={session.getHistoryTurns()}>
                         {(turn) => (
@@ -137,8 +207,39 @@ export default function Container(props: ContainerProps) {
                             <span class="play-history-turn">
                               {turn.number}.
                             </span>
-                            <span>{turn.first?.san}</span>
-                            <span>{turn.second?.san}</span>
+                            <For each={[turn.first, turn.second]}>
+                              {(move, player) => {
+                                const index = () =>
+                                  turn.number * 2 - 1 + player();
+                                return (
+                                  <Show when={move}>
+                                    {(entry) => (
+                                      <button
+                                        type="button"
+                                        aria-label={`View move ${turn.number}, player ${player() + 1}`}
+                                        aria-current={
+                                          session.getHistoryIndex() === index()
+                                            ? "step"
+                                            : undefined
+                                        }
+                                        classList={{
+                                          future:
+                                            session.getHistoryIndex() < index(),
+                                        }}
+                                        disabled={
+                                          !session.canViewHistory(index())
+                                        }
+                                        onClick={() =>
+                                          session.viewHistory(index())
+                                        }
+                                      >
+                                        {entry().san}
+                                      </button>
+                                    )}
+                                  </Show>
+                                );
+                              }}
+                            </For>
                           </li>
                         )}
                       </For>

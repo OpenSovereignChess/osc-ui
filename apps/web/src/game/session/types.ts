@@ -71,11 +71,16 @@ export interface LocalGameSession {
   applyServerMoves: (
     moves: readonly SessionAction[],
     position?: { fen: string },
+    initialPosition?: { fen: string },
   ) => void;
   flipOrientation: () => void;
   getCastleActions: Accessor<readonly SessionActionOption[]>;
   getDefectActions: Accessor<readonly SessionActionOption[]>;
   getHistoryTurns: Accessor<readonly SessionHistoryTurn[]>;
+  getHistoryIndex: Accessor<number>;
+  getHistoryLength: Accessor<number>;
+  canViewHistory: (index: number) => boolean;
+  viewHistory: (index: number) => void;
   getBoardTelemetry: Accessor<BoardTelemetry>;
   getInteraction: Accessor<InteractionSnapshot>;
   getSnapshot: Accessor<GameSnapshot>;

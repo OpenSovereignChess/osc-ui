@@ -200,9 +200,10 @@ remaining browser rule-derived hints/status remain Phase 4 work.
 - [ ] Keep selection, drag, highlighting, orientation, and promotion presentation local.
 - [ ] Allow one pending submission, display pending feedback, and disable submissions
   while disconnected. Commit board state only on server acceptance.
-- [ ] Ignore stale revisions; refresh on revision mismatch and reconnect. Fetch
-  history on initial load/reconnect and append entries, rather than resending all
-  history with every full current-position update.
+- [x] Include Go-generated history positions on initial load/reconnect, cache them
+  for navigation, and append live updates without moving a historical cursor.
+  Browsing disables submissions; returning to live restores current permissions.
+- [ ] Ignore stale revisions; refresh on revision mismatch and reconnect.
 - [ ] Test two players and observers, rejection recovery, reconnect, promotion,
   castling, defection, and out-of-order/stale updates.
 - [ ] Measure payload size, engine time, and end-to-end move latency before optimizing.

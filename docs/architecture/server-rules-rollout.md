@@ -77,8 +77,9 @@ or move the wrong physical rook. Phase 3 therefore brings forward **only a small
 rendering compatibility bridge** from Phase 4:
 
 - `room_state.position.fen` is the current client-readable six-field setup view.
+  `initialPosition.fen` and each `moves[].position.fen` provide historical views.
 - `move_applied.position.fen` is the committed resulting view; `notation` comes
-  from Go. History also includes the stored notation.
+  from Go. New updates append to the browser's cached history.
 - The web session installs the server setup view directly for accepted moves and
   reconnects. It never validates/applies those actions through TS and never needs
   to replay history to restore the board. Offline/local consumers retain their
@@ -101,11 +102,30 @@ after play resumes use a forward fix or a reviewed recovery preserving new data.
 This bridge is not Phase 4 completion. Legal destinations, promotion menus,
 castle/defection options and check/status telemetry still come from TS, may omit
 Go-legal actions or suggest server-rejected actions, and are non-authoritative.
-Reconnect marks capture history unavailable rather than displaying a partial
-list or deriving it by TS replay. Phase 4 must replace these consumers with server
-legal options/status, restore derived telemetry, implement pending/disconnect and
-stale-revision handling, and measure payload/latency. The setup view is disposable
-and can then be removed.
+Capture telemetry is rebuilt by reading the supplied historical boards, without
+TS move execution. If historical positions are unavailable, capture history is
+marked unavailable rather than displayed as a partial list. Phase 4 must replace
+the remaining TS consumers with server legal options/status, implement pending/
+disconnect and stale-revision handling, and measure payload/latency.
+
+## Online history navigation
+
+Each join/refresh reconstructs historical views in Go from the initial position
+and ordered `moves.action_json`. Reconstruction checks revisions, seats and the
+complete final state against `games.current_state`; it never replaces that saved
+state or runs during move acceptance. No additional migration is needed: schema 2
+already stores the actions required for reconstruction.
+
+The browser caches the supplied positions. First/previous/next, move selection and
+Return to live require no requests or TS rule execution. Browsing disables move
+submission and hides the live turn timer. Incoming moves extend history and update
+the live revision without moving a historical cursor; a cursor already at live
+continues following updates. Reload/reconnect opens at the current live position.
+
+If history is missing, invalid or inconsistent, `historyUnavailableReason` explains
+why navigation is unavailable. The saved current position and live play remain
+available; partial reconstructed history is never published. Legacy read-only
+histories remain unvalidated and are not reconstructed.
 
 ## Verification
 
@@ -130,10 +150,13 @@ Regression coverage includes:
 - history insert, position update, and actual deferred-FK **commit** failures,
   including no broadcast and unchanged history/current position/timestamps;
 - concurrent reconnect snapshots and post-commit broadcasts staying ordered;
+- historical positions surviving restart, malformed/inconsistent history leaving
+  the live snapshot usable, and legacy histories remaining unreconstructed;
 - handler rejection codes, old-client gating, cookie/seat/history recovery;
 - five shared Go-generated/browser-consumed snapshot fixtures: opening, controlled
   rook castle, king promotion, defection and a Go-legal action the old TS engine
-  rejects. Browser tests forbid TS execution and test reconnect without replay.
+  rejects. Browser tests forbid TS execution during restoration/navigation and
+  verify independent history/live cursors, captures, permissions and live updates.
 
 A temporary-database production-binary smoke test on 2026-12-01 also verified real
 WebSocket joins for both players and an observer, illegal/wrong-turn/observer

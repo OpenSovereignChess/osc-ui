@@ -1,7 +1,7 @@
 import { createRoot } from "solid-js";
 import { createStore } from "solid-js/store";
 import { expect, test, vi } from "vitest";
-import { Setup, SovereignChess } from "@osc/rules";
+import { Position, Setup, SovereignChess } from "@osc/rules";
 import fixtures from "../../../../server/internal/gameops/testdata/client-bridge.json";
 import { defaults } from "../state/state.ts";
 import { createLocalGameSession } from "./createLocalGameSession.ts";
@@ -32,15 +32,23 @@ for (const fixture of fixtures) {
       const expected = SovereignChess.fromSetup(
         Setup.parseFen(fixture.move.position.fen),
       );
-      const execute = vi.spyOn(before, "play").mockImplementation(() => {
-        throw new Error("online moves must not execute TypeScript rules");
-      });
-      const castle = vi.spyOn(before, "playCastle").mockImplementation(() => {
-        throw new Error("online castles must not execute TypeScript rules");
-      });
-      const defect = vi.spyOn(before, "defect").mockImplementation(() => {
-        throw new Error("online defections must not execute TypeScript rules");
-      });
+      const execute = vi
+        .spyOn(Position.prototype, "play")
+        .mockImplementation(() => {
+          throw new Error("online moves must not execute TypeScript rules");
+        });
+      const castle = vi
+        .spyOn(Position.prototype, "playCastle")
+        .mockImplementation(() => {
+          throw new Error("online castles must not execute TypeScript rules");
+        });
+      const defect = vi
+        .spyOn(Position.prototype, "defect")
+        .mockImplementation(() => {
+          throw new Error(
+            "online defections must not execute TypeScript rules",
+          );
+        });
       try {
         expect(session.applyServerMove(move)).toBe(true);
         expect(session.getSnapshot().pieces).toEqual(
@@ -55,6 +63,20 @@ for (const fixture of fixtures) {
             expected.ownedColorOf(side),
           );
         }
+        session.applyServerMoves([move], fixture.move.position, fixture.before);
+        expect(session.getHistoryIndex()).toBe(1);
+        session.viewHistory(0);
+        expect(session.getSnapshot().pieces).toEqual(
+          piecesFromRulesPosition(before),
+        );
+        expect(session.getState().interaction.viewOnly).toBe(true);
+        session.viewHistory(1);
+        expect(session.getSnapshot().pieces).toEqual(
+          piecesFromRulesPosition(expected),
+        );
+        expect(session.getHistoryTurns()[0]?.first?.san).toBe(
+          fixture.move.notation,
+        );
         expect(execute).not.toHaveBeenCalled();
         expect(castle).not.toHaveBeenCalled();
         expect(defect).not.toHaveBeenCalled();
@@ -77,6 +99,9 @@ for (const fixture of fixtures) {
         expect(session.getHistoryTurns()[0]?.first?.san).toBe(
           fixture.move.notation,
         );
+        expect(session.canViewHistory(0)).toBe(false);
+        session.viewHistory(0);
+        expect(session.getHistoryIndex()).toBe(1);
       } finally {
         vi.restoreAllMocks();
         vi.unstubAllGlobals();

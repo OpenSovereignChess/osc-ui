@@ -83,6 +83,9 @@ test("snapshot recovery marks capture history unavailable, including after later
       ).toEqual([{ color: "black", role: "queen" }]);
 
       session.applyServerMoves([move], move.position);
+      expect(session.canViewHistory(0)).toBe(false);
+      // A missing log must not make an in-progress board look like ply zero.
+      session.applyServerMoves([], move.position);
       expect(
         session.getBoardTelemetry().players.player1.capturedPieces,
       ).toBeUndefined();
@@ -106,6 +109,7 @@ test("snapshot recovery marks capture history unavailable, including after later
       expect(
         session.getBoardTelemetry().players.player1.capturedPieces,
       ).toBeUndefined();
+      expect(session.canViewHistory(0)).toBe(false);
 
       session.applyServerMoves([], { fen: before.fen });
       expect(

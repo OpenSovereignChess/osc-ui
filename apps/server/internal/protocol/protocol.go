@@ -66,14 +66,16 @@ type Player struct {
 }
 
 type RoomState struct {
-	Position       *PositionView `json:"position,omitempty"`
-	ReadOnlyReason string        `json:"readOnlyReason,omitempty"`
-	RoomCode       string        `json:"roomCode"`
-	You            Player        `json:"you"`
-	Players        []Player      `json:"players"`
-	Turn           Seat          `json:"turn"`
-	Seq            int           `json:"seq"`
-	Moves          []Move        `json:"moves"`
+	Position                 *PositionView `json:"position,omitempty"`
+	InitialPosition          *PositionView `json:"initialPosition,omitempty"`
+	HistoryUnavailableReason string        `json:"historyUnavailableReason,omitempty"`
+	ReadOnlyReason           string        `json:"readOnlyReason,omitempty"`
+	RoomCode                 string        `json:"roomCode"`
+	You                      Player        `json:"you"`
+	Players                  []Player      `json:"players"`
+	Turn                     Seat          `json:"turn"`
+	Seq                      int           `json:"seq"`
+	Moves                    []Move        `json:"moves"`
 }
 
 // ActiveGameSummary contains only the information needed by a player's profile.

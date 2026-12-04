@@ -63,7 +63,7 @@ func TestLegacyMigrationPreservesDataAndExplainsReadOnly(t *testing.T) {
 	}
 	for _, code := range []string{"LEGAL", "ILLEGAL"} {
 		state, err := db.Snapshot(testContext, code, user)
-		if err != nil || state.ReadOnlyReason != legacyNotice || state.Position != nil || state.Seq != 1 || len(state.Moves) != 1 || state.You.Seat != protocol.SeatPlayer1 {
+		if err != nil || state.ReadOnlyReason != legacyNotice || state.Position != nil || state.InitialPosition != nil || state.Seq != 1 || len(state.Moves) != 1 || state.You.Seat != protocol.SeatPlayer1 {
 			t.Fatalf("%+v %v", state, err)
 		}
 		var orig, dest, promotion, created, updated string
@@ -83,7 +83,7 @@ func TestLegacyMigrationPreservesDataAndExplainsReadOnly(t *testing.T) {
 		}
 	}
 	empty, err := db.Snapshot(testContext, "EMPTY", user)
-	if err != nil || empty.Position == nil || empty.ReadOnlyReason != "" || len(empty.Moves) != 0 {
+	if err != nil || empty.Position == nil || empty.InitialPosition == nil || empty.ReadOnlyReason != "" || len(empty.Moves) != 0 {
 		t.Fatalf("empty migration: %+v %v", empty, err)
 	}
 	if _, err := db.ApplyMove(testContext, "EMPTY", user, protocol.ClientMove{Seq: 1, Orig: "e2", Dest: "e4"}); err != nil {

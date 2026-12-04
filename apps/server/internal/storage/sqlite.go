@@ -331,19 +331,28 @@ func (s *SQLite) Snapshot(ctx context.Context, roomCode string, userID string) (
 		return protocol.RoomState{}, err
 	}
 
-	moves, err := loadMoves(ctx, tx, gameID)
+	moves, actions, err := loadMoves(ctx, tx, gameID)
 	if err != nil {
 		return protocol.RoomState{}, err
 	}
-	var view *protocol.PositionView
+	var view, initial *protocol.PositionView
+	var historyUnavailableReason string
 	if state.Valid {
 		p, err := decodePosition(state.String, seq, turn)
 		if err != nil {
 			return protocol.RoomState{}, err
 		}
 		view = gameops.View(p)
+		var history []protocol.Move
+		initial, history, err = gameops.History(rules.Initial(), p, moves, actions)
+		if err != nil {
+			// Archival damage must not prevent recovery of the saved live game.
+			historyUnavailableReason = "History navigation is unavailable for this game."
+		} else {
+			moves = history
+		}
 	}
-	return protocol.RoomState{Position: view, ReadOnlyReason: readOnlyReason, RoomCode: code, You: you, Players: players, Turn: turn, Seq: seq, Moves: moves}, nil
+	return protocol.RoomState{Position: view, InitialPosition: initial, HistoryUnavailableReason: historyUnavailableReason, ReadOnlyReason: readOnlyReason, RoomCode: code, You: you, Players: players, Turn: turn, Seq: seq, Moves: moves}, nil
 }
 
 func (s *SQLite) ApplyMove(ctx context.Context, roomCode string, moveUserID string, move protocol.ClientMove) (protocol.Move, error) {
@@ -428,21 +437,24 @@ func decodePosition(state string, seq int, turn protocol.Seat) (rules.Position, 
 	return p, nil
 }
 
-func loadMoves(ctx context.Context, tx *sql.Tx, gameID string) ([]protocol.Move, error) {
-	rows, err := tx.QueryContext(ctx, `SELECT seq, seat, kind, orig, dest, promotion, color, notation FROM moves WHERE game_id = ? ORDER BY seq`, gameID)
+func loadMoves(ctx context.Context, tx *sql.Tx, gameID string) ([]protocol.Move, []string, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT seq, seat, kind, orig, dest, promotion, color, notation, action_json FROM moves WHERE game_id = ? ORDER BY seq`, gameID)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer rows.Close()
 	moves := []protocol.Move{}
+	actions := []string{}
 	for rows.Next() {
 		var move protocol.Move
-		if err := rows.Scan(&move.Seq, &move.Seat, &move.Kind, &move.Orig, &move.Dest, &move.Promotion, &move.Color, &move.Notation); err != nil {
-			return nil, err
+		var action sql.NullString
+		if err := rows.Scan(&move.Seq, &move.Seat, &move.Kind, &move.Orig, &move.Dest, &move.Promotion, &move.Color, &move.Notation, &action); err != nil {
+			return nil, nil, err
 		}
 		moves = append(moves, move)
+		actions = append(actions, action.String)
 	}
-	return moves, rows.Err()
+	return moves, actions, rows.Err()
 }
 
 func gameIDByCode(ctx context.Context, tx *sql.Tx, roomCode string) (string, error) {

@@ -143,6 +143,33 @@ test("legacy games show a notice, disable play, and never replay unvalidated his
   expect(h.info.role).toBe("player1"); // the durable seat is still preserved
 });
 
+test("unavailable history reports a notice without making the live game read-only", () => {
+  const h = harness();
+  const state = {
+    roomCode: "RULES",
+    you: { id: "one", seat: "player1" as const },
+    players: [{ id: "one", seat: "player1" as const }],
+    seq: 1,
+    turn: "player2" as const,
+    moves: [],
+    position: { fen: "live" },
+    historyUnavailableReason:
+      "History navigation is unavailable for this game.",
+  };
+  handleServerMessage({ type: "room_state", payload: state }, h.handlers);
+  expect(h.seat).toBe("player1");
+  expect(h.info.seq).toBe(1);
+  expect(h.error).toBe(state.historyUnavailableReason);
+  handleServerMessage(
+    {
+      type: "room_state",
+      payload: { ...state, historyUnavailableReason: undefined },
+    },
+    h.handlers,
+  );
+  expect(h.error).toBeUndefined();
+});
+
 test("move_applied updates sequence and next turn", () => {
   const h = harness();
 

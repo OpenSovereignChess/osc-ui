@@ -51,12 +51,21 @@ func TestClientBridgeFixtures(t *testing.T) {
 		{"defection", castle, protocol.ClientMove{Seq: 1, Kind: "defect", Color: "navy"}},
 		{"go-only-pin-correction", pinned, protocol.ClientMove{Seq: 1, Orig: "i3", Dest: "i4"}},
 	} {
-		next, _, notation, err := Apply(tc.p, tc.m)
+		next, action, notation, err := Apply(tc.p, tc.m)
 		if err != nil {
 			t.Fatalf("%s: %v", tc.name, err)
 		}
 		m := tc.m
-		fixtures = append(fixtures, fixture{Name: tc.name, Before: View(tc.p), Move: protocol.Move{Seq: 1, Seat: protocol.SeatPlayer1, Kind: m.Kind, Orig: m.Orig, Dest: m.Dest, Promotion: m.Promotion, Color: m.Color, Position: View(next), Notation: notation}})
+		move := protocol.Move{Seq: 1, Seat: protocol.SeatPlayer1, Kind: m.Kind, Orig: m.Orig, Dest: m.Dest, Promotion: m.Promotion, Color: m.Color, Notation: notation}
+		encoded, err := json.Marshal(action)
+		if err != nil {
+			t.Fatal(err)
+		}
+		start, history, err := History(tc.p, next, []protocol.Move{move}, []string{string(encoded)})
+		if err != nil || start == nil || start.FEN != View(tc.p).FEN || len(history) != 1 || history[0].Position == nil || history[0].Position.FEN != View(next).FEN {
+			t.Fatalf("%s history: %+v %v", tc.name, history, err)
+		}
+		fixtures = append(fixtures, fixture{Name: tc.name, Before: start, Move: history[0]})
 	}
 	data, err := json.MarshalIndent(fixtures, "", "  ")
 	if err != nil {

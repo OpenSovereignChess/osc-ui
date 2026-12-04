@@ -84,6 +84,18 @@
   gap: 10px;
 }
 
+.play-history-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.play-history-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .play-history-list {
   display: grid;
   margin: 0;
@@ -99,6 +111,30 @@
   border-top: 1px solid var(--line);
   color: var(--ink);
   font: 12px/1.35 var(--font-mono);
+}
+
+.play-history-list button {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.play-history-list button[aria-current="step"] {
+  background: var(--ink);
+  color: var(--panel);
+}
+
+.play-history-list button.future {
+  opacity: 0.55;
+}
+
+.play-history-list button:disabled {
+  cursor: default;
 }
 
 .play-history-turn,

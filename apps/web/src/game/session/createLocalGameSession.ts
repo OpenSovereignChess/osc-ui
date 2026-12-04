@@ -1,4 +1,4 @@
-import { createMemo, createSignal } from "solid-js";
+import { batch, createMemo, createSignal } from "solid-js";
 import type { SetStoreFunction } from "solid-js/store";
 import {
   squareFromName,
@@ -37,6 +37,12 @@ import {
 } from "./rulesPosition.ts";
 import { buildBoardTelemetry } from "./boardTelemetry.ts";
 
+interface HistoryStep {
+  position: Position;
+  lastMove?: types.Key[];
+  capturedPieces: Record<Side, Piece[]> | undefined;
+}
+
 export function createLocalGameSession(
   state: State,
   setState: SetStoreFunction<State>,
@@ -59,6 +65,14 @@ export function createLocalGameSession(
   const now = options.now ?? Date.now;
   let currentTurnStartedAt = now();
   const [history, setHistory] = createSignal<SessionHistoryMove[]>([]);
+  const [historyIndex, setHistoryIndex] = createSignal(0);
+  let steps: (HistoryStep | undefined)[] = [
+    {
+      position: rulesPosition,
+      capturedPieces,
+    },
+  ];
+  let hasHistoryPositions = true;
   const [rulesVersion, setRulesVersion] = createSignal(0);
   const [turnStartedAtVersion, setTurnStartedAtVersion] = createSignal(0);
   let onlineSeat: OnlineSeat | undefined;
@@ -74,17 +88,26 @@ export function createLocalGameSession(
     setTurnStartedAtVersion((version) => version + 1);
   }
 
-  function syncRulesState(lastMove?: types.Key[]): void {
+  const isViewingHistory = () => historyIndex() !== history().length;
+  const displayedStep = () => steps[historyIndex()]!;
+
+  function syncRulesState(): void {
+    const step = displayedStep();
+    const browsing = isViewingHistory();
+    setState("interaction", {
+      viewOnly: onlineSeat === "observer" || browsing,
+    });
     setState("position", {
-      pieces: piecesFromRulesPosition(rulesPosition),
-      turnColor: rulesPosition.ownedColor,
+      pieces: piecesFromRulesPosition(step.position),
+      turnColor: step.position.ownedColor,
       check: undefined,
-      lastMove,
+      lastMove: step.lastMove,
       movable: {
-        free: options.mode === "editor",
+        free: options.mode === "editor" && !browsing,
         color: "both",
-        dests:
-          options.mode === "editor"
+        dests: browsing
+          ? new Map()
+          : options.mode === "editor"
             ? undefined
             : legalDestsForSeat(rulesPosition, onlineSeat),
       },
@@ -92,22 +115,22 @@ export function createLocalGameSession(
   }
 
   function applyRulesMove(move: SessionAction): boolean {
-    let lastMove: types.Key[] | undefined;
     try {
-      lastMove = applyAcceptedRulesAction(move);
-      resetTurnStartedAt();
+      batch(() => {
+        applyAcceptedRulesAction(move);
+        resetTurnStartedAt();
+        markRulesChanged();
+        syncRulesState();
+      });
+      return true;
     } catch {
       return false;
     }
-    syncRulesState(lastMove);
-    return true;
   }
 
-  function applyAcceptedRulesAction(
-    move: SessionAction,
-  ): types.Key[] | undefined {
-    const movingSide = rulesPosition.turn;
-    const capturedPiece = capturedPieceForAction(rulesPosition, move);
+  function applyAcceptedRulesAction(move: SessionAction): void {
+    const followingLive = !isViewingHistory();
+    const captures = capturedAfterAction(rulesPosition, move, capturedPieces);
     // Online acceptance is authoritative. Do not ask the temporary TS engine
     // to validate or execute a Go action (notably castles and regime changes).
     const result = move.position
@@ -117,29 +140,41 @@ export function createLocalGameSession(
         }
       : applyRulesAction(rulesPosition, move);
     rulesPosition = result.position;
+    capturedPieces = captures;
+    steps.push({
+      position: rulesPosition,
+      lastMove: "orig" in move ? [move.orig, move.dest] : undefined,
+      capturedPieces,
+    });
     setHistory((current) => [...current, { san: result.san }]);
-    if (capturedPiece && capturedPieces) {
-      capturedPieces = {
-        ...capturedPieces,
-        [movingSide]: [...capturedPieces[movingSide], capturedPiece],
-      };
-    }
-    markRulesChanged();
-    return "orig" in move ? [move.orig, move.dest] : undefined;
+    if (followingLive) setHistoryIndex(history().length);
   }
 
-  function capturedPieceForAction(
+  function capturedAfterAction(
     position: Position,
     action: SessionAction,
-  ): Piece | undefined {
-    if (action.kind === "castle" || action.kind === "defect") {
-      return undefined;
+    captures: Record<Side, Piece[]> | undefined,
+  ): Record<Side, Piece[]> | undefined {
+    if (!captures || action.kind === "castle" || action.kind === "defect") {
+      return captures;
     }
-    return position.board.pieceAt(squareFromName(action.dest));
+    const captured = position.board.pieceAt(squareFromName(action.dest));
+    return captured
+      ? { ...captures, [position.turn]: [...captures[position.turn], captured] }
+      : captures;
+  }
+
+  function canViewHistory(index: number): boolean {
+    rulesVersion();
+    return (
+      Number.isInteger(index) &&
+      steps[index] !== undefined &&
+      (hasHistoryPositions || index === history().length)
+    );
   }
 
   function submitAction(action: SessionAction): boolean {
-    if (!canAct(rulesPosition, onlineSeat)) {
+    if (isViewingHistory() || !canAct(rulesPosition, onlineSeat)) {
       clearPendingInteraction();
       return false;
     }
@@ -155,7 +190,7 @@ export function createLocalGameSession(
   }
 
   function submitMove(orig: types.Key, dest: types.Key): boolean {
-    if (!canAct(rulesPosition, onlineSeat)) {
+    if (isViewingHistory() || !canAct(rulesPosition, onlineSeat)) {
       clearPendingInteraction();
       return false;
     }
@@ -217,38 +252,76 @@ export function createLocalGameSession(
     applyServerMoves: (
       moves: readonly SessionAction[],
       position?: { fen: string },
-    ) => {
-      if (position) {
-        rulesPosition = SovereignChess.fromSetup(Setup.parseFen(position.fen));
-        // Setup snapshots do not include capture history. Do not present later
-        // captures as a complete list after restoring a game in progress.
-        capturedPieces =
-          rulesPosition.ply === 0 ? { player1: [], player2: [] } : undefined;
-        setHistory(moves.map((move) => ({ san: move.notation ?? "" })));
+      initialPosition?: { fen: string },
+    ) =>
+      batch(() => {
+        clearPendingInteraction();
+        if (position) {
+          const live = SovereignChess.fromSetup(Setup.parseFen(position.fen));
+          const start =
+            initialPosition ??
+            (moves.length === 0 && live.ply === 0 ? position : undefined);
+          const restored: (HistoryStep | undefined)[] = new Array(
+            moves.length + 1,
+          );
+          let captures: Record<Side, Piece[]> | undefined =
+            live.ply === 0 ? { player1: [], player2: [] } : undefined;
+          let complete = false;
+          // Read server-generated positions, never execute historical actions in TS.
+          if (
+            start &&
+            moves.length === live.ply &&
+            moves.every((move) => move.position) &&
+            (moves.at(-1)?.position ?? start).fen === position.fen
+          ) {
+            complete = true;
+            let previous = SovereignChess.fromSetup(Setup.parseFen(start.fen));
+            captures = { player1: [], player2: [] };
+            restored[0] = { position: previous, capturedPieces: captures };
+            for (const [i, move] of moves.entries()) {
+              captures = capturedAfterAction(previous, move, captures);
+              previous = SovereignChess.fromSetup(
+                Setup.parseFen(move.position!.fen),
+              );
+              restored[i + 1] = {
+                position: previous,
+                lastMove: "orig" in move ? [move.orig, move.dest] : undefined,
+                capturedPieces: captures,
+              };
+            }
+          }
+          const last = moves.at(-1);
+          restored[moves.length] = {
+            position: live,
+            lastMove:
+              last && "orig" in last ? [last.orig, last.dest] : undefined,
+            capturedPieces: captures,
+          };
+          rulesPosition = live;
+          capturedPieces = captures;
+          steps = restored;
+          hasHistoryPositions = complete;
+          setHistory(moves.map((move) => ({ san: move.notation ?? "" })));
+          setHistoryIndex(moves.length);
+        } else {
+          rulesPosition = createInitialRulesPosition();
+          capturedPieces = { player1: [], player2: [] };
+          steps = [{ position: rulesPosition, capturedPieces }];
+          hasHistoryPositions = true;
+          setHistory([]);
+          setHistoryIndex(0);
+          for (const move of moves) {
+            try {
+              applyAcceptedRulesAction(move);
+            } catch {
+              break;
+            }
+          }
+        }
         resetTurnStartedAt();
         markRulesChanged();
-        const last = moves.at(-1);
-        syncRulesState(
-          last && "orig" in last ? [last.orig, last.dest] : undefined,
-        );
-        return;
-      }
-      rulesPosition = createInitialRulesPosition();
-      capturedPieces = { player1: [], player2: [] };
-      setHistory([]);
-      markRulesChanged();
-      let lastMove: types.Key[] | undefined;
-      for (const move of moves) {
-        try {
-          lastMove = applyAcceptedRulesAction(move);
-        } catch {
-          break;
-        }
-      }
-      resetTurnStartedAt();
-      markRulesChanged();
-      syncRulesState(lastMove);
-    },
+        syncRulesState();
+      }),
     board,
     editor,
     flipOrientation: () => {
@@ -259,19 +332,44 @@ export function createLocalGameSession(
       );
     },
     getCastleActions: createMemo(
-      () => (rulesVersion(), castleActionsForSeat(rulesPosition, onlineSeat)),
+      () => (
+        rulesVersion(),
+        isViewingHistory()
+          ? []
+          : castleActionsForSeat(rulesPosition, onlineSeat)
+      ),
     ),
     getDefectActions: createMemo(
-      () => (rulesVersion(), defectActionsForSeat(rulesPosition, onlineSeat)),
+      () => (
+        rulesVersion(),
+        isViewingHistory()
+          ? []
+          : defectActionsForSeat(rulesPosition, onlineSeat)
+      ),
     ),
     getHistoryTurns: createMemo(() => historyTurns(history())),
-    getBoardTelemetry: () =>
-      buildBoardTelemetry(
-        (rulesVersion(), rulesPosition),
+    getHistoryIndex: historyIndex,
+    getHistoryLength: () => history().length,
+    canViewHistory,
+    viewHistory: (index) => {
+      if (!canViewHistory(index)) return;
+      batch(() => {
+        clearPendingInteraction();
+        setHistoryIndex(index);
+        markRulesChanged();
+        syncRulesState();
+      });
+    },
+    getBoardTelemetry: () => {
+      rulesVersion();
+      const step = displayedStep();
+      return buildBoardTelemetry(
+        step.position,
         onlineSeat,
         (turnStartedAtVersion(), currentTurnStartedAt),
-        capturedPieces,
-      ),
+        step.capturedPieces,
+      );
+    },
     getInteraction,
     getPendingPromotion: pendingPromotion,
     getSnapshot,
@@ -280,13 +378,10 @@ export function createLocalGameSession(
     promote,
     setOnlineSeat: (seat) => {
       onlineSeat = seat;
-      setState("interaction", {
-        viewOnly: seat === "observer",
-      });
       setState("position", {
         orientation: seat === "player2" ? "black" : "white",
       });
-      syncRulesState(state.position.lastMove);
+      syncRulesState();
       markRulesChanged();
     },
     setDom: (dom: types.Dom) => {

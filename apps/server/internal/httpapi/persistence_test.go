@@ -140,12 +140,12 @@ func TestSQLiteActionMessagesAndCookieRecovery(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if before.Seq != len(moves) || before.Turn != protocol.SeatPlayer2 || len(before.Moves) != len(moves) {
+	if before.Seq != len(moves) || before.Turn != protocol.SeatPlayer2 || len(before.Moves) != len(moves) || before.InitialPosition == nil || before.HistoryUnavailableReason != "" {
 		t.Fatalf("unexpected final state: %+v", before)
 	}
 	for i, move := range moves {
 		stored := before.Moves[i]
-		if stored.Seq != move.Seq || stored.Kind != move.Kind || stored.Orig != move.Orig || stored.Dest != move.Dest || stored.Promotion != move.Promotion || stored.Color != move.Color {
+		if stored.Position == nil || stored.Seq != move.Seq || stored.Kind != move.Kind || stored.Orig != move.Orig || stored.Dest != move.Dest || stored.Promotion != move.Promotion || stored.Color != move.Color {
 			t.Fatalf("history out of order or changed: %+v", before.Moves)
 		}
 	}

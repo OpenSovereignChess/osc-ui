@@ -93,6 +93,12 @@ history, or a `readOnlyReason` for archived legacy games. Setup FEN is never use
 as durable engine state. Compound defection remains unavailable in this protocol;
 incomplete stationary defection is rejected when an immediate king move is required.
 
+Joining includes the initial position and a position for every accepted move.
+Players and observers can browse cached history without changing the live game;
+return to live before submitting a move. Missing or inconsistent history disables
+navigation, not live play. These views are reconstructed from the existing action
+log; no additional database migration is required.
+
 Integration tests use temporary SQLite files and real anonymous users/sessions,
 including restart, identity/seat recovery, action ordering, and rejection checks.
 From the repository root:
