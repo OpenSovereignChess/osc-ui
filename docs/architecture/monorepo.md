@@ -53,8 +53,10 @@ repository interface. Disconnects do not release seats. Tests use temporary
 SQLite files and real anonymous identities; test-local wrappers cover failures.
 Keep `apps/server/internal` for Go's compiler-enforced import boundary.
 `internal/gameops` adapts protocol actions to the pure `internal/rules` engine;
-SQLite alone owns transaction/state persistence. Schema migrations preserve old
-histories as explicitly read-only rather than assuming they are legal.
+SQLite alone owns transaction/state persistence. Schema migrations convert old
+histories through Go and preserve existing rooms and original records. A read-only
+preflight uses the same conversion logic; any incompatible game aborts migration
+rather than becoming read-only.
 Completed matches/results and server-provided legal options remain planned;
 see [the phased server rules plan](server-rules-plan.md).
 

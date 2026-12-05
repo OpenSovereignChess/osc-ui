@@ -403,12 +403,10 @@ function applyRoomState(
     setSeat: (seat: Seat) => void;
   },
 ): void {
-  handlers.setSeat(state.readOnlyReason ? "observer" : state.you.seat);
-  handlers.setError(state.readOnlyReason ?? state.historyUnavailableReason);
-  // Unvalidated legacy histories are preserved by the server, not replayed as
-  // though they were legal authoritative games.
+  handlers.setSeat(state.you.seat);
+  handlers.setError(state.historyUnavailableReason);
   handlers.applyMoves(
-    state.readOnlyReason ? [] : (state.moves ?? []),
+    state.moves ?? [],
     state.position,
     state.initialPosition,
   );

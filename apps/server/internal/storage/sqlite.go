@@ -301,8 +301,7 @@ func (s *SQLite) Snapshot(ctx context.Context, roomCode string, userID string) (
 	var turn protocol.Seat
 	var seq int
 	var state sql.NullString
-	var readOnlyReason string
-	err = tx.QueryRowContext(ctx, `SELECT id, turn_seat, seq, current_state, read_only_reason FROM games WHERE room_code = ?`, code).Scan(&gameID, &turn, &seq, &state, &readOnlyReason)
+	err = tx.QueryRowContext(ctx, `SELECT id, turn_seat, seq, current_state FROM games WHERE room_code = ?`, code).Scan(&gameID, &turn, &seq, &state)
 	if errors.Is(err, sql.ErrNoRows) {
 		return protocol.RoomState{}, rooms.ErrRoomNotFound
 	}
@@ -335,24 +334,19 @@ func (s *SQLite) Snapshot(ctx context.Context, roomCode string, userID string) (
 	if err != nil {
 		return protocol.RoomState{}, err
 	}
-	var view, initial *protocol.PositionView
-	var historyUnavailableReason string
-	if state.Valid {
-		p, err := decodePosition(state.String, seq, turn)
-		if err != nil {
-			return protocol.RoomState{}, err
-		}
-		view = gameops.View(p)
-		var history []protocol.Move
-		initial, history, err = gameops.History(rules.Initial(), p, moves, actions)
-		if err != nil {
-			// Archival damage must not prevent recovery of the saved live game.
-			historyUnavailableReason = "History navigation is unavailable for this game."
-		} else {
-			moves = history
-		}
+	p, err := decodePosition(state.String, seq, turn)
+	if err != nil {
+		return protocol.RoomState{}, err
 	}
-	return protocol.RoomState{Position: view, InitialPosition: initial, HistoryUnavailableReason: historyUnavailableReason, ReadOnlyReason: readOnlyReason, RoomCode: code, You: you, Players: players, Turn: turn, Seq: seq, Moves: moves}, nil
+	var historyUnavailableReason string
+	initial, history, err := gameops.History(rules.Initial(), p, moves, actions)
+	if err != nil {
+		// Archival damage must not prevent recovery of the saved live game.
+		historyUnavailableReason = "History navigation is unavailable for this game."
+	} else {
+		moves = history
+	}
+	return protocol.RoomState{Position: gameops.View(p), InitialPosition: initial, HistoryUnavailableReason: historyUnavailableReason, RoomCode: code, You: you, Players: players, Turn: turn, Seq: seq, Moves: moves}, nil
 }
 
 func (s *SQLite) ApplyMove(ctx context.Context, roomCode string, moveUserID string, move protocol.ClientMove) (protocol.Move, error) {
@@ -366,8 +360,8 @@ func (s *SQLite) ApplyMove(ctx context.Context, roomCode string, moveUserID stri
 	var turn protocol.Seat
 	var seq int
 	var state sql.NullString
-	var status, readOnlyReason string
-	err = tx.QueryRowContext(ctx, `SELECT id, turn_seat, seq, current_state, status, read_only_reason FROM games WHERE room_code = ?`, normalizeCode(roomCode)).Scan(&gameID, &turn, &seq, &state, &status, &readOnlyReason)
+	var status string
+	err = tx.QueryRowContext(ctx, `SELECT id, turn_seat, seq, current_state, status FROM games WHERE room_code = ?`, normalizeCode(roomCode)).Scan(&gameID, &turn, &seq, &state, &status)
 	if errors.Is(err, sql.ErrNoRows) {
 		return protocol.Move{}, rooms.ErrRoomNotFound
 	}
@@ -381,9 +375,6 @@ func (s *SQLite) ApplyMove(ctx context.Context, roomCode string, moveUserID stri
 	}
 	if !found || seat == protocol.SeatObserver {
 		return protocol.Move{}, rooms.ErrNotPlayer
-	}
-	if !state.Valid || readOnlyReason != "" {
-		return protocol.Move{}, rooms.ErrLegacyGame
 	}
 	if status != "active" {
 		return protocol.Move{}, rooms.ErrGameInactive

@@ -3,7 +3,7 @@
 ## Durable state and revision contract
 
 `storage.SQLite.ApplyMove` is the only durable move-acceptance path. An immediate
-SQLite write transaction reads the game and durable seat, checks read-only/status,
+SQLite write transaction reads the game and durable seat, checks status,
 expected revision and turn, decodes the complete current engine state, and calls
 `gameops.Apply`. That stateless adapter translates the deployed coordinate/color
 protocol into a typed `rules.Action`; all legality remains in `rules.Apply`.
@@ -29,30 +29,68 @@ revision, history, seats and position. One live server remains the deployment mo
 cross-process presence/broadcast distribution is not supported.
 
 Rejections contain `code`, `reason`, and submitted `seq`. Identity/turn/revision
-codes include `not_player`, `wrong_turn`, `revision_mismatch`, `legacy_read_only`,
+codes include `not_player`, `wrong_turn`, `revision_mismatch`,
 and `game_inactive`; pure-engine `RuleError.Code` values describe illegal actions.
 Malformed/unknown action fields produce `malformed_action`. Unexpected database
 failures produce `internal_error`, not a fake sequence conflict.
 
-## Legacy policy and inspection
+## Legacy conversion and inspection
 
 Schema version 0 denotes the original unversioned database (version 1 is also
-accepted as the original schema). Version 2 is installed in one migration
-transaction before serving requests. DDL, state initialization, read-only notices
-and `PRAGMA user_version=2` either all commit or all roll back. Unsupported newer
-versions fail startup. There is no deletion, automatic restart, or speculative
-replay of old games.
+accepted as the original schema). Keep the target at **version 2**, which already
+identifies the authoritative-state schema; no intermediate version-1 deployment
+is needed. `storage.OpenSQLite` migrates before the HTTP listener starts. DDL,
+conversion of every game, and `PRAGMA user_version=2` commit in one transaction or
+all roll back. Unsupported newer versions fail startup. Once at version 2,
+startup checks the version without replaying games.
 
-- A pristine game (`seq=0`, player1 turn, no history) receives `rules.Initial()`.
-- Every other legacy game keeps its users, sessions, seats, status, timestamps and
-  history unchanged, has no authoritative current position, and receives an
-  explicit read-only notice. This includes histories that look legal: their
-  original acceptance never enforced the complete legality contract.
-- Legacy games remain in their owners'/creators' lists. Joining restores durable
-  seats, but the web session disables play, displays the notice, and does not
-  replay an unvalidated history. Raw historical entries remain in `room_state`
-  and SQLite. A richer legacy-history viewer is not part of this phase.
-- Users create a new room to resume play. No legacy game is silently repurposed.
+The migration adds `games.current_state`, `moves.action_json`, and
+`moves.notation`. No legacy read-only column or mode is created.
+
+- Every game is reconstructed from `rules.Initial()` and its ordered original
+  protocol actions using `gameops.Apply`, exactly as used for new move acceptance.
+  A pristine game therefore receives the initial state without any replay steps.
+- Conversion validates contiguous revisions, player turns, every action, and the
+  final revision/turn against the saved game metadata. It saves complete engine
+  JSON (including physical castling rights), typed actions and Go notation.
+- Users, sessions, seats, game status, timestamps and original move fields remain
+  unchanged. Active games continue in their existing rooms with restored seats
+  and browsable history. Completed games retain their existing status.
+- **Any incompatible game aborts startup and rolls back the entire migration.**
+  Errors identify the room and offending move or metadata. No moves are skipped,
+  no games are frozen, and no restart or permissive interpretation is automatic.
+  Resolve failures explicitly on a backup and review the resolution before
+  changing production data.
+
+### Dry run versus actual conversion
+
+Build the read-only preflight command from the same source revision as the server:
+
+```sh
+go build -o /tmp/osc-legacy-dry-run ./apps/server/cmd/legacy-dry-run
+/tmp/osc-legacy-dry-run -db /path/to/pre-rollout-backup.db
+# Alternatively: go run ./apps/server/cmd/legacy-dry-run -db /path/to/backup.db
+```
+
+`-db` accepts an existing filesystem path; `OSC_DB_PATH` is also supported. There
+is deliberately no default path. The command opens SQLite with `mode=ro` and
+`query_only`, reads one coherent transaction (including WAL), and never calls the
+startup initializer. It prints `OK`/`FAIL` for each game and exits nonzero on any
+conversion or database failure. It cannot create a missing database. It does not
+write converted state or update the schema version.
+
+The startup migration calls the **same conversion implementation**, but writes
+its results inside the migration transaction. There is no second apply command:
+starting the new server against the existing version-0/1 database performs the
+actual conversion. The dry run checks Go compatibility, not equality with every
+historical TypeScript rendering; manually review important games if that matters.
+A successful conversion does not prove the old server enforced the rules.
+
+A database already at version 2 is not reconverted. If an earlier Phase 3 build
+already froze games, this deployment does not unfreeze that database: use its
+pre-rollout backup only if no newer writes would be lost, or arrange a reviewed
+forward recovery. The preflight explicitly reports that schema 2 has no pending
+legacy migration.
 
 On 2026-12-01, a **read-only inspection of the available local `osc.db`**, not a
 production deployment, found schema version 0, 9 active games, 47 historical
@@ -93,8 +131,21 @@ rendering compatibility bridge** from Phase 4:
 Deploy the new browser assets first (they tolerate old server messages during the
 transition), then stop **all** old server processes, make a consistent SQLite
 backup (SQLite backup API or CLI `.backup`, including WAL contents), inventory the
-target database, and start the new server. Refresh/reconnect old tabs. Verify the
-migration and a new two-player/observer game, rejection, restart and seat recovery.
+target database, and run the final dry run on that backup while the old server
+remains stopped. An earlier rehearsal is useful, but further old-server moves can
+invalidate it. Do not proceed unless every game converts. Then start the new
+server against the **original database path** (`-db` or `OSC_DB_PATH`); startup
+performs the actual migration. Refresh/reconnect old tabs. Verify schema version 2,
+continuation/history of converted games, and a new two-player/observer game,
+rejection, restart and seat recovery. Post-migration checks should show version 2
+and zero rows missing converted data:
+
+```sql
+PRAGMA user_version;
+SELECT COUNT(*) FROM games WHERE current_state IS NULL;
+SELECT COUNT(*) FROM moves WHERE action_json IS NULL OR notation = '';
+```
+
 Never run the old acceptance binary against a schema-2 database: it would bypass
 state updates and legality. Rollback to a backup is only safe before new writes;
 after play resumes use a forward fix or a reviewed recovery preserving new data.
@@ -124,8 +175,8 @@ continues following updates. Reload/reconnect opens at the current live position
 
 If history is missing, invalid or inconsistent, `historyUnavailableReason` explains
 why navigation is unavailable. The saved current position and live play remain
-available; partial reconstructed history is never published. Legacy read-only
-histories remain unvalidated and are not reconstructed.
+available; partial reconstructed history is never published. Converted legacy
+games use the same history reconstruction as games created after deployment.
 
 ## Verification
 
@@ -140,9 +191,13 @@ pnpm build
 
 Regression coverage includes:
 
-- real pre-versioning SQLite migration, history/session/seat preservation, explicit
-  read-only behavior, pristine initialization, idempotence, rollback of partial
-  DDL, and unsupported-schema startup failure;
+- real version-0/1 SQLite conversion, complete state and historical views,
+  history/session/seat/metadata preservation, continued play after restart,
+  pristine initialization, idempotence, all-game failure reports, rollback of
+  incompatible history, conversion writes and partial DDL, and unsupported-schema
+  startup failure;
+- read-only dry runs matching actual conversion results, preserving database/WAL
+  bytes and schema, refusing to create missing files, and nonzero CLI failures;
 - illegal and malformed moves as durable no-ops, mandatory/new-king promotion,
   castling rights and typed rook history, full-state restart, corrupted-state
   fail-closed behavior, and acceptance without history replay;
@@ -151,7 +206,7 @@ Regression coverage includes:
   including no broadcast and unchanged history/current position/timestamps;
 - concurrent reconnect snapshots and post-commit broadcasts staying ordered;
 - historical positions surviving restart, malformed/inconsistent history leaving
-  the live snapshot usable, and legacy histories remaining unreconstructed;
+  the live snapshot usable, and converted legacy histories remaining browsable;
 - handler rejection codes, old-client gating, cookie/seat/history recovery;
 - five shared Go-generated/browser-consumed snapshot fixtures: opening, controlled
   rook castle, king promotion, defection and a Go-legal action the old TS engine

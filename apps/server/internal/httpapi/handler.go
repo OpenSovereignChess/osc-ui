@@ -317,8 +317,6 @@ func moveRejectCode(err error) string {
 		return "wrong_turn"
 	case errors.Is(err, rooms.ErrBadSequence):
 		return "revision_mismatch"
-	case errors.Is(err, rooms.ErrLegacyGame):
-		return "legacy_read_only"
 	case errors.Is(err, rooms.ErrGameInactive):
 		return "game_inactive"
 	default:
@@ -338,7 +336,7 @@ func moveRejectReason(err error) string {
 		return "wrong turn"
 	case errors.Is(err, rooms.ErrBadSequence):
 		return "bad sequence"
-	case errors.Is(err, rooms.ErrLegacyGame), errors.Is(err, rooms.ErrGameInactive):
+	case errors.Is(err, rooms.ErrGameInactive):
 		return err.Error()
 	default:
 		return "move rejected"

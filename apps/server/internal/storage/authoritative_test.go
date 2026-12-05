@@ -302,13 +302,16 @@ func TestCurrentStateIsUsedWithoutReplayingHistory(t *testing.T) {
 }
 
 func TestInvalidPersistedStateFailsClosed(t *testing.T) {
-	for _, state := range []string{`{}`, initialState()} {
+	for _, state := range []any{nil, `{}`, initialState()} {
 		db, _, one, _ := authoritativeGame(t)
 		if _, err := db.db.Exec(`UPDATE games SET current_state=?, seq=2`, state); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := db.ApplyMove(testContext, "RULES", one, protocol.ClientMove{Seq: 3, Orig: "e2", Dest: "e4"}); err == nil {
 			t.Fatal("invalid stored state accepted")
+		}
+		if _, err := db.Snapshot(testContext, "RULES", one); err == nil {
+			t.Fatal("invalid stored state published")
 		}
 		var count int
 		if err := db.db.QueryRow(`SELECT count(*) FROM moves`).Scan(&count); err != nil || count != 0 {

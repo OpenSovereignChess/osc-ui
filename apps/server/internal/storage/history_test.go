@@ -75,7 +75,7 @@ func TestUnavailableHistoryDoesNotReplaceSavedLivePosition(t *testing.T) {
 			}
 			expected := gameops.View(persisted(t, db))
 			state, err := db.Snapshot(testContext, "RULES", one)
-			if err != nil || state.InitialPosition != nil || state.HistoryUnavailableReason == "" || !reflect.DeepEqual(state.Position, expected) || state.ReadOnlyReason != "" || state.Seq != 1 {
+			if err != nil || state.InitialPosition != nil || state.HistoryUnavailableReason == "" || !reflect.DeepEqual(state.Position, expected) || state.Seq != 1 {
 				t.Fatalf("live snapshot affected by history: %+v %v", state, err)
 			}
 			for _, move := range state.Moves {

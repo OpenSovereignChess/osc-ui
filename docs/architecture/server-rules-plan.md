@@ -49,10 +49,12 @@ Do not begin the rules port or change gameplay behavior as part of that cleanup.
   the own-color-square exception is validation-critical. Its protocol/UI workflow
   remains for later phases. Opening color choice and draw/game lifecycle features
   remain deferred. Complete engine state uses versioned JSON, not setup FEN.
-- Phase 3 preserves every non-pristine legacy game as explicitly read-only;
-  only pristine games receive initial engine state. No unvalidated history is
-  silently replayed or deleted. The available local database was inspected
-  read-only; deployment inventory/backup instructions are in
+- Phase 3 converts schema-0/1 legacy histories through Go, preserving original
+  records, rooms, seats and sessions. A read-only preflight shares the startup
+  migration's conversion logic. Any incompatible game aborts and rolls back the
+  entire migration; no games are frozen and no moves are skipped. This supersedes
+  the original read-only legacy policy recorded in the verification ledger below.
+  Deployment inventory/backup instructions are in
   [the rollout guide](server-rules-rollout.md).
 - Phase 3 brings forward a minimal setup-snapshot/notation rendering bridge from
   Phase 4 to avoid executing incompatible Go-accepted actions in TypeScript.

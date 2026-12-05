@@ -120,8 +120,16 @@ test("room_state tolerates a null move list", () => {
   expect(h.replayed).toEqual([[]]);
 });
 
-test("legacy games show a notice, disable play, and never replay unvalidated history", () => {
+test("converted legacy games retain their player seat and supplied history", () => {
   const h = harness();
+  const move: RoomMove = {
+    seq: 1,
+    seat: "player1",
+    orig: "e2",
+    dest: "e4",
+    notation: "e4",
+    position: { fen: "converted-live" },
+  };
   handleServerMessage(
     {
       type: "room_state",
@@ -131,16 +139,17 @@ test("legacy games show a notice, disable play, and never replay unvalidated his
         players: [{ id: "c1", seat: "player1" }],
         turn: "player2",
         seq: 1,
-        moves: [{ seq: 1, seat: "player1", orig: "a2", dest: "p16" }],
-        readOnlyReason: "Legacy game is read-only; create a new room.",
+        moves: [move],
+        position: move.position,
+        initialPosition: { fen: "initial" },
       },
     },
     h.handlers,
   );
-  expect(h.error).toBe("Legacy game is read-only; create a new room.");
-  expect(h.seat).toBe("observer");
-  expect(h.replayed).toEqual([[]]);
-  expect(h.info.role).toBe("player1"); // the durable seat is still preserved
+  expect(h.error).toBeUndefined();
+  expect(h.seat).toBe("player1");
+  expect(h.replayed).toEqual([[move]]);
+  expect(h.info.role).toBe("player1");
 });
 
 test("unavailable history reports a notice without making the live game read-only", () => {

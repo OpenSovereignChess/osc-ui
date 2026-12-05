@@ -16,7 +16,6 @@ var (
 	ErrNotPlayer    = errors.New("observers cannot move")
 	ErrWrongTurn    = errors.New("wrong turn")
 	ErrBadSequence  = errors.New("bad sequence")
-	ErrLegacyGame   = errors.New("legacy game is read-only; create a new room")
 	ErrGameInactive = errors.New("game is not active")
 )
 

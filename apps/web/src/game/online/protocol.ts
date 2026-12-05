@@ -66,7 +66,6 @@ export interface RoomState {
   position?: PositionView;
   initialPosition?: PositionView;
   historyUnavailableReason?: string;
-  readOnlyReason?: string;
   roomCode: string;
   you: Player;
   players: Player[];

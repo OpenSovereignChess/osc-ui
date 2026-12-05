@@ -78,10 +78,24 @@ seat, so reloading or reconnecting from the same browser restores the same seat.
 Database failures are errors; there is no in-memory fallback or position cache.
 Schema `PRAGMA user_version=2` adds complete `games.current_state` JSON plus
 `moves.action_json` and notation. Opening an older database migrates atomically;
-newer unsupported schemas fail closed. Existing nonempty games are preserved as
-read-only with a notice, never silently replayed. Only pristine legacy games
-receive an initial position. Back up the database before deploying; see the
-[rollout guide](../../docs/architecture/server-rules-rollout.md).
+newer unsupported schemas fail closed. Legacy schema-0/1 games are converted by
+replaying their original actions through Go, preserving rooms, seats, sessions,
+metadata and original move fields. Any incompatible history aborts startup and
+rolls back the entire migration; games are not made read-only. Later schema-2
+startups do not rerun conversion.
+
+Before deploying, back up the database and run the read-only preflight using the
+same source revision as the new server:
+
+```sh
+go run ./apps/server/cmd/legacy-dry-run -db /path/to/pre-rollout-backup.db
+```
+
+The command requires an existing path (`-db` or `OSC_DB_PATH`), reports every game,
+and exits nonzero if any game cannot convert. It does not modify the database.
+Starting the new server performs the actual conversion automatically. See the
+[rollout guide](../../docs/architecture/server-rules-rollout.md) for deployment
+ordering, final preflight, failure handling and rollback precautions.
 
 WebSocket clients must use `/api/rooms/{code}/ws?rules=1` to declare support for
 the transitional `position.fen` rendering snapshot. Old clients receive HTTP 426
@@ -89,7 +103,7 @@ and must refresh. `seq` is the current position revision; a move submits
 `seq=current+1` (expected revision is the submitted `seq-1`). Rejections contain
 `code`, human-readable `reason`, and the submitted `seq`. `move_applied` includes
 notation and the committed position; `room_state` includes current position and
-history, or a `readOnlyReason` for archived legacy games. Setup FEN is never used
+history. Setup FEN is never used
 as durable engine state. Compound defection remains unavailable in this protocol;
 incomplete stationary defection is rejected when an immediate king move is required.
 

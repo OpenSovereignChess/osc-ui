@@ -69,7 +69,6 @@ type RoomState struct {
 	Position                 *PositionView `json:"position,omitempty"`
 	InitialPosition          *PositionView `json:"initialPosition,omitempty"`
 	HistoryUnavailableReason string        `json:"historyUnavailableReason,omitempty"`
-	ReadOnlyReason           string        `json:"readOnlyReason,omitempty"`
 	RoomCode                 string        `json:"roomCode"`
 	You                      Player        `json:"you"`
 	Players                  []Player      `json:"players"`
