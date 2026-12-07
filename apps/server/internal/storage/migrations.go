@@ -3,6 +3,7 @@ package storage
 import (
 	"context"
 	"database/sql"
+	"log"
 
 	"github.com/opensovereignchess/osc-ui/apps/server/internal/rules"
 )
@@ -15,9 +16,9 @@ func initialState() string {
 	return string(data)
 }
 
-// Version 2 converts every legacy game through the authoritative engine. Any
-// incompatible history aborts the entire migration, including DDL. No original
-// users, sessions, seats, protocol move fields or game metadata are rewritten.
+// Version 2 converts compatible legacy games and deletes incompatible games
+// (with cascading moves/seats). Users and sessions are preserved. Database errors
+// roll back all conversion, deletion and DDL together.
 func migratePositions(ctx context.Context, tx *sql.Tx) error {
 	for _, statement := range []string{
 		`ALTER TABLE games ADD COLUMN current_state TEXT`,
@@ -32,5 +33,10 @@ func migratePositions(ctx context.Context, tx *sql.Tx) error {
 	if err != nil {
 		return err
 	}
-	return (LegacyConversionReport{Games: games}).Err()
+	for _, game := range games {
+		if game.Error != "" {
+			log.Printf("legacy migration: room %s marked for deletion on commit: %s", game.RoomCode, game.Error)
+		}
+	}
+	return nil
 }

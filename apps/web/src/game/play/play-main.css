@@ -142,6 +142,40 @@
   line-height: 1.45;
 }
 
+.play-not-found {
+  display: grid;
+  gap: 16px;
+}
+
+.play-not-found p,
+.play-migration-notice h2 {
+  margin: 0;
+}
+
+.play-not-found p {
+  line-height: 1.5;
+}
+
+.play-migration-notice {
+  display: grid;
+  gap: 8px;
+  border: 2px solid var(--danger);
+  border-left-width: 6px;
+  padding: 16px;
+  background: var(--card);
+}
+
+.play-migration-notice h2 {
+  font-size: 18px;
+}
+
+.play-migration-notice a {
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 1023px) {
   .play-shell {
     min-height: calc(100svh - 96px);

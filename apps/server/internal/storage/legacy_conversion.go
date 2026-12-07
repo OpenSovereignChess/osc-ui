@@ -35,7 +35,7 @@ func (r LegacyConversionReport) Err() error {
 		}
 	}
 	if len(failures) != 0 {
-		return fmt.Errorf("legacy conversion failed (no migration committed): %s", strings.Join(failures, "; "))
+		return fmt.Errorf("incompatible legacy games (startup will delete these games; dry run made no changes): %s", strings.Join(failures, "; "))
 	}
 	return nil
 }
@@ -83,6 +83,10 @@ func DryRunLegacyConversion(ctx context.Context, path string) (LegacyConversionR
 	}
 }
 
+// Only deterministic history/rules failures permit deletion. Database, read and
+// encoding errors must abort the migration rather than discard a game.
+var errIncompatibleLegacyGame = errors.New("incompatible legacy game")
+
 type legacyGame struct {
 	id, code string
 	seq      int
@@ -124,7 +128,16 @@ func convertLegacyGames(ctx context.Context, tx *sql.Tx, save bool) ([]LegacyGam
 			if ctx.Err() != nil {
 				return results, ctx.Err()
 			}
+			if !errors.Is(conversionErr, errIncompatibleLegacyGame) {
+				return results, conversionErr
+			}
 			result.Error = conversionErr.Error()
+			if save {
+				// Foreign keys cascade to moves and game_seats, not users/sessions.
+				if _, err := tx.ExecContext(ctx, `DELETE FROM games WHERE id = ?`, game.id); err != nil {
+					return results, err
+				}
+			}
 		} else if save {
 			for _, move := range moves {
 				if _, err := tx.ExecContext(ctx, `UPDATE moves SET action_json = ?, notation = ? WHERE game_id = ? AND seq = ?`, move.action, move.notation, game.id, move.seq); err != nil {
@@ -155,11 +168,11 @@ func convertLegacyGame(ctx context.Context, tx *sql.Tx, game legacyGame) (string
 			return "", moves, err
 		}
 		if move.Seq != len(moves)+1 || seat != gameops.Seat(p) {
-			return "", moves, fmt.Errorf("move %d: inconsistent revision/seat (expected %d/%s)", move.Seq, len(moves)+1, gameops.Seat(p))
+			return "", moves, fmt.Errorf("%w: move %d: inconsistent revision/seat (expected %d/%s)", errIncompatibleLegacyGame, move.Seq, len(moves)+1, gameops.Seat(p))
 		}
 		next, action, notation, err := gameops.Apply(p, move)
 		if err != nil {
-			return "", moves, fmt.Errorf("move %d (%s %s-%s): %w", move.Seq, move.Kind, move.Orig, move.Dest, err)
+			return "", moves, fmt.Errorf("%w: move %d (%s %s-%s): %w", errIncompatibleLegacyGame, move.Seq, move.Kind, move.Orig, move.Dest, err)
 		}
 		encoded, err := json.Marshal(action)
 		if err != nil {
@@ -172,7 +185,7 @@ func convertLegacyGame(ctx context.Context, tx *sql.Tx, game legacyGame) (string
 		return "", moves, err
 	}
 	if game.seq != len(moves) || game.turn != gameops.Seat(p) {
-		return "", moves, fmt.Errorf("saved revision/turn %d/%s does not match replay %d/%s", game.seq, game.turn, len(moves), gameops.Seat(p))
+		return "", moves, fmt.Errorf("%w: saved revision/turn %d/%s does not match replay %d/%s", errIncompatibleLegacyGame, game.seq, game.turn, len(moves), gameops.Seat(p))
 	}
 	encoded, err := p.Encode()
 	return string(encoded), moves, err

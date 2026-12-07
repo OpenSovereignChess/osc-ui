@@ -264,38 +264,55 @@ func TestLegacyConversionPreservesSpecialActions(t *testing.T) {
 	}
 }
 
-func TestDryRunAndMigrationReportAllIncompatibleGames(t *testing.T) {
-	path, raw := legacyDatabase(t)
-	if _, err := raw.Exec(`UPDATE games SET turn_seat='player2' WHERE id='empty'`); err != nil {
-		t.Fatal(err)
+func TestDryRunReportsAndMigrationDeletesAllIncompatibleGames(t *testing.T) {
+	for _, version := range []int{0, 1} {
+		t.Run(fmt.Sprint(version), func(t *testing.T) {
+			path, raw := legacyDatabase(t)
+			if _, err := raw.Exec(fmt.Sprintf("PRAGMA user_version=%d", version)); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := raw.Exec(`UPDATE games SET turn_seat='player2' WHERE id='empty'`); err != nil {
+				t.Fatal(err)
+			}
+			original := originalLegacyData(t, raw)
+			report, err := DryRunLegacyConversion(testContext, path)
+			if err != nil || report.Err() == nil || len(report.Games) != 3 {
+				t.Fatalf("dry run: %+v %v", report, err)
+			}
+			if report.Games[0].Error == "" || report.Games[1].Error == "" || report.Games[2].Error != "" || !strings.Contains(report.Games[1].Error, "move 1") {
+				t.Fatalf("incomplete per-game report: %+v", report)
+			}
+			assertUnmigrated(t, raw, version, original)
+			db, err := OpenSQLite(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, table := range []string{"games", "moves", "game_seats", "users", "sessions"} {
+				var count int
+				if err := db.db.QueryRow("SELECT COUNT(*) FROM " + table).Scan(&count); err != nil || count != 1 {
+					t.Fatalf("%s: count=%d err=%v", table, count, err)
+				}
+			}
+			state, err := db.Snapshot(testContext, "LEGAL", "one")
+			if err != nil || state.Position == nil || state.Seq != 1 || state.You.Seat != protocol.SeatPlayer1 {
+				t.Fatalf("compatible game lost: %+v %v", state, err)
+			}
+			var gotVersion int
+			if err := db.db.QueryRow(`PRAGMA user_version`).Scan(&gotVersion); err != nil || gotVersion != 2 {
+				t.Fatalf("version=%d %v", gotVersion, err)
+			}
+			if !reflect.DeepEqual(original[:2], originalLegacyData(t, db.db)[:2]) {
+				t.Fatal("deleting games changed users/sessions")
+			}
+			db.Close()
+			// Restart must not attempt conversion or deletion again.
+			db, err = OpenSQLite(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			db.Close()
+		})
 	}
-	original := originalLegacyData(t, raw)
-	report, err := DryRunLegacyConversion(testContext, path)
-	if err != nil || report.Err() == nil || len(report.Games) != 3 {
-		t.Fatalf("dry run: %+v %v", report, err)
-	}
-	if report.Games[0].Error == "" || report.Games[1].Error == "" || report.Games[2].Error != "" || !strings.Contains(report.Games[1].Error, "move 1") {
-		t.Fatalf("incomplete per-game report: %+v", report)
-	}
-	assertUnmigrated(t, raw, 0, original)
-	db, err := OpenSQLite(path)
-	if err == nil {
-		db.Close()
-		t.Fatal("incompatible migration succeeded")
-	}
-	if err.Error() != report.Err().Error() {
-		t.Fatalf("dry run and migration disagree:\n%v\n%v", report.Err(), err)
-	}
-	assertUnmigrated(t, raw, 0, original)
-	// Explicitly resolve the incompatible games, then retry the same database.
-	if _, err := raw.Exec(`UPDATE games SET turn_seat='player1' WHERE id='empty'; UPDATE moves SET orig='e2',dest='e4',promotion='' WHERE game_id='illegal'`); err != nil {
-		t.Fatal(err)
-	}
-	db, err = OpenSQLite(path)
-	if err != nil {
-		t.Fatal("cannot retry after rollback:", err)
-	}
-	db.Close()
 }
 
 func TestLegacyConversionRejectsInconsistentHistory(t *testing.T) {
@@ -318,11 +335,18 @@ func TestLegacyConversionRejectsInconsistentHistory(t *testing.T) {
 			if err != nil || report.Err() == nil {
 				t.Fatalf("inconsistent history accepted: %+v %v", report, err)
 			}
-			if db, err := OpenSQLite(path); err == nil {
-				db.Close()
-				t.Fatal("inconsistent migration succeeded")
-			}
 			assertUnmigrated(t, raw, 0, original)
+			db, err := OpenSQLite(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			for _, game := range report.Games {
+				exists, err := db.Exists(testContext, game.RoomCode)
+				if err != nil || exists != (game.Error == "") {
+					t.Fatalf("dry run and migration disagree for %s: exists=%t err=%v", game.RoomCode, exists, err)
+				}
+			}
 		})
 	}
 }
@@ -376,6 +400,47 @@ func TestConversionWriteFailureRollsBackAllGames(t *testing.T) {
 		t.Fatal("failed conversion write committed")
 	}
 	assertUnmigrated(t, raw, 0, original)
+}
+
+func TestLegacyDeletionFailureRollsBackConversionAndDeletion(t *testing.T) {
+	for _, trigger := range []string{
+		`CREATE TRIGGER reject_delete BEFORE DELETE ON games BEGIN SELECT RAISE(FAIL, 'injected deletion failure'); END`,
+		`CREATE TRIGGER reject_write BEFORE UPDATE ON games WHEN NEW.id='legal' BEGIN SELECT RAISE(FAIL, 'injected write after deletion failure'); END`,
+	} {
+		t.Run(trigger, func(t *testing.T) {
+			path, raw := legacyDatabase(t)
+			if _, err := raw.Exec(trigger); err != nil {
+				t.Fatal(err)
+			}
+			original := originalLegacyData(t, raw)
+			if db, err := OpenSQLite(path); err == nil {
+				db.Close()
+				t.Fatal("failed migration committed")
+			}
+			assertUnmigrated(t, raw, 0, original)
+		})
+	}
+}
+
+func TestLegacyReadFailureDoesNotDeleteGames(t *testing.T) {
+	path, raw := legacyDatabase(t)
+	if _, err := raw.Exec(`ALTER TABLE moves RENAME COLUMN orig TO broken_orig`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := DryRunLegacyConversion(testContext, path); err == nil {
+		t.Fatal("database read failure classified as incompatible history")
+	}
+	if db, err := OpenSQLite(path); err == nil {
+		db.Close()
+		t.Fatal("database read failure ignored")
+	}
+	var count, version int
+	if err := raw.QueryRow(`SELECT COUNT(*) FROM games`).Scan(&count); err != nil || count != 3 {
+		t.Fatalf("read failure deleted games: %d %v", count, err)
+	}
+	if err := raw.QueryRow(`PRAGMA user_version`).Scan(&version); err != nil || version != 0 {
+		t.Fatalf("read failure migrated database: %d %v", version, err)
+	}
 }
 
 func TestDryRunDoesNotCreateDatabase(t *testing.T) {

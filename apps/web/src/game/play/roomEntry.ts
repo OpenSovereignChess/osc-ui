@@ -4,6 +4,13 @@ import {
   type RoomEntry,
 } from "../online/protocol.ts";
 
+export class RoomNotFoundError extends Error {
+  constructor() {
+    super("Game not found.");
+    this.name = "RoomNotFoundError";
+  }
+}
+
 export async function fetchRoomEntry(
   code: string,
   signal: AbortSignal,
@@ -20,7 +27,7 @@ export async function fetchRoomEntry(
   } catch {
     throw new Error("Could not check room. You can try Join game.");
   }
-  if (response.status === 404) throw new Error("Room not found.");
+  if (response.status === 404) throw new RoomNotFoundError();
   if (!response.ok)
     throw new Error("Could not check room. You can try Join game.");
   let body: RoomEntry;
@@ -53,6 +60,7 @@ export function createRoomEntryLookup(handlers: {
   checking: () => void;
   invitation: () => void;
   connect: (code: string) => void;
+  notFound: () => void;
   error: (message: string) => void;
 }) {
   let controller: AbortController | undefined;
@@ -77,6 +85,10 @@ export function createRoomEntryLookup(handlers: {
       } catch (err) {
         if (disposed || controller !== current) return;
         controller = undefined;
+        if (err instanceof RoomNotFoundError) {
+          handlers.notFound();
+          return;
+        }
         handlers.error(
           err instanceof Error
             ? err.message

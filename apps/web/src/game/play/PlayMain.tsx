@@ -27,6 +27,7 @@ import {
 
 import { createRoomEntryLookup, fetchRoomEntry } from "./roomEntry.ts";
 import { watchRoomSocket } from "./roomConnection.ts";
+import GameNotFound from "./GameNotFound.tsx";
 
 import "./play-main.css";
 
@@ -36,6 +37,7 @@ type ConnectionState =
   | "checking"
   | "connecting"
   | "connected"
+  | "not-found"
   | "error";
 
 interface ConnectionRequest {
@@ -121,13 +123,30 @@ export default function PlayMain() {
     },
     invitation: () => setStatus("idle"),
     connect,
+    notFound: () => {
+      setError(undefined);
+      setStatus("not-found");
+      document.title = "Game not found | Play Sovereign Chess";
+    },
     error: (message) => {
       setError(message);
       setStatus("error");
     },
   });
+  const checkRoom = (code: string) => {
+    const normalized = normalizeRoomCode(code);
+    if (!normalized) {
+      setError("Enter a room code.");
+      setStatus("error");
+      return;
+    }
+    setEntryCode(normalized);
+    setRoomInfo({ code: normalized, seq: 0, turn: "player1", players: 0 });
+    updateUrl(normalized);
+    void entryLookup.check(normalized);
+  };
   onMount(() => {
-    if (initialRoomCode) void entryLookup.check(initialRoomCode);
+    if (initialRoomCode) checkRoom(initialRoomCode);
   });
   onCleanup(() => entryLookup.dispose());
 
@@ -185,65 +204,72 @@ export default function PlayMain() {
         classList={{ "play-shell-lobby": !boardVisible() }}
       >
         <aside class="tool-panel play-room-panel">
-          <Show when={!roomInfo().code}>
-            <p class="eyebrow">Online play</p>
-            <h1>Play online</h1>
-            <div class="play-room-actions">
-              <Button
-                variant="primary"
-                disabled={createDisabled()}
-                onClick={createRoom}
-              >
-                Create game
-              </Button>
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  connect(entryCode());
-                }}
-              >
-                <label for="room-code">Room code</label>
-                <div class="play-room-code-row">
-                  <input
-                    id="room-code"
-                    autocomplete="off"
-                    inputmode="text"
-                    onInput={(event) => setEntryCode(event.currentTarget.value)}
-                    value={entryCode()}
-                  />
-                  <Button disabled={joinDisabled()} type="submit">
-                    Join
-                  </Button>
-                </div>
-              </form>
+          <Show
+            when={status() !== "not-found"}
+            fallback={<GameNotFound roomCode={roomInfo().code} />}
+          >
+            <Show when={!roomInfo().code}>
+              <p class="eyebrow">Online play</p>
+              <h1>Play online</h1>
+              <div class="play-room-actions">
+                <Button
+                  variant="primary"
+                  disabled={createDisabled()}
+                  onClick={createRoom}
+                >
+                  Create game
+                </Button>
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    checkRoom(entryCode());
+                  }}
+                >
+                  <label for="room-code">Room code</label>
+                  <div class="play-room-code-row">
+                    <input
+                      id="room-code"
+                      autocomplete="off"
+                      inputmode="text"
+                      onInput={(event) =>
+                        setEntryCode(event.currentTarget.value)
+                      }
+                      value={entryCode()}
+                    />
+                    <Button disabled={joinDisabled()} type="submit">
+                      Join
+                    </Button>
+                  </div>
+                </form>
+              </div>
+            </Show>
+
+            <Show when={invitationVisible()}>
+              <div class="play-room-invitation">
+                <p class="eyebrow">Game invitation</p>
+                <h1>Join room {roomInfo().code}</h1>
+                <Button
+                  variant="primary"
+                  disabled={status() === "connecting"}
+                  onClick={() => connect(roomInfo().code)}
+                >
+                  Join game
+                </Button>
+              </div>
+            </Show>
+
+            <div class="play-room-status" aria-live="polite">
+              <strong>{statusLabel(status(), roomInfo())}</strong>
+              <span>{statusSummary(status(), roomInfo())}</span>
             </div>
-          </Show>
 
-          <Show when={invitationVisible()}>
-            <div class="play-room-invitation">
-              <p class="eyebrow">Game invitation</p>
-              <h1>Join room {roomInfo().code}</h1>
-              <Button
-                variant="primary"
-                disabled={status() === "connecting"}
-                onClick={() => connect(roomInfo().code)}
-              >
-                Join game
-              </Button>
-            </div>
-          </Show>
+            <Show when={roomInfo().role}>
+              <RoomDetails info={roomInfo()} />
+            </Show>
 
-          <div class="play-room-status" aria-live="polite">
-            <strong>{statusLabel(status(), roomInfo())}</strong>
-            <span>{statusSummary(status(), roomInfo())}</span>
-          </div>
-
-          <Show when={roomInfo().role}>
-            <RoomDetails info={roomInfo()} />
-          </Show>
-
-          <Show when={error()}>
-            {(message) => <p class="play-room-error">{message()}</p>}
+            <Show when={error()}>
+              {(message) => <p class="play-room-error">{message()}</p>}
+            </Show>
           </Show>
         </aside>
         <Show when={boardVisible()}>
@@ -405,11 +431,7 @@ function applyRoomState(
 ): void {
   handlers.setSeat(state.you.seat);
   handlers.setError(state.historyUnavailableReason);
-  handlers.applyMoves(
-    state.moves ?? [],
-    state.position,
-    state.initialPosition,
-  );
+  handlers.applyMoves(state.moves ?? [], state.position, state.initialPosition);
   handlers.setInfo({
     code: state.roomCode,
     role: state.you.seat,
@@ -486,6 +508,7 @@ export function isInvitationVisible(
   return (
     info.code !== "" &&
     info.role === undefined &&
+    status !== "not-found" &&
     status !== "checking" &&
     status !== "connecting" &&
     status !== "connected"

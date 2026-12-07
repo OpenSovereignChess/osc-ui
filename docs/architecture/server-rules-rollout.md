@@ -40,8 +40,8 @@ Schema version 0 denotes the original unversioned database (version 1 is also
 accepted as the original schema). Keep the target at **version 2**, which already
 identifies the authoritative-state schema; no intermediate version-1 deployment
 is needed. `storage.OpenSQLite` migrates before the HTTP listener starts. DDL,
-conversion of every game, and `PRAGMA user_version=2` commit in one transaction or
-all roll back. Unsupported newer versions fail startup. Once at version 2,
+conversion of compatible games, deletion of incompatible games, and
+`PRAGMA user_version=2` commit in one transaction or all roll back on database errors. Unsupported newer versions fail startup. Once at version 2,
 startup checks the version without replaying games.
 
 The migration adds `games.current_state`, `moves.action_json`, and
@@ -53,14 +53,20 @@ The migration adds `games.current_state`, `moves.action_json`, and
 - Conversion validates contiguous revisions, player turns, every action, and the
   final revision/turn against the saved game metadata. It saves complete engine
   JSON (including physical castling rights), typed actions and Go notation.
-- Users, sessions, seats, game status, timestamps and original move fields remain
-  unchanged. Active games continue in their existing rooms with restored seats
-  and browsable history. Completed games retain their existing status.
-- **Any incompatible game aborts startup and rolls back the entire migration.**
-  Errors identify the room and offending move or metadata. No moves are skipped,
-  no games are frozen, and no restart or permissive interpretation is automatic.
-  Resolve failures explicitly on a backup and review the resolution before
-  changing production data.
+- Compatible games retain their seats, status, timestamps and original move
+  fields. Active games continue in their existing rooms with restored seats and
+  browsable history. Completed games retain their existing status.
+- **Games that fail rules/history conversion are deleted automatically at
+  startup**, along with their moves and seats. Users and sessions are preserved.
+  The preflight identifies every affected room and offending move or metadata;
+  startup logs rooms marked for deletion on commit. No moves are skipped and no
+  games are frozen or restarted. Database/read/write errors still abort startup
+  and roll back the entire migration, including deletions and DDL.
+- Keep a consistent pre-migration backup for history requests sent to
+  **support@playsovereignchess.com**. Recover requested history from a separate
+  copy of that backup; do not restore incompatible games into the live database.
+  Missing-room links show a 404-style page with a prominent temporary rules-update
+  and history-recovery notice. Remove the notice after the recovery period.
 
 ### Dry run versus actual conversion
 
@@ -76,8 +82,10 @@ go build -o /tmp/osc-legacy-dry-run ./apps/server/cmd/legacy-dry-run
 is deliberately no default path. The command opens SQLite with `mode=ro` and
 `query_only`, reads one coherent transaction (including WAL), and never calls the
 startup initializer. It prints `OK`/`FAIL` for each game and exits nonzero on any
-conversion or database failure. It cannot create a missing database. It does not
-write converted state or update the schema version.
+conversion or database failure. `FAIL` games are explicitly marked for deletion
+at startup; review this list even though their failure will not block migration.
+It cannot create a missing database, delete games, write converted state or update
+the schema version.
 
 The startup migration calls the **same conversion implementation**, but writes
 its results inside the migration transaction. There is no second apply command:
@@ -133,10 +141,12 @@ transition), then stop **all** old server processes, make a consistent SQLite
 backup (SQLite backup API or CLI `.backup`, including WAL contents), inventory the
 target database, and run the final dry run on that backup while the old server
 remains stopped. An earlier rehearsal is useful, but further old-server moves can
-invalidate it. Do not proceed unless every game converts. Then start the new
-server against the **original database path** (`-db` or `OSC_DB_PATH`); startup
+invalidate it. Review the final `FAIL` list and proceed only if you accept deleting
+those games and have retained the backup for support requests. Database/open
+errors must be resolved before proceeding. Then start the new server against the **original database path** (`-db` or `OSC_DB_PATH`); startup
 performs the actual migration. Refresh/reconnect old tabs. Verify schema version 2,
-continuation/history of converted games, and a new two-player/observer game,
+continuation/history of converted games, missing-room pages for deleted games,
+and a new two-player/observer game,
 rejection, restart and seat recovery. Post-migration checks should show version 2
 and zero rows missing converted data:
 
@@ -193,8 +203,9 @@ Regression coverage includes:
 
 - real version-0/1 SQLite conversion, complete state and historical views,
   history/session/seat/metadata preservation, continued play after restart,
-  pristine initialization, idempotence, all-game failure reports, rollback of
-  incompatible history, conversion writes and partial DDL, and unsupported-schema
+  pristine initialization, idempotence, all-game failure reports, deletion of
+  incompatible histories with cascading moves/seats, rollback of deletions,
+  conversion writes and partial DDL, and unsupported-schema
   startup failure;
 - read-only dry runs matching actual conversion results, preserving database/WAL
   bytes and schema, refusing to create missing files, and nonzero CLI failures;

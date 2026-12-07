@@ -51,9 +51,12 @@ Do not begin the rules port or change gameplay behavior as part of that cleanup.
   remain deferred. Complete engine state uses versioned JSON, not setup FEN.
 - Phase 3 converts schema-0/1 legacy histories through Go, preserving original
   records, rooms, seats and sessions. A read-only preflight shares the startup
-  migration's conversion logic. Any incompatible game aborts and rolls back the
-  entire migration; no games are frozen and no moves are skipped. This supersedes
-  the original read-only legacy policy recorded in the verification ledger below.
+  migration's conversion logic. Incompatible games are deleted at startup, with
+  cascading moves/seats; users and sessions remain intact. Database errors roll
+  back the entire migration. Keep a pre-migration backup for history requests to
+  support@playsovereignchess.com; missing-room pages carry a temporary recovery
+  notice. No games are frozen and no moves are skipped. This supersedes the
+  earlier abort-on-incompatibility and read-only legacy policies.
   Deployment inventory/backup instructions are in
   [the rollout guide](server-rules-rollout.md).
 - Phase 3 brings forward a minimal setup-snapshot/notation rendering bridge from
@@ -171,8 +174,10 @@ were made; online games are not yet rules-authoritative.
 - [x] Broadcast accepted state only after commit. Test competing submissions against
   the same revision, transaction failure, restart, and reconnect.
 - [x] Inspect existing histories before rollout. Decide whether incompatible legacy
-  games are migrated, made read-only, or restarted with a notice; do not silently
-  replay illegal histories or delete production data.
+  games are migrated, made read-only, restarted, or deleted with a notice.
+  Rollout decision: explicitly approved deletion of incompatible games, retaining
+  the immediate pre-migration backup for support/history requests; do not replay
+  illegal histories.
 - [x] Until Phase 4 removes browser execution, verify that supported accepted actions
   can still be consumed by the deployed client. Coordinate incompatible rule/action
   changes with the frontend rollout rather than leaving mismatched engines live.

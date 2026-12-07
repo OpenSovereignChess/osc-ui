@@ -285,6 +285,7 @@ test("room links show an invitation until the user joins", () => {
   expect(statusSummary("idle", invitation)).toBe(
     "Join to enter the game. If both player seats are taken, you will watch as an observer.",
   );
+  expect(isInvitationVisible(invitation, "not-found")).toBe(false);
   expect(isInvitationVisible(invitation, "checking")).toBe(false);
   expect(isInvitationVisible(invitation, "connecting")).toBe(false);
   expect(isInvitationVisible(invitation, "connected")).toBe(false);

@@ -34,7 +34,7 @@ func TestRunReportsSuccessAndAllFailures(t *testing.T) {
 	}
 	out.Reset()
 	stderr.Reset()
-	if code := run(context.Background(), path, &out, &stderr); code == 0 || !strings.Contains(out.String(), "FAIL EMPTY:") || !strings.Contains(out.String(), "FAIL PLAYED:") || !strings.Contains(stderr.String(), "no migration committed") {
+	if code := run(context.Background(), path, &out, &stderr); code == 0 || !strings.Contains(out.String(), "FAIL EMPTY (will be deleted at startup):") || !strings.Contains(out.String(), "FAIL PLAYED (will be deleted at startup):") || !strings.Contains(stderr.String(), "dry run made no changes") {
 		t.Fatalf("failed preflight: exit=%d stdout=%s stderr=%s", code, &out, &stderr)
 	}
 	if _, err := db.Exec(`PRAGMA user_version=2`); err != nil {

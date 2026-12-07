@@ -30,7 +30,7 @@ func run(ctx context.Context, path string, out, stderr io.Writer) int {
 	}
 	for _, game := range report.Games {
 		if game.Error != "" {
-			fmt.Fprintf(out, "FAIL %s: %s\n", game.RoomCode, game.Error)
+			fmt.Fprintf(out, "FAIL %s (will be deleted at startup): %s\n", game.RoomCode, game.Error)
 		} else {
 			fmt.Fprintf(out, "OK   %s: %d moves\n", game.RoomCode, game.Moves)
 		}

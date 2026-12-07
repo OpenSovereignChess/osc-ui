@@ -182,7 +182,7 @@ export default function Container(props: ContainerProps) {
                           session.viewHistory(session.getHistoryLength())
                         }
                       >
-                        Live
+                        »
                       </Button>
                     </div>
                     <p class="play-history-status" aria-live="polite">

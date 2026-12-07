@@ -54,9 +54,12 @@ SQLite files and real anonymous identities; test-local wrappers cover failures.
 Keep `apps/server/internal` for Go's compiler-enforced import boundary.
 `internal/gameops` adapts protocol actions to the pure `internal/rules` engine;
 SQLite alone owns transaction/state persistence. Schema migrations convert old
-histories through Go and preserve existing rooms and original records. A read-only
-preflight uses the same conversion logic; any incompatible game aborts migration
-rather than becoming read-only.
+histories through Go and preserve compatible rooms and original records. A
+read-only preflight uses the same conversion logic and lists incompatible games
+that startup will delete with their moves/seats. Users and sessions are preserved;
+database failures roll back the migration. Retain the pre-migration backup for
+history requests to support@playsovereignchess.com; missing-room pages show a
+temporary recovery notice. See [the rollout guide](server-rules-rollout.md).
 Completed matches/results and server-provided legal options remain planned;
 see [the phased server rules plan](server-rules-plan.md).
 

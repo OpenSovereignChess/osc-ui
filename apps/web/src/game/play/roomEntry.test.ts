@@ -3,6 +3,7 @@ import type { RoomEntry } from "../online/protocol.ts";
 import {
   createRoomEntryLookup,
   fetchRoomEntry,
+  RoomNotFoundError,
   shouldAutoJoin,
 } from "./roomEntry.ts";
 
@@ -32,6 +33,7 @@ function harness(
     checking: vi.fn(),
     invitation: vi.fn(),
     connect: vi.fn(),
+    notFound: vi.fn(),
     error: vi.fn(),
   };
   return { ...handlers, lookup: createRoomEntryLookup(handlers) };
@@ -93,7 +95,7 @@ for (const body of [
 }
 
 for (const [status, message] of [
-  [404, "Room not found."],
+  [404, "Game not found."],
   [500, "Could not check room."],
 ] as const) {
   test(`lookup error ${status} never auto-connects`, async () => {
@@ -108,7 +110,14 @@ for (const [status, message] of [
       ),
     );
     await h.lookup.check(entry.roomCode);
-    expect(h.error).toHaveBeenCalledWith(expect.stringContaining(message));
+    if (status === 404) {
+      expect(h.notFound).toHaveBeenCalledOnce();
+      expect(h.error).not.toHaveBeenCalled();
+    } else {
+      expect(h.error).toHaveBeenCalledWith(expect.stringContaining(message));
+      expect(h.notFound).not.toHaveBeenCalled();
+    }
+    expect(h.invitation).not.toHaveBeenCalled();
     expect(h.connect).not.toHaveBeenCalled();
   });
 }
@@ -145,7 +154,11 @@ test("network failure leaves eligibility unknown", async () => {
 
 for (const action of ["cancel", "dispose"] as const) {
   test(`${action} aborts lookup and ignores late success or failure`, async () => {
-    for (const fail of [false, true]) {
+    for (const failure of [
+      undefined,
+      new Error("late failure"),
+      new RoomNotFoundError(),
+    ]) {
       const pending = deferred<RoomEntry>();
       const h = harness(
         vi.fn<(code: string, signal: AbortSignal) => Promise<RoomEntry>>(
@@ -156,12 +169,13 @@ for (const action of ["cancel", "dispose"] as const) {
       const signal = h.load.mock.calls[0][1];
       h.lookup[action]();
       expect(signal.aborted).toBe(true);
-      if (fail) pending.reject(new Error("late failure"));
+      if (failure) pending.reject(failure);
       else pending.resolve({ ...entry, claimedSeats: 2 });
       await checking;
       expect(h.connect).not.toHaveBeenCalled();
       expect(h.invitation).not.toHaveBeenCalled();
       expect(h.error).not.toHaveBeenCalled();
+      expect(h.notFound).not.toHaveBeenCalled();
     }
   });
 }

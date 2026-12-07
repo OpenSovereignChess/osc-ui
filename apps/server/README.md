@@ -80,9 +80,11 @@ Schema `PRAGMA user_version=2` adds complete `games.current_state` JSON plus
 `moves.action_json` and notation. Opening an older database migrates atomically;
 newer unsupported schemas fail closed. Legacy schema-0/1 games are converted by
 replaying their original actions through Go, preserving rooms, seats, sessions,
-metadata and original move fields. Any incompatible history aborts startup and
-rolls back the entire migration; games are not made read-only. Later schema-2
-startups do not rerun conversion.
+metadata and original move fields for compatible games. Incompatible games are
+deleted automatically, with cascading moves/seats; users and sessions are kept.
+Database errors roll back the entire migration, including deletions. Keep the
+immediate pre-migration backup for history requests to
+support@playsovereignchess.com. Later schema-2 startups do not rerun conversion.
 
 Before deploying, back up the database and run the read-only preflight using the
 same source revision as the new server:
@@ -93,7 +95,8 @@ go run ./apps/server/cmd/legacy-dry-run -db /path/to/pre-rollout-backup.db
 
 The command requires an existing path (`-db` or `OSC_DB_PATH`), reports every game,
 and exits nonzero if any game cannot convert. It does not modify the database.
-Starting the new server performs the actual conversion automatically. See the
+Review the `FAIL` list: these games will be deleted at startup, not block it.
+Starting the new server performs conversion and deletion automatically. See the
 [rollout guide](../../docs/architecture/server-rules-rollout.md) for deployment
 ordering, final preflight, failure handling and rollback precautions.
 
