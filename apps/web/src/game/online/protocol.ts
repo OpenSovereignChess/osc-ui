@@ -43,6 +43,7 @@ export interface CastleMove {
   kind: "castle";
   orig: types.Key;
   dest: types.Key;
+  rook?: types.Key;
 }
 
 export interface DefectionMove {
@@ -50,11 +51,37 @@ export interface DefectionMove {
   seat: Seat;
   kind: "defect";
   color: PieceColor;
+  kingTo?: types.Key;
 }
 
-// Transitional setup snapshot: display accepted Go state without TS replay.
+// FEN is retained for the Phase 3 bridge and non-online consumers only.
 export interface PositionView {
   fen: string;
+  revision?: number;
+  pieces?: Record<string, types.Piece>;
+  turn?: "player1" | "player2";
+  owned?: Record<"player1" | "player2", PieceColor>;
+  controlled?: Record<"player1" | "player2", PieceColor[]>;
+  check?: types.Key;
+  status?: "ongoing" | "check" | "checkmate" | "stalemate";
+  lastAction?: ClientAction;
+  notation?: string;
+  legalActions?: LegalOption[];
+}
+
+export interface AuthoritativePosition extends PositionView {
+  revision: number;
+  pieces: Record<string, types.Piece>;
+  turn: "player1" | "player2";
+  owned: Record<"player1" | "player2", PieceColor>;
+  controlled: Record<"player1" | "player2", PieceColor[]>;
+  status: "ongoing" | "check" | "checkmate" | "stalemate";
+}
+
+export interface LegalOption {
+  action: ClientAction;
+  label?: string;
+  preview: Record<string, types.Piece | null>;
 }
 
 export type RoomMove = (Move | CastleMove | DefectionMove) & {
@@ -105,12 +132,14 @@ export interface ClientCastle {
   kind: "castle";
   orig: types.Key;
   dest: types.Key;
+  rook?: types.Key;
 }
 
 export interface ClientDefection {
   seq: number;
   kind: "defect";
   color: PieceColor;
+  kingTo?: types.Key;
 }
 
 export type ClientAction = ClientMove | ClientCastle | ClientDefection;
@@ -175,7 +204,7 @@ export function roomWebsocketUrl(
   origin = serverHttpOrigin(),
 ): string {
   const url = new URL(
-    `/api/rooms/${normalizeRoomCode(roomCode)}/ws?rules=1`,
+    `/api/rooms/${normalizeRoomCode(roomCode)}/ws?rules=2`,
     origin,
   );
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";

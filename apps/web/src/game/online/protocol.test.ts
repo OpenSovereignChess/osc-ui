@@ -38,10 +38,10 @@ describe("online protocol helpers", () => {
       "http://localhost:8080/api/rooms/ABCD1234",
     );
     expect(roomWebsocketUrl("abcd1234", "http://localhost:8080")).toBe(
-      "ws://localhost:8080/api/rooms/ABCD1234/ws?rules=1",
+      "ws://localhost:8080/api/rooms/ABCD1234/ws?rules=2",
     );
     expect(roomWebsocketUrl("abcd1234", "https://play.example")).toBe(
-      "wss://play.example/api/rooms/ABCD1234/ws?rules=1",
+      "wss://play.example/api/rooms/ABCD1234/ws?rules=2",
     );
   });
 

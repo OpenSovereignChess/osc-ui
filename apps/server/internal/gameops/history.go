@@ -23,15 +23,19 @@ func History(initial, current rules.Position, moves []protocol.Move, actions []s
 		if err != nil {
 			return nil, nil, fmt.Errorf("decode history action %d: %w", move.Seq, err)
 		}
+		clientAction := ClientAction(p, action)
 		p, err = p.Apply(action)
 		if err != nil {
 			return nil, nil, fmt.Errorf("replay history action %d: %w", move.Seq, err)
 		}
 		views[i] = move
-		views[i].Position = View(p)
+		views[i].Rook, views[i].KingTo = clientAction.Rook, clientAction.KingTo
+		views[i].Position = historyView(p)
+		views[i].Position.LastAction = &clientAction
+		views[i].Position.Notation = move.Notation
 	}
 	if p != current {
 		return nil, nil, fmt.Errorf("history does not match current position")
 	}
-	return View(initial), views, nil
+	return historyView(initial), views, nil
 }

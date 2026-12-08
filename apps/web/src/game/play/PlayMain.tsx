@@ -1,9 +1,9 @@
 import {
-  type Accessor,
   createEffect,
   createSignal,
   onCleanup,
   onMount,
+  on,
   Show,
   type Setter,
 } from "solid-js";
@@ -21,6 +21,8 @@ import {
   roomWebsocketUrl,
   type RoomMove,
   type RoomState,
+  type PositionView,
+  type MoveRejected,
   type Seat,
   type ServerMessage,
 } from "../online/protocol.ts";
@@ -176,24 +178,41 @@ export default function PlayMain() {
     const ws = socket();
     const info = roomInfo();
     if (!ws || ws.readyState !== WebSocket.OPEN || !info.role) {
-      return;
+      return false;
     }
     if (info.role === "observer" || info.turn !== info.role) {
-      return;
+      return false;
     }
     ws.send(
       makeMoveMessage({
         ...move,
-        seq: info.seq + 1,
+        seq: move.seq ?? info.seq + 1,
       }),
     );
+    return true;
+  };
+
+  let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+  const receivedSnapshot = () => clearTimeout(refreshTimer);
+  onCleanup(receivedSnapshot);
+  const refreshPosition = () => {
+    const ws = socket();
+    if (ws?.readyState === WebSocket.OPEN) {
+      clearTimeout(refreshTimer);
+      ws.send(JSON.stringify({ type: "join_room" }));
+      refreshTimer = setTimeout(() => ws.close(), 10000);
+    }
   };
 
   return (
-    <GameProvider onLocalMove={sendLocalMove}>
+    <GameProvider
+      mode="online"
+      onLocalMove={sendLocalMove}
+      onRefresh={refreshPosition}
+    >
       <PlayRoomConnection
         request={connectionRequest()}
-        error={error}
+        receivedSnapshot={receivedSnapshot}
         setError={setError}
         setRoomInfo={setRoomInfo}
         setSocket={setSocket}
@@ -284,53 +303,97 @@ export default function PlayMain() {
 
 function PlayRoomConnection(props: {
   request: ConnectionRequest;
-  error: Accessor<string | undefined>;
+  receivedSnapshot: () => void;
   setError: Setter<string | undefined>;
   setRoomInfo: Setter<RoomInfo>;
   setSocket: Setter<WebSocket | undefined>;
   setStatus: Setter<ConnectionState>;
 }) {
   const session = useGameSession();
+  const [retry, setRetry] = createSignal(0);
+  let previousCode = "";
+  let failures = 0;
 
-  createEffect(() => {
-    const request = props.request;
-    const code = normalizeRoomCode(request.code);
-    if (!code) {
-      session.setOnlineSeat(undefined);
-      props.setSocket(undefined);
-      return;
-    }
-
-    props.setStatus("connecting");
-    props.setError(undefined);
-    const ws = new WebSocket(roomWebsocketUrl(code));
-    props.setSocket(ws);
-
-    onCleanup(
-      watchRoomSocket(ws, {
-        open: () => props.setStatus("connected"),
-        message: (message) => {
-          handleServerMessage(message, {
-            applyMove: (move) => session.applyServerMove(move),
-            applyMoves: (moves, position, initialPosition) =>
-              session.applyServerMoves(moves, position, initialPosition),
-            setError: props.setError,
-            setInfo: props.setRoomInfo,
-            setSeat: (seat) => session.setOnlineSeat(seat),
-          });
-          if (message.type === "error") props.setStatus("error");
-        },
-        close: () => {
+  createEffect(
+    on(
+      () => [props.request, retry()] as const,
+      ([request]) => {
+        const code = normalizeRoomCode(request.code);
+        if (code !== previousCode) {
+          session.resetOnline?.();
+          previousCode = code;
+          failures = 0;
+        }
+        session.setConnected?.(false);
+        if (!code) {
+          session.setOnlineSeat(undefined);
           props.setSocket(undefined);
-          props.setStatus(props.error() ? "error" : "idle");
-        },
-        error: (message) => {
-          props.setError(message);
-          props.setStatus("error");
-        },
-      }),
-    );
-  });
+          return;
+        }
+
+        props.setStatus("connecting");
+        props.setError(undefined);
+        const ws = new WebSocket(roomWebsocketUrl(code));
+        props.setSocket(ws);
+
+        let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+        const snapshotTimer = setTimeout(() => ws.close(), 10000);
+        const stopWatching = watchRoomSocket(ws, {
+          open: () => props.setStatus("connected"),
+          message: (message) => {
+            handleServerMessage(message, {
+              applyMove: (move) => session.applyServerMove(move),
+              applyMoves: (moves, position, initialPosition) =>
+                session.applyServerMoves(moves, position, initialPosition),
+              setError: props.setError,
+              setInfo: props.setRoomInfo,
+              setSeat: (seat) => session.setOnlineSeat(seat),
+              getRevision: session.getRevision,
+              rejectMove: (rejection) => {
+                const matched = session.rejectPending?.(rejection.seq) ?? false;
+                if (matched && rejection.code === "revision_mismatch")
+                  session.refreshOnline?.();
+                return matched;
+              },
+            });
+            if (message.type === "room_state") {
+              props.receivedSnapshot();
+              clearTimeout(snapshotTimer);
+              failures = 0;
+              session.setConnected?.(true);
+              props.setStatus("connected");
+            }
+            if (message.type === "error") {
+              session.setConnected?.(false);
+              props.setStatus("error");
+              ws.close();
+            }
+          },
+          close: () => {
+            clearTimeout(snapshotTimer);
+            session.setConnected?.(false);
+            props.setSocket(undefined);
+            props.setStatus("connecting");
+            reconnectTimer = setTimeout(
+              () => setRetry((n) => n + 1),
+              Math.min(1000 * 2 ** failures++, 10000),
+            );
+          },
+          error: (message) => {
+            session.setConnected?.(false);
+            props.setError(message);
+            props.setStatus("error");
+            ws.close();
+          },
+        });
+        onCleanup(() => {
+          clearTimeout(snapshotTimer);
+          clearTimeout(reconnectTimer);
+          stopWatching();
+        });
+      },
+    ),
+  );
 
   return null;
 }
@@ -375,12 +438,14 @@ export function handleServerMessage(
     applyMove: (move: RoomMove) => boolean;
     applyMoves: (
       moves: readonly RoomMove[],
-      position?: { fen: string },
-      initialPosition?: { fen: string },
-    ) => void;
+      position?: PositionView,
+      initialPosition?: PositionView,
+    ) => boolean | void;
     setError: (message: string | undefined) => unknown;
     setInfo: ValueSetter<RoomInfo>;
     setSeat: (seat: Seat) => void;
+    getRevision?: () => number;
+    rejectMove?: (rejection: MoveRejected) => boolean;
   },
 ): void {
   switch (message.type) {
@@ -388,11 +453,16 @@ export function handleServerMessage(
       applyRoomState(message.payload, handlers);
       return;
     case "move_applied":
-      handlers.applyMove(message.payload);
+      if (handlers.getRevision && message.payload.seq <= handlers.getRevision())
+        return;
+      if (!handlers.applyMove(message.payload)) return;
+      handlers.setError(undefined);
       handlers.setInfo((current) => ({
         ...current,
         seq: message.payload.seq,
-        turn: message.payload.seat === "player1" ? "player2" : "player1",
+        turn:
+          message.payload.position?.turn ??
+          (message.payload.seat === "player1" ? "player2" : "player1"),
       }));
       return;
     case "player_joined":
@@ -408,6 +478,7 @@ export function handleServerMessage(
       }));
       return;
     case "move_rejected":
+      if (handlers.rejectMove && !handlers.rejectMove(message.payload)) return;
       handlers.setError(`Move rejected: ${message.payload.reason}`);
       return;
     case "error":
@@ -422,16 +493,25 @@ function applyRoomState(
     setError: (message: string | undefined) => unknown;
     applyMoves: (
       moves: readonly RoomMove[],
-      position?: { fen: string },
-      initialPosition?: { fen: string },
-    ) => void;
+      position?: PositionView,
+      initialPosition?: PositionView,
+    ) => boolean | void;
     setInfo: ValueSetter<RoomInfo>;
     setSeat: (seat: Seat) => void;
+    getRevision?: () => number;
   },
 ): void {
+  if (handlers.getRevision && state.seq < handlers.getRevision()) return;
+  if (
+    handlers.applyMoves(
+      state.moves ?? [],
+      state.position,
+      state.initialPosition,
+    ) === false
+  )
+    return;
   handlers.setSeat(state.you.seat);
   handlers.setError(state.historyUnavailableReason);
-  handlers.applyMoves(state.moves ?? [], state.position, state.initialPosition);
   handlers.setInfo({
     code: state.roomCode,
     role: state.you.seat,

@@ -1,0 +1,471 @@
+import { batch, createMemo, createSignal, onCleanup } from "solid-js";
+import type { SetStoreFunction } from "solid-js/store";
+import { createBoardActions } from "../input/board.ts";
+import { createEditorActions } from "../input/editor.ts";
+import type { State } from "../state/state.ts";
+import type * as types from "../rules/types.ts";
+import type { PromotionRequest } from "../analysis/promotion.ts";
+import type {
+  AuthoritativePosition,
+  LegalOption,
+  PositionView,
+} from "../online/protocol.ts";
+import { boardTelemetryOrder, type BoardTelemetry } from "./boardTelemetry.ts";
+import type { LocalGameSession, OnlineSeat, SessionAction } from "./types.ts";
+
+function isSnapshot(value?: PositionView): value is AuthoritativePosition {
+  return (
+    !!value &&
+    Number.isSafeInteger(value.revision) &&
+    value.revision! >= 0 &&
+    !!value.pieces &&
+    !!value.turn &&
+    !!value.owned &&
+    !!value.controlled &&
+    !!value.status
+  );
+}
+
+function piecesOf(position?: AuthoritativePosition): types.Pieces {
+  return new Map(
+    Object.entries(position?.pieces ?? {}) as [types.Key, types.Piece][],
+  );
+}
+
+// Compare only protocol action fields; presentation data and object key order
+// must never determine action identity.
+function sameAction(a: SessionAction, b: SessionAction): boolean {
+  if ((a.kind ?? "move") !== (b.kind ?? "move")) return false;
+  if (a.kind === "defect" && b.kind === "defect") {
+    return a.color === b.color && a.kingTo === b.kingTo;
+  }
+  if (!("orig" in a) || !("orig" in b)) return false;
+  if (a.orig !== b.orig || a.dest !== b.dest) return false;
+  if (a.kind === "castle" && b.kind === "castle") return a.rook === b.rook;
+  return (
+    ("promotion" in a ? a.promotion : undefined) ===
+    ("promotion" in b ? b.promotion : undefined)
+  );
+}
+
+type Step = {
+  position: AuthoritativePosition;
+  captures?: Record<"player1" | "player2", types.Piece[]>;
+};
+
+export interface OnlineGameSession extends LocalGameSession {
+  setConnected: (connected: boolean) => void;
+  rejectPending: (seq?: number) => boolean;
+  refreshOnline: () => void;
+  resetOnline: () => void;
+  getRevision: () => number;
+}
+
+// No rules engine, setup/FEN parsing, action replay or legality inference lives
+// here. All rule-derived display data and pending patches come from the server.
+export function createOnlineGameSession(
+  state: State,
+  setState: SetStoreFunction<State>,
+  options: {
+    onLocalMove?: (action: SessionAction) => boolean | void;
+    onRefresh?: () => void;
+    pendingTimeoutMs?: number;
+    now?: () => number;
+  } = {},
+): OnlineGameSession {
+  const board = createBoardActions(setState);
+  const editor = createEditorActions(state, setState);
+  const [live, setLive] = createSignal<AuthoritativePosition>();
+  const [steps, setSteps] = createSignal<Map<number, Step>>(new Map());
+  const [moves, setMoves] = createSignal<SessionAction[]>([]);
+  const [index, setIndex] = createSignal(0);
+  const [seat, setSeat] = createSignal<OnlineSeat>();
+  const [connected, setConnectedSignal] = createSignal(false);
+  const [synchronized, setSynchronized] = createSignal(false);
+  const [pending, setPending] = createSignal<LegalOption>();
+  const [promotion, setPromotion] = createSignal<PromotionRequest>();
+  const [startedAt, setStartedAt] = createSignal((options.now ?? Date.now)());
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => clearTimeout(timer));
+
+  const revision = () => live()?.revision ?? -1;
+  const browsing = () => !!live() && index() !== revision();
+  const displayed = () => steps().get(index());
+  const canAct = () =>
+    connected() &&
+    synchronized() &&
+    !pending() &&
+    !promotion() &&
+    !browsing() &&
+    seat() !== "observer" &&
+    seat() === live()?.turn &&
+    (live()?.status === "ongoing" || live()?.status === "check");
+  const legalOptions = () => (canAct() ? (live()?.legalActions ?? []) : []);
+
+  function clearInteraction() {
+    setPromotion(undefined);
+    setState("interaction", "selected", undefined);
+  }
+
+  function clearPending() {
+    clearTimeout(timer);
+    timer = undefined;
+    setPending(undefined);
+    clearInteraction();
+  }
+
+  function sync() {
+    const position = displayed()?.position ?? live();
+    const dests: types.Dests = new Map();
+    for (const { action } of legalOptions()) {
+      if (action.kind && action.kind !== "move") continue;
+      if (!("orig" in action)) continue;
+      const destinations = dests.get(action.orig) ?? [];
+      if (!destinations.includes(action.dest)) destinations.push(action.dest);
+      dests.set(action.orig, destinations);
+    }
+    const last = position?.lastAction;
+    setState("interaction", "viewOnly", !canAct());
+    setState("position", {
+      pieces: piecesOf(position),
+      turnColor: position ? position.owned[position.turn] : "white",
+      check: position?.check,
+      lastMove: last && "orig" in last ? [last.orig, last.dest] : undefined,
+      movable: { free: false, color: "both", dests },
+    });
+  }
+
+  function refreshOnline() {
+    batch(() => {
+      clearPending();
+      setSynchronized(false);
+      sync();
+    });
+    options.onRefresh?.();
+  }
+
+  function submitAction(action: SessionAction): boolean {
+    const option = legalOptions().find((candidate) =>
+      sameAction(candidate.action, action),
+    );
+    if (!option) return false;
+    batch(() => {
+      clearInteraction();
+      setPending(option);
+      sync();
+    });
+    // Start the timeout before sending: even synchronous test transports may
+    // acknowledge immediately. A timeout is uncertain, not a rejected move.
+    timer = setTimeout(refreshOnline, options.pendingTimeoutMs ?? 8000);
+    try {
+      if (options.onLocalMove?.(option.action) === false) {
+        setConnected(false);
+        return false;
+      }
+    } catch {
+      setConnected(false);
+      return false;
+    }
+    return true;
+  }
+
+  function submitMove(orig: types.Key, dest: types.Key): boolean {
+    const choices = legalOptions().filter(
+      ({ action }) =>
+        (!action.kind || action.kind === "move") &&
+        "orig" in action &&
+        action.orig === orig &&
+        action.dest === dest,
+    );
+    if (!choices.length) return false;
+    const roles = choices.flatMap(({ action }) =>
+      "promotion" in action && action.promotion ? [action.promotion] : [],
+    );
+    const piece = live()?.pieces[orig];
+    if (roles.length && piece) {
+      batch(() => {
+        setPromotion({ orig, dest, piece, roles });
+        setState("interaction", "selected", undefined);
+        sync();
+      });
+      return false;
+    }
+    return submitAction(choices[0].action);
+  }
+
+  function capturesAfter(
+    previous: Step | undefined,
+    action: SessionAction,
+    position: AuthoritativePosition,
+  ): Step {
+    let captures = previous?.captures;
+    if (captures) {
+      const dest = "dest" in action ? action.dest : action.kingTo;
+      const captured =
+        action.kind !== "castle" && dest
+          ? previous?.position.pieces[dest]
+          : undefined;
+      if (captured && previous) {
+        const side = previous.position.turn;
+        captures = { ...captures, [side]: [...captures[side], captured] };
+      }
+    }
+    return { position, captures };
+  }
+
+  function applyServerMove(action: SessionAction): boolean {
+    const position = action.position;
+    if (!isSnapshot(position) || action.seq !== position.revision) {
+      refreshOnline();
+      return false;
+    }
+    if (position.revision <= revision()) return false;
+    if (position.revision !== revision() + 1 || !synchronized()) {
+      refreshOnline();
+      return false;
+    }
+    batch(() => {
+      const followingLive = !browsing();
+      const next = capturesAfter(steps().get(revision()), action, position);
+      clearPending();
+      setSteps((current) => new Map(current).set(position.revision, next));
+      setMoves((current) => [...current, action]);
+      setLive(position);
+      if (followingLive) setIndex(position.revision);
+      setStartedAt((options.now ?? Date.now)());
+      sync();
+    });
+    return true;
+  }
+
+  function applyServerMoves(
+    actions: readonly SessionAction[],
+    position?: PositionView,
+    initial?: PositionView,
+  ) {
+    if (!isSnapshot(position)) {
+      setConnected(false); // Fail closed against an old/incompatible server.
+      return false;
+    }
+    if (position.revision < revision()) return false;
+    batch(() => {
+      const oldIndex = index();
+      const wasBrowsing = browsing();
+      const restored = new Map<number, Step>();
+      let previous: Step | undefined;
+      if (isSnapshot(initial)) {
+        previous = {
+          position: initial,
+          captures:
+            initial.revision === 0 ? { player1: [], player2: [] } : undefined,
+        };
+        restored.set(initial.revision, previous);
+      }
+      for (const action of actions) {
+        if (!isSnapshot(action.position)) {
+          previous = undefined;
+          continue;
+        }
+        if (
+          action.position.revision !==
+          (previous?.position.revision ?? -2) + 1
+        )
+          previous = undefined;
+        previous = capturesAfter(previous, action, action.position);
+        restored.set(action.position.revision, previous);
+      }
+      const captures =
+        restored.get(position.revision)?.captures ??
+        (position.revision === 0 ? { player1: [], player2: [] } : undefined);
+      restored.set(position.revision, { position, captures });
+      // A duplicate snapshot may have been queued before our submission. It
+      // cannot acknowledge/reject an action at the following revision.
+      if (!pending() || position.revision >= pending()!.action.seq)
+        clearPending();
+      setSteps(restored);
+      setMoves([...actions]);
+      const advanced = position.revision !== revision();
+      setLive(position);
+      setIndex(
+        wasBrowsing && restored.has(oldIndex) ? oldIndex : position.revision,
+      );
+      setSynchronized(true);
+      if (advanced) setStartedAt((options.now ?? Date.now)());
+      sync();
+    });
+    return true;
+  }
+
+  function setConnected(value: boolean) {
+    batch(() => {
+      setConnectedSignal(value);
+      if (!value) {
+        clearPending();
+        setSynchronized(false);
+      }
+      sync();
+    });
+  }
+
+  const getSnapshot = createMemo(() => {
+    const pieces = piecesOf(displayed()?.position ?? live());
+    // Keep the dragged pawn at the drop square while the local picker is open,
+    // too. No promoted role or resulting regime is guessed before selection.
+    const choosing = !browsing() ? promotion() : undefined;
+    if (choosing) {
+      pieces.delete(choosing.orig);
+      pieces.set(choosing.dest, choosing.piece);
+    }
+    const preview = !browsing() ? pending()?.preview : undefined;
+    for (const [key, piece] of Object.entries(preview ?? {})) {
+      if (piece) pieces.set(key as types.Key, piece);
+      else pieces.delete(key as types.Key);
+    }
+    return {
+      coordinates: state.interaction.coordinates,
+      orientation: state.position.orientation,
+      selected: state.interaction.selected,
+      pieces,
+      pending: !!pending(),
+      status: (displayed()?.position ?? live())?.status,
+    };
+  });
+
+  function getBoardTelemetry(): BoardTelemetry {
+    const step = displayed();
+    const position = step?.position ?? live();
+    const player = (side: "player1" | "player2") => ({
+      side,
+      label:
+        side === seat() ? "You" : side === "player1" ? "Player 1" : "Player 2",
+      currentRegime:
+        position?.owned[side] ??
+        (side === "player1" ? ("white" as const) : ("black" as const)),
+      controlledRegimes: position?.controlled[side] ?? [],
+      capturedPieces: step?.captures?.[side],
+    });
+    const players = { player1: player("player1"), player2: player("player2") };
+    const order = boardTelemetryOrder(seat());
+    return {
+      viewerSeat: seat(),
+      turn: position?.turn ?? "player1",
+      turnStartedAt: startedAt(),
+      players,
+      top: players[order.top],
+      bottom: players[order.bottom],
+    };
+  }
+
+  sync();
+  return {
+    board,
+    editor,
+    applyServerMove,
+    applyServerMoves,
+    submitAction,
+    submitMove,
+    onLocalMove: options.onLocalMove,
+    getRevision: revision,
+    refreshOnline,
+    resetOnline: () =>
+      batch(() => {
+        clearPending();
+        setLive(undefined);
+        setSteps(new Map());
+        setMoves([]);
+        setIndex(0);
+        setSeat(undefined);
+        setConnectedSignal(false);
+        setSynchronized(false);
+        sync();
+      }),
+    setConnected,
+    rejectPending: (seq) => {
+      if (!pending() || (seq !== undefined && seq !== pending()!.action.seq))
+        return false;
+      batch(() => {
+        clearPending();
+        sync();
+      });
+      return true;
+    },
+    flipOrientation: () =>
+      batch(() => {
+        clearInteraction();
+        setState("position", "orientation", (current) =>
+          current === "white" ? "black" : "white",
+        );
+        sync();
+      }),
+    getCastleActions: createMemo(() =>
+      legalOptions()
+        .filter(({ action }) => action.kind === "castle")
+        .map(({ action, label }) => ({ action, label: label ?? "Castle" })),
+    ),
+    getDefectActions: createMemo(() =>
+      legalOptions()
+        .filter(({ action }) => action.kind === "defect")
+        .map(({ action, label }) => ({ action, label: label ?? "Defect" })),
+    ),
+    getHistoryTurns: createMemo(() => {
+      const turns = [];
+      for (let i = 0; i < moves().length; i += 2) {
+        turns.push({
+          number: i / 2 + 1,
+          first: { san: moves()[i].notation ?? "" },
+          second: moves()[i + 1]
+            ? { san: moves()[i + 1].notation ?? "" }
+            : undefined,
+        });
+      }
+      return turns;
+    }),
+    getHistoryIndex: index,
+    getHistoryLength: () => Math.max(0, revision()),
+    canViewHistory: (value) => Number.isInteger(value) && steps().has(value),
+    viewHistory: (value) => {
+      if (!steps().has(value)) return;
+      batch(() => {
+        clearInteraction();
+        setIndex(value);
+        sync();
+      });
+    },
+    getBoardTelemetry,
+    getInteraction: createMemo(() => ({
+      drawableCurrent: state.interaction.drawable.current,
+      drawableEnabled: state.interaction.drawable.enabled,
+      dropmodeActive: false,
+      viewOnly: state.interaction.viewOnly,
+    })),
+    getSnapshot,
+    getState: () => state,
+    getPendingPromotion: promotion,
+    promote: (role) => {
+      const request = promotion();
+      if (!request || !request.roles.includes(role)) return;
+      batch(() => {
+        setPromotion(undefined);
+        submitAction({
+          kind: "move",
+          orig: request.orig,
+          dest: request.dest,
+          promotion: role,
+        });
+        sync();
+      });
+    },
+    setOnlineSeat: (value) =>
+      batch(() => {
+        clearInteraction();
+        setSeat(value);
+        setState(
+          "position",
+          "orientation",
+          value === "player2" ? "black" : "white",
+        );
+        sync();
+      }),
+    setDom: (dom) => setState("layout", "dom", dom),
+  };
+}

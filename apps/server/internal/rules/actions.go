@@ -254,15 +254,23 @@ const (
 // Status includes all legal regime changes. Repetition, move-count draws,
 // opening color choice, resignation and agreed draws belong to later phases.
 func (p Position) Status() Status {
+	status, _ := p.StatusAndLegalActions()
+	return status
+}
+
+// StatusAndLegalActions lets snapshot consumers obtain both without generating
+// legal actions twice or duplicating completion-rule logic outside this package.
+func (p Position) StatusAndLegalActions() (Status, []Action) {
+	actions := p.LegalActions()
 	check := p.InCheck(p.Turn)
-	if len(p.LegalActions()) == 0 {
+	if len(actions) == 0 {
 		if check {
-			return Checkmate
+			return Checkmate, actions
 		}
-		return Stalemate
+		return Stalemate, actions
 	}
 	if check {
-		return Check
+		return Check, actions
 	}
-	return Ongoing
+	return Ongoing, actions
 }

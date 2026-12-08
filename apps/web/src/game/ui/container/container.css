@@ -79,6 +79,20 @@
   display: block;
 }
 
+.sc-container[aria-busy="true"]::after {
+  content: "Move pending…";
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 10;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: var(--surface, #222);
+  color: var(--text, #fff);
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
 .play-history {
   display: grid;
   gap: 10px;

@@ -41,11 +41,37 @@ type ClientMove struct {
 	Dest      string `json:"dest,omitempty"`
 	Promotion string `json:"promotion,omitempty"`
 	Color     string `json:"color,omitempty"`
+	Rook      string `json:"rook,omitempty"`
+	KingTo    string `json:"kingTo,omitempty"`
 }
 
-// PositionView is a transitional client setup snapshot, not the persisted engine state.
+// PositionView is a rendering snapshot, never the persisted engine state.
+// FEN remains for the Phase 3 client bridge; online clients use the explicit fields.
 type PositionView struct {
-	FEN string `json:"fen"`
+	FEN          string                 `json:"fen"`
+	Revision     uint64                 `json:"revision"`
+	Pieces       map[string]RenderPiece `json:"pieces"`
+	Turn         Seat                   `json:"turn"`
+	Owned        map[Seat]string        `json:"owned"`
+	Controlled   map[Seat][]string      `json:"controlled"`
+	Check        string                 `json:"check,omitempty"`
+	Status       string                 `json:"status"`
+	LastAction   *ClientMove            `json:"lastAction,omitempty"`
+	Notation     string                 `json:"notation,omitempty"`
+	LegalActions []LegalOption          `json:"legalActions,omitempty"`
+}
+
+type RenderPiece struct {
+	Color string `json:"color"`
+	Role  string `json:"role"`
+}
+
+// Preview is a presentation-only patch: null removes a piece. The browser must
+// not commit it to confirmed state, history, ownership or status before acceptance.
+type LegalOption struct {
+	Action  ClientMove              `json:"action"`
+	Label   string                  `json:"label,omitempty"`
+	Preview map[string]*RenderPiece `json:"preview"`
 }
 
 type Move struct {
@@ -58,6 +84,8 @@ type Move struct {
 	Dest      string        `json:"dest,omitempty"`
 	Promotion string        `json:"promotion,omitempty"`
 	Color     string        `json:"color,omitempty"`
+	Rook      string        `json:"rook,omitempty"`
+	KingTo    string        `json:"kingTo,omitempty"`
 }
 
 type Player struct {

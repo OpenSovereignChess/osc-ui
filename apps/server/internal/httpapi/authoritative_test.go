@@ -20,7 +20,7 @@ func TestIncompatibleBrowserCannotConnect(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := NewHandler(store, db)
-	for _, suffix := range []string{"", "?rules=0", "?rules=2"} {
+	for _, suffix := range []string{"", "?rules=0", "?rules=3"} {
 		request := httptest.NewRequest(http.MethodGet, "/api/rooms/"+room.Code+"/ws"+suffix, nil)
 		response := httptest.NewRecorder()
 		h.ServeHTTP(response, request)
@@ -44,7 +44,7 @@ func TestUnknownActionFieldsAreStructuredRejections(t *testing.T) {
 	}
 	defer store.Leave(room.Code, client.ID)
 	h := &Handler{rooms: store, sessions: db}
-	h.handleClientMessage(room.Code, client.ID, user, []byte(`{"type":"make_move","payload":{"seq":1,"orig":"e2","dest":"e4","kingTo":"e5"}}`))
+	h.handleClientMessage(room.Code, client.ID, user, []byte(`{"type":"make_move","payload":{"seq":1,"orig":"e2","dest":"e4","unknownField":"e5"}}`))
 	envelope := receiveEnvelope(t, client, protocol.TypeMoveRejected)
 	rejected, err := protocol.Decode[protocol.MoveRejected](envelope.Payload)
 	if err != nil || rejected.Code != "malformed_action" {

@@ -346,7 +346,14 @@ func (s *SQLite) Snapshot(ctx context.Context, roomCode string, userID string) (
 	} else {
 		moves = history
 	}
-	return protocol.RoomState{Position: gameops.View(p), InitialPosition: initial, HistoryUnavailableReason: historyUnavailableReason, RoomCode: code, You: you, Players: players, Turn: turn, Seq: seq, Moves: moves}, nil
+	view := gameops.View(p)
+	if len(moves) > 0 {
+		last := moves[len(moves)-1]
+		if last.Position != nil {
+			view.LastAction, view.Notation = last.Position.LastAction, last.Notation
+		}
+	}
+	return protocol.RoomState{Position: view, InitialPosition: initial, HistoryUnavailableReason: historyUnavailableReason, RoomCode: code, You: you, Players: players, Turn: turn, Seq: seq, Moves: moves}, nil
 }
 
 func (s *SQLite) ApplyMove(ctx context.Context, roomCode string, moveUserID string, move protocol.ClientMove) (protocol.Move, error) {
@@ -401,7 +408,10 @@ func (s *SQLite) ApplyMove(ctx context.Context, roomCode string, moveUserID stri
 	if err != nil {
 		return protocol.Move{}, err
 	}
-	applied := protocol.Move{Position: gameops.View(next), Notation: notation, Seq: move.Seq, Seat: seat, Kind: move.Kind, Orig: move.Orig, Dest: move.Dest, Promotion: move.Promotion, Color: move.Color}
+	canonical := gameops.ClientAction(position, action)
+	view := gameops.View(next)
+	view.LastAction, view.Notation = &canonical, notation
+	applied := protocol.Move{Position: view, Notation: notation, Seq: move.Seq, Seat: seat, Kind: move.Kind, Orig: move.Orig, Dest: move.Dest, Promotion: move.Promotion, Color: move.Color, Rook: canonical.Rook, KingTo: canonical.KingTo}
 	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO moves (game_id, seq, seat, kind, orig, dest, promotion, color, created_at, action_json, notation)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)

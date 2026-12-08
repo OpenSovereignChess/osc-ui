@@ -51,9 +51,9 @@ export interface State {
   position: PositionState;
 }
 
-export function defaultPositionState(): PositionState {
+export function defaultPositionState(pieces?: types.Pieces): PositionState {
   return {
-    pieces: fen.read(fen.initial),
+    pieces: pieces ?? fen.read(fen.initial),
     orientation: "white",
     turnColor: "white",
     check: undefined,
@@ -95,10 +95,10 @@ export function defaultLayoutState(): LayoutState {
   };
 }
 
-export function defaults(): State {
+export function defaults(pieces?: types.Pieces): State {
   return {
     interaction: defaultInteractionState(),
     layout: defaultLayoutState(),
-    position: defaultPositionState(),
+    position: defaultPositionState(pieces),
   };
 }

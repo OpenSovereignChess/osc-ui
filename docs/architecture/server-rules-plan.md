@@ -22,7 +22,7 @@ Do not begin the rules port or change gameplay behavior as part of that cleanup.
 | 1 | SQLite-only persistence and tests | [x] |
 | 2 | Pure Go rules engine and correctness tests | [x] |
 | 3 | Authoritative move acceptance and durable position state | [x] |
-| 4 | Online frontend consumes authoritative snapshots | [ ] |
+| 4 | Online frontend consumes authoritative snapshots | [x] |
 | 5 | Server-backed analysis and removal of TypeScript rules | [ ] |
 | 6 | Remaining game rules and completion features | [ ] |
 
@@ -64,6 +64,15 @@ Do not begin the rules port or change gameplay behavior as part of that cleanup.
   WebSocket `?rules=1` gates bridge-capable clients. Legal hints/status remain
   temporary TS consumers; this does not complete Phase 4. Compound defection
   remains unexposed by the deployed action protocol and incomplete actions reject.
+- Phase 4 adds server-generated presentation previews to legal options. A dropped
+  piece can stay visually at its destination while pending, but confirmed board
+  state, turn/control, history and telemetry change only on server acceptance.
+  Full authoritative snapshots remain the update protocol; previews are not a
+  second browser rules engine or authoritative board diffs. Explicit rook and
+  compound-defection destinations are exposed as complete, labeled actions now;
+  a dedicated staged defection interaction remains optional follow-up work.
+  See [the online snapshot contract](online-snapshots.md) for protocol, recovery,
+  deployment ordering, verification and latency/payload baselines.
 - The official expanded rules preserve castling eligibility after a stationary
   defection. Rights track physical unmoved kings/rooks, including neutral rooks;
   castling uses currently controlled eligible rooks. Specification-based fixes
@@ -198,25 +207,36 @@ remaining browser rule-derived hints/status remain Phase 4 work.
 
 ## Phase 4 — Switch online play to server snapshots
 
-- [ ] Extend protocol messages with position revision, pieces, turn, ownership/control,
+- [x] Extend protocol messages with position revision, pieces, turn, ownership/control,
   check/status, last action, notation, and legal actions with promotion choices.
-- [ ] Send legal options with position updates, not on every selection. Explicit
+- [x] Send legal options with position updates, not on every selection. Explicit
   compound actions must not require browser-side rule interpretation.
-- [ ] Add an online session that consumes snapshots instead of executing actions
+- [x] Add an online session that consumes snapshots instead of executing actions
   through `apps/web/src/game/session/createLocalGameSession.ts` and `@osc/rules`.
-- [ ] Keep selection, drag, highlighting, orientation, and promotion presentation local.
-- [ ] Allow one pending submission, display pending feedback, and disable submissions
+- [x] Keep selection, drag, highlighting, orientation, and promotion presentation local.
+- [x] Allow one pending submission, display pending feedback, and disable submissions
   while disconnected. Commit board state only on server acceptance.
+- [x] Hold a dropped piece visually at its destination using a Go-generated pending
+  preview; reconcile without a snap back on acceptance, restore confirmed state
+  on rejection, and resynchronize uncertain outcomes after timeout/disconnect.
 - [x] Include Go-generated history positions on initial load/reconnect, cache them
   for navigation, and append live updates without moving a historical cursor.
   Browsing disables submissions; returning to live restores current permissions.
-- [ ] Ignore stale revisions; refresh on revision mismatch and reconnect.
-- [ ] Test two players and observers, rejection recovery, reconnect, promotion,
+- [x] Ignore stale revisions; refresh on revision mismatch and reconnect.
+- [x] Test two players and observers, rejection recovery, reconnect, promotion,
   castling, defection, and out-of-order/stale updates.
-- [ ] Measure payload size, engine time, and end-to-end move latency before optimizing.
+- [x] Measure payload size, engine time, and end-to-end move latency before optimizing.
 
-**Exit:** online play needs no browser rules execution and remains responsive.
-Retain the existing framework-neutral board packages.
+**Exit: [x]** online play needs no browser rules execution and remains responsive.
+The existing framework-neutral board packages are unchanged.
+
+Verified 2026-12-08: Go tests/race detector/vet; frontend checks/tests/build;
+shared Go/browser fixtures; snapshot and pending/recovery regressions; real
+WebSocket two-player/observer refresh/reconnect tests; and headless Chrome trusted
+drag/click tests with 1,200 ms delayed confirmations/rejections, history browsing
+and automatic reconnect, using a temporary database. Baselines and deployment
+notes are in [the online snapshot contract](online-snapshots.md). Phase 5 remains
+necessary for analysis/editor consumers and deletion of the TypeScript package.
 
 ## Phase 5 — Migrate analysis and delete TypeScript rules
 
@@ -240,7 +260,9 @@ or measured analysis latency justifies the additional tooling.
 ## Phase 6 — Complete remaining rules and game lifecycle
 
 - [ ] Implement opening color choice, keeping player identity separate from army color.
-- [ ] Complete the special defection-and-immediate-king-move interaction end to end.
+- [x] Expose defection-and-immediate-king-move end to end as complete labeled
+  action options (brought forward to Phase 4). A dedicated staged interaction is
+  optional UX follow-up, not a second rules implementation.
 - [ ] Audit checkmate and stalemate against all legal actions, including regime changes.
 - [ ] Persist completed results and prevent further actions after game completion.
 - [ ] Add agreed draws and resignation.
@@ -262,3 +284,5 @@ not permission to ship knowingly illegal acceptance.
 | 2026-11-27 | Phase 2 fuzz/benchmark verification | `FuzzDecode` and `FuzzAction`, five seconds each with four workers; `BenchmarkLegalActions` three runs: initial 109–111 µs/op, midgame 283–286 µs/op on linux/amd64 i9-12900K; details in `apps/server/internal/rules/README.md`. |
 | 2026-12-01 | Phase 3: authoritative transactional acceptance, complete current state, schema-2 migration, read-only legacy policy, ordered committed position broadcasts and client compatibility bridge | `go test ./apps/server/...`; `go test -race ./apps/server/...`; `go vet ./apps/server/...`; `pnpm check`; `pnpm test` (174 tests); `pnpm build`; regressions in `storage/authoritative_test.go`, `storage/migrations_test.go`, `httpapi/authoritative_test.go`, `gameops/bridge_test.go` and web `session/serverBridge.test.ts`. |
 | 2026-12-01 | Phase 3 rollout inspection and production-binary smoke verification | Available local `osc.db` inspected read-only (9 games, 47 moves), left unchanged; real WebSocket two-player/observer rejection and accepted snapshots, old-client gate, cookie/seat/history/position recovery after process restart, subsequent acceptance and refresh passed using a temporary database. See `server-rules-rollout.md`. |
+| 2026-12-08 | Phase 4: explicit online snapshots/options, presentation-only pending previews, stale/rejection/reconnect recovery and independent history cursor | `go test ./apps/server/...`; `go test -race ./apps/server/...`; `go vet ./apps/server/...`; `pnpm check`; `pnpm test`; `pnpm build`; `gameops/snapshot_test.go`, `httpapi/snapshot_socket_test.go`, `storage/compound_test.go`, and web `createOnlineGameSession.test.ts`. |
+| 2026-12-08 | Phase 4 browser and performance verification | Headless Chrome trusted drag/click with 1,200 ms delayed acceptance/rejection, two players/observer, historical cursor and automatic reconnect; temporary SQLite only. Snapshot benchmarks and 20-move real-WebSocket measurements recorded in `online-snapshots.md`. |

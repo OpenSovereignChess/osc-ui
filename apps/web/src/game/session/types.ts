@@ -6,6 +6,7 @@ import type * as types from "../rules/types.ts";
 import type { PieceColor, Role } from "@osc/rules";
 import type { PromotionRequest } from "../analysis/promotion.ts";
 import type { BoardTelemetry } from "./boardTelemetry.ts";
+import type { PositionView } from "../online/protocol.ts";
 
 type Orientation = Extract<types.Color, "white" | "black">;
 
@@ -14,6 +15,8 @@ export interface GameSnapshot {
   orientation: Orientation;
   pieces: types.Pieces;
   selected?: types.Key;
+  pending?: boolean;
+  status?: PositionView["status"];
 }
 
 export interface InteractionSnapshot {
@@ -35,16 +38,19 @@ export interface SessionCastle {
   kind: "castle";
   orig: types.Key;
   dest: types.Key;
+  rook?: types.Key;
 }
 
 export interface SessionDefection {
   kind: "defect";
   color: PieceColor;
+  kingTo?: types.Key;
 }
 
 export type SessionAction = (SessionMove | SessionCastle | SessionDefection) & {
-  position?: { fen: string };
+  position?: PositionView;
   notation?: string;
+  seq?: number;
 };
 
 export interface SessionActionOption {
@@ -67,12 +73,17 @@ export type OnlineSeat = "player1" | "player2" | "observer";
 export interface LocalGameSession {
   board: BoardActions;
   editor: EditorActions;
+  setConnected?: (connected: boolean) => void;
+  rejectPending?: (seq?: number) => boolean;
+  getRevision?: () => number;
+  refreshOnline?: () => void;
+  resetOnline?: () => void;
   applyServerMove: (move: SessionAction) => boolean;
   applyServerMoves: (
     moves: readonly SessionAction[],
-    position?: { fen: string },
-    initialPosition?: { fen: string },
-  ) => void;
+    position?: PositionView,
+    initialPosition?: PositionView,
+  ) => boolean | void;
   flipOrientation: () => void;
   getCastleActions: Accessor<readonly SessionActionOption[]>;
   getDefectActions: Accessor<readonly SessionActionOption[]>;

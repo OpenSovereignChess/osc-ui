@@ -2,11 +2,1552 @@
   {
     "name": "opening",
     "before": {
-      "fen": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvpbpbpbpbpbpbpbpbpypypsnsr/nbnp12opob/nqnp12opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp12cpcq/rbrp12cpcb/srsnppppwpwpwpwpwpwpwpwpgpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 1 w b CELNceln 0"
+      "fen": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvpbpbpbpbpbpbpbpbpypypsnsr/nbnp12opob/nqnp12opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp12cpcq/rbrp12cpcb/srsnppppwpwpwpwpwpwpwpwpgpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 1 w b CELNceln 0",
+      "revision": 0,
+      "pieces": {
+        "a1": {
+          "color": "slate",
+          "role": "queen"
+        },
+        "a10": {
+          "color": "green",
+          "role": "bishop"
+        },
+        "a11": {
+          "color": "cyan",
+          "role": "knight"
+        },
+        "a12": {
+          "color": "cyan",
+          "role": "rook"
+        },
+        "a13": {
+          "color": "navy",
+          "role": "queen"
+        },
+        "a14": {
+          "color": "navy",
+          "role": "bishop"
+        },
+        "a15": {
+          "color": "ash",
+          "role": "rook"
+        },
+        "a16": {
+          "color": "ash",
+          "role": "queen"
+        },
+        "a2": {
+          "color": "slate",
+          "role": "rook"
+        },
+        "a3": {
+          "color": "red",
+          "role": "bishop"
+        },
+        "a4": {
+          "color": "red",
+          "role": "queen"
+        },
+        "a5": {
+          "color": "orange",
+          "role": "rook"
+        },
+        "a6": {
+          "color": "orange",
+          "role": "knight"
+        },
+        "a7": {
+          "color": "yellow",
+          "role": "bishop"
+        },
+        "a8": {
+          "color": "yellow",
+          "role": "queen"
+        },
+        "a9": {
+          "color": "green",
+          "role": "queen"
+        },
+        "b1": {
+          "color": "slate",
+          "role": "bishop"
+        },
+        "b10": {
+          "color": "green",
+          "role": "pawn"
+        },
+        "b11": {
+          "color": "cyan",
+          "role": "pawn"
+        },
+        "b12": {
+          "color": "cyan",
+          "role": "pawn"
+        },
+        "b13": {
+          "color": "navy",
+          "role": "pawn"
+        },
+        "b14": {
+          "color": "navy",
+          "role": "pawn"
+        },
+        "b15": {
+          "color": "ash",
+          "role": "knight"
+        },
+        "b16": {
+          "color": "ash",
+          "role": "bishop"
+        },
+        "b2": {
+          "color": "slate",
+          "role": "knight"
+        },
+        "b3": {
+          "color": "red",
+          "role": "pawn"
+        },
+        "b4": {
+          "color": "red",
+          "role": "pawn"
+        },
+        "b5": {
+          "color": "orange",
+          "role": "pawn"
+        },
+        "b6": {
+          "color": "orange",
+          "role": "pawn"
+        },
+        "b7": {
+          "color": "yellow",
+          "role": "pawn"
+        },
+        "b8": {
+          "color": "yellow",
+          "role": "pawn"
+        },
+        "b9": {
+          "color": "green",
+          "role": "pawn"
+        },
+        "c1": {
+          "color": "pink",
+          "role": "rook"
+        },
+        "c15": {
+          "color": "violet",
+          "role": "pawn"
+        },
+        "c16": {
+          "color": "violet",
+          "role": "rook"
+        },
+        "c2": {
+          "color": "pink",
+          "role": "pawn"
+        },
+        "d1": {
+          "color": "pink",
+          "role": "knight"
+        },
+        "d15": {
+          "color": "violet",
+          "role": "pawn"
+        },
+        "d16": {
+          "color": "violet",
+          "role": "knight"
+        },
+        "d2": {
+          "color": "pink",
+          "role": "pawn"
+        },
+        "e1": {
+          "color": "white",
+          "role": "rook"
+        },
+        "e15": {
+          "color": "black",
+          "role": "pawn"
+        },
+        "e16": {
+          "color": "black",
+          "role": "rook"
+        },
+        "e2": {
+          "color": "white",
+          "role": "pawn"
+        },
+        "f1": {
+          "color": "white",
+          "role": "knight"
+        },
+        "f15": {
+          "color": "black",
+          "role": "pawn"
+        },
+        "f16": {
+          "color": "black",
+          "role": "knight"
+        },
+        "f2": {
+          "color": "white",
+          "role": "pawn"
+        },
+        "g1": {
+          "color": "white",
+          "role": "bishop"
+        },
+        "g15": {
+          "color": "black",
+          "role": "pawn"
+        },
+        "g16": {
+          "color": "black",
+          "role": "bishop"
+        },
+        "g2": {
+          "color": "white",
+          "role": "pawn"
+        },
+        "h1": {
+          "color": "white",
+          "role": "queen"
+        },
+        "h15": {
+          "color": "black",
+          "role": "pawn"
+        },
+        "h16": {
+          "color": "black",
+          "role": "queen"
+        },
+        "h2": {
+          "color": "white",
+          "role": "pawn"
+        },
+        "i1": {
+          "color": "white",
+          "role": "king"
+        },
+        "i15": {
+          "color": "black",
+          "role": "pawn"
+        },
+        "i16": {
+          "color": "black",
+          "role": "king"
+        },
+        "i2": {
+          "color": "white",
+          "role": "pawn"
+        },
+        "j1": {
+          "color": "white",
+          "role": "bishop"
+        },
+        "j15": {
+          "color": "black",
+          "role": "pawn"
+        },
+        "j16": {
+          "color": "black",
+          "role": "bishop"
+        },
+        "j2": {
+          "color": "white",
+          "role": "pawn"
+        },
+        "k1": {
+          "color": "white",
+          "role": "knight"
+        },
+        "k15": {
+          "color": "black",
+          "role": "pawn"
+        },
+        "k16": {
+          "color": "black",
+          "role": "knight"
+        },
+        "k2": {
+          "color": "white",
+          "role": "pawn"
+        },
+        "l1": {
+          "color": "white",
+          "role": "rook"
+        },
+        "l15": {
+          "color": "black",
+          "role": "pawn"
+        },
+        "l16": {
+          "color": "black",
+          "role": "rook"
+        },
+        "l2": {
+          "color": "white",
+          "role": "pawn"
+        },
+        "m1": {
+          "color": "green",
+          "role": "knight"
+        },
+        "m15": {
+          "color": "yellow",
+          "role": "pawn"
+        },
+        "m16": {
+          "color": "yellow",
+          "role": "knight"
+        },
+        "m2": {
+          "color": "green",
+          "role": "pawn"
+        },
+        "n1": {
+          "color": "green",
+          "role": "rook"
+        },
+        "n15": {
+          "color": "yellow",
+          "role": "pawn"
+        },
+        "n16": {
+          "color": "yellow",
+          "role": "rook"
+        },
+        "n2": {
+          "color": "green",
+          "role": "pawn"
+        },
+        "o1": {
+          "color": "ash",
+          "role": "bishop"
+        },
+        "o10": {
+          "color": "pink",
+          "role": "pawn"
+        },
+        "o11": {
+          "color": "red",
+          "role": "pawn"
+        },
+        "o12": {
+          "color": "red",
+          "role": "pawn"
+        },
+        "o13": {
+          "color": "orange",
+          "role": "pawn"
+        },
+        "o14": {
+          "color": "orange",
+          "role": "pawn"
+        },
+        "o15": {
+          "color": "slate",
+          "role": "knight"
+        },
+        "o16": {
+          "color": "slate",
+          "role": "bishop"
+        },
+        "o2": {
+          "color": "ash",
+          "role": "knight"
+        },
+        "o3": {
+          "color": "cyan",
+          "role": "pawn"
+        },
+        "o4": {
+          "color": "cyan",
+          "role": "pawn"
+        },
+        "o5": {
+          "color": "navy",
+          "role": "pawn"
+        },
+        "o6": {
+          "color": "navy",
+          "role": "pawn"
+        },
+        "o7": {
+          "color": "violet",
+          "role": "pawn"
+        },
+        "o8": {
+          "color": "violet",
+          "role": "pawn"
+        },
+        "o9": {
+          "color": "pink",
+          "role": "pawn"
+        },
+        "p1": {
+          "color": "ash",
+          "role": "queen"
+        },
+        "p10": {
+          "color": "pink",
+          "role": "bishop"
+        },
+        "p11": {
+          "color": "red",
+          "role": "knight"
+        },
+        "p12": {
+          "color": "red",
+          "role": "rook"
+        },
+        "p13": {
+          "color": "orange",
+          "role": "queen"
+        },
+        "p14": {
+          "color": "orange",
+          "role": "bishop"
+        },
+        "p15": {
+          "color": "slate",
+          "role": "rook"
+        },
+        "p16": {
+          "color": "slate",
+          "role": "queen"
+        },
+        "p2": {
+          "color": "ash",
+          "role": "rook"
+        },
+        "p3": {
+          "color": "cyan",
+          "role": "bishop"
+        },
+        "p4": {
+          "color": "cyan",
+          "role": "queen"
+        },
+        "p5": {
+          "color": "navy",
+          "role": "rook"
+        },
+        "p6": {
+          "color": "navy",
+          "role": "knight"
+        },
+        "p7": {
+          "color": "violet",
+          "role": "bishop"
+        },
+        "p8": {
+          "color": "violet",
+          "role": "queen"
+        },
+        "p9": {
+          "color": "pink",
+          "role": "queen"
+        }
+      },
+      "turn": "player1",
+      "owned": {
+        "player1": "white",
+        "player2": "black"
+      },
+      "controlled": {
+        "player1": [
+          "white"
+        ],
+        "player2": [
+          "black"
+        ]
+      },
+      "status": "ongoing",
+      "legalActions": [
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "f1",
+            "dest": "e3"
+          },
+          "preview": {
+            "e3": {
+              "color": "white",
+              "role": "knight"
+            },
+            "f1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "f1",
+            "dest": "g3"
+          },
+          "preview": {
+            "f1": null,
+            "g3": {
+              "color": "white",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "k1",
+            "dest": "j3"
+          },
+          "preview": {
+            "j3": {
+              "color": "white",
+              "role": "knight"
+            },
+            "k1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "k1",
+            "dest": "l3"
+          },
+          "preview": {
+            "k1": null,
+            "l3": {
+              "color": "white",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e2",
+            "dest": "e3"
+          },
+          "preview": {
+            "e2": null,
+            "e3": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e2",
+            "dest": "e4"
+          },
+          "preview": {
+            "e2": null,
+            "e4": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "f2",
+            "dest": "f3"
+          },
+          "preview": {
+            "f2": null,
+            "f3": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "f2",
+            "dest": "f4"
+          },
+          "preview": {
+            "f2": null,
+            "f4": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "g2",
+            "dest": "g3"
+          },
+          "preview": {
+            "g2": null,
+            "g3": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "g2",
+            "dest": "g4"
+          },
+          "preview": {
+            "g2": null,
+            "g4": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "h2",
+            "dest": "h3"
+          },
+          "preview": {
+            "h2": null,
+            "h3": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "h2",
+            "dest": "h4"
+          },
+          "preview": {
+            "h2": null,
+            "h4": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i2",
+            "dest": "i3"
+          },
+          "preview": {
+            "i2": null,
+            "i3": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i2",
+            "dest": "i4"
+          },
+          "preview": {
+            "i2": null,
+            "i4": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "j2",
+            "dest": "j3"
+          },
+          "preview": {
+            "j2": null,
+            "j3": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "j2",
+            "dest": "j4"
+          },
+          "preview": {
+            "j2": null,
+            "j4": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "k2",
+            "dest": "k3"
+          },
+          "preview": {
+            "k2": null,
+            "k3": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "k2",
+            "dest": "k4"
+          },
+          "preview": {
+            "k2": null,
+            "k4": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l2",
+            "dest": "l3"
+          },
+          "preview": {
+            "l2": null,
+            "l3": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l2",
+            "dest": "l4"
+          },
+          "preview": {
+            "l2": null,
+            "l4": {
+              "color": "white",
+              "role": "pawn"
+            }
+          }
+        }
+      ]
     },
     "move": {
       "position": {
-        "fen": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvpbpbpbpbpbpbpbpbpypypsnsr/nbnp12opob/nqnp12opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp2wp9cpcq/rbrp12cpcb/srsnpppp1wpwpwpwpwpwpwpgpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 2 w b CELNceln 1"
+        "fen": "aqabvrvnbrbnbbbqbkbbbnbrynyrsbsq/aranvpvpbpbpbpbpbpbpbpbpypypsnsr/nbnp12opob/nqnp12opoq/crcp12rprr/cncp12rprn/gbgp12pppb/gqgp12pppq/yqyp12vpvq/ybyp12vpvb/onop12npnn/orop12npnr/rqrp2wp9cpcq/rbrp12cpcb/srsnpppp1wpwpwpwpwpwpwpgpgpanar/sqsbprpnwrwnwbwqwkwbwnwrgngrabaq 2 w b CELNceln 1",
+        "revision": 1,
+        "pieces": {
+          "a1": {
+            "color": "slate",
+            "role": "queen"
+          },
+          "a10": {
+            "color": "green",
+            "role": "bishop"
+          },
+          "a11": {
+            "color": "cyan",
+            "role": "knight"
+          },
+          "a12": {
+            "color": "cyan",
+            "role": "rook"
+          },
+          "a13": {
+            "color": "navy",
+            "role": "queen"
+          },
+          "a14": {
+            "color": "navy",
+            "role": "bishop"
+          },
+          "a15": {
+            "color": "ash",
+            "role": "rook"
+          },
+          "a16": {
+            "color": "ash",
+            "role": "queen"
+          },
+          "a2": {
+            "color": "slate",
+            "role": "rook"
+          },
+          "a3": {
+            "color": "red",
+            "role": "bishop"
+          },
+          "a4": {
+            "color": "red",
+            "role": "queen"
+          },
+          "a5": {
+            "color": "orange",
+            "role": "rook"
+          },
+          "a6": {
+            "color": "orange",
+            "role": "knight"
+          },
+          "a7": {
+            "color": "yellow",
+            "role": "bishop"
+          },
+          "a8": {
+            "color": "yellow",
+            "role": "queen"
+          },
+          "a9": {
+            "color": "green",
+            "role": "queen"
+          },
+          "b1": {
+            "color": "slate",
+            "role": "bishop"
+          },
+          "b10": {
+            "color": "green",
+            "role": "pawn"
+          },
+          "b11": {
+            "color": "cyan",
+            "role": "pawn"
+          },
+          "b12": {
+            "color": "cyan",
+            "role": "pawn"
+          },
+          "b13": {
+            "color": "navy",
+            "role": "pawn"
+          },
+          "b14": {
+            "color": "navy",
+            "role": "pawn"
+          },
+          "b15": {
+            "color": "ash",
+            "role": "knight"
+          },
+          "b16": {
+            "color": "ash",
+            "role": "bishop"
+          },
+          "b2": {
+            "color": "slate",
+            "role": "knight"
+          },
+          "b3": {
+            "color": "red",
+            "role": "pawn"
+          },
+          "b4": {
+            "color": "red",
+            "role": "pawn"
+          },
+          "b5": {
+            "color": "orange",
+            "role": "pawn"
+          },
+          "b6": {
+            "color": "orange",
+            "role": "pawn"
+          },
+          "b7": {
+            "color": "yellow",
+            "role": "pawn"
+          },
+          "b8": {
+            "color": "yellow",
+            "role": "pawn"
+          },
+          "b9": {
+            "color": "green",
+            "role": "pawn"
+          },
+          "c1": {
+            "color": "pink",
+            "role": "rook"
+          },
+          "c15": {
+            "color": "violet",
+            "role": "pawn"
+          },
+          "c16": {
+            "color": "violet",
+            "role": "rook"
+          },
+          "c2": {
+            "color": "pink",
+            "role": "pawn"
+          },
+          "d1": {
+            "color": "pink",
+            "role": "knight"
+          },
+          "d15": {
+            "color": "violet",
+            "role": "pawn"
+          },
+          "d16": {
+            "color": "violet",
+            "role": "knight"
+          },
+          "d2": {
+            "color": "pink",
+            "role": "pawn"
+          },
+          "e1": {
+            "color": "white",
+            "role": "rook"
+          },
+          "e15": {
+            "color": "black",
+            "role": "pawn"
+          },
+          "e16": {
+            "color": "black",
+            "role": "rook"
+          },
+          "e4": {
+            "color": "white",
+            "role": "pawn"
+          },
+          "f1": {
+            "color": "white",
+            "role": "knight"
+          },
+          "f15": {
+            "color": "black",
+            "role": "pawn"
+          },
+          "f16": {
+            "color": "black",
+            "role": "knight"
+          },
+          "f2": {
+            "color": "white",
+            "role": "pawn"
+          },
+          "g1": {
+            "color": "white",
+            "role": "bishop"
+          },
+          "g15": {
+            "color": "black",
+            "role": "pawn"
+          },
+          "g16": {
+            "color": "black",
+            "role": "bishop"
+          },
+          "g2": {
+            "color": "white",
+            "role": "pawn"
+          },
+          "h1": {
+            "color": "white",
+            "role": "queen"
+          },
+          "h15": {
+            "color": "black",
+            "role": "pawn"
+          },
+          "h16": {
+            "color": "black",
+            "role": "queen"
+          },
+          "h2": {
+            "color": "white",
+            "role": "pawn"
+          },
+          "i1": {
+            "color": "white",
+            "role": "king"
+          },
+          "i15": {
+            "color": "black",
+            "role": "pawn"
+          },
+          "i16": {
+            "color": "black",
+            "role": "king"
+          },
+          "i2": {
+            "color": "white",
+            "role": "pawn"
+          },
+          "j1": {
+            "color": "white",
+            "role": "bishop"
+          },
+          "j15": {
+            "color": "black",
+            "role": "pawn"
+          },
+          "j16": {
+            "color": "black",
+            "role": "bishop"
+          },
+          "j2": {
+            "color": "white",
+            "role": "pawn"
+          },
+          "k1": {
+            "color": "white",
+            "role": "knight"
+          },
+          "k15": {
+            "color": "black",
+            "role": "pawn"
+          },
+          "k16": {
+            "color": "black",
+            "role": "knight"
+          },
+          "k2": {
+            "color": "white",
+            "role": "pawn"
+          },
+          "l1": {
+            "color": "white",
+            "role": "rook"
+          },
+          "l15": {
+            "color": "black",
+            "role": "pawn"
+          },
+          "l16": {
+            "color": "black",
+            "role": "rook"
+          },
+          "l2": {
+            "color": "white",
+            "role": "pawn"
+          },
+          "m1": {
+            "color": "green",
+            "role": "knight"
+          },
+          "m15": {
+            "color": "yellow",
+            "role": "pawn"
+          },
+          "m16": {
+            "color": "yellow",
+            "role": "knight"
+          },
+          "m2": {
+            "color": "green",
+            "role": "pawn"
+          },
+          "n1": {
+            "color": "green",
+            "role": "rook"
+          },
+          "n15": {
+            "color": "yellow",
+            "role": "pawn"
+          },
+          "n16": {
+            "color": "yellow",
+            "role": "rook"
+          },
+          "n2": {
+            "color": "green",
+            "role": "pawn"
+          },
+          "o1": {
+            "color": "ash",
+            "role": "bishop"
+          },
+          "o10": {
+            "color": "pink",
+            "role": "pawn"
+          },
+          "o11": {
+            "color": "red",
+            "role": "pawn"
+          },
+          "o12": {
+            "color": "red",
+            "role": "pawn"
+          },
+          "o13": {
+            "color": "orange",
+            "role": "pawn"
+          },
+          "o14": {
+            "color": "orange",
+            "role": "pawn"
+          },
+          "o15": {
+            "color": "slate",
+            "role": "knight"
+          },
+          "o16": {
+            "color": "slate",
+            "role": "bishop"
+          },
+          "o2": {
+            "color": "ash",
+            "role": "knight"
+          },
+          "o3": {
+            "color": "cyan",
+            "role": "pawn"
+          },
+          "o4": {
+            "color": "cyan",
+            "role": "pawn"
+          },
+          "o5": {
+            "color": "navy",
+            "role": "pawn"
+          },
+          "o6": {
+            "color": "navy",
+            "role": "pawn"
+          },
+          "o7": {
+            "color": "violet",
+            "role": "pawn"
+          },
+          "o8": {
+            "color": "violet",
+            "role": "pawn"
+          },
+          "o9": {
+            "color": "pink",
+            "role": "pawn"
+          },
+          "p1": {
+            "color": "ash",
+            "role": "queen"
+          },
+          "p10": {
+            "color": "pink",
+            "role": "bishop"
+          },
+          "p11": {
+            "color": "red",
+            "role": "knight"
+          },
+          "p12": {
+            "color": "red",
+            "role": "rook"
+          },
+          "p13": {
+            "color": "orange",
+            "role": "queen"
+          },
+          "p14": {
+            "color": "orange",
+            "role": "bishop"
+          },
+          "p15": {
+            "color": "slate",
+            "role": "rook"
+          },
+          "p16": {
+            "color": "slate",
+            "role": "queen"
+          },
+          "p2": {
+            "color": "ash",
+            "role": "rook"
+          },
+          "p3": {
+            "color": "cyan",
+            "role": "bishop"
+          },
+          "p4": {
+            "color": "cyan",
+            "role": "queen"
+          },
+          "p5": {
+            "color": "navy",
+            "role": "rook"
+          },
+          "p6": {
+            "color": "navy",
+            "role": "knight"
+          },
+          "p7": {
+            "color": "violet",
+            "role": "bishop"
+          },
+          "p8": {
+            "color": "violet",
+            "role": "queen"
+          },
+          "p9": {
+            "color": "pink",
+            "role": "queen"
+          }
+        },
+        "turn": "player2",
+        "owned": {
+          "player1": "white",
+          "player2": "black"
+        },
+        "controlled": {
+          "player1": [
+            "white"
+          ],
+          "player2": [
+            "black"
+          ]
+        },
+        "status": "ongoing",
+        "lastAction": {
+          "seq": 1,
+          "kind": "move",
+          "orig": "e2",
+          "dest": "e4"
+        },
+        "notation": "wPe2-e4",
+        "legalActions": [
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "e15",
+              "dest": "e13"
+            },
+            "preview": {
+              "e13": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "e15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "e15",
+              "dest": "e14"
+            },
+            "preview": {
+              "e14": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "e15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "f15",
+              "dest": "f13"
+            },
+            "preview": {
+              "f13": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "f15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "f15",
+              "dest": "f14"
+            },
+            "preview": {
+              "f14": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "f15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "g15",
+              "dest": "g13"
+            },
+            "preview": {
+              "g13": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "g15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "g15",
+              "dest": "g14"
+            },
+            "preview": {
+              "g14": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "g15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "h15",
+              "dest": "h13"
+            },
+            "preview": {
+              "h13": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "h15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "h15",
+              "dest": "h14"
+            },
+            "preview": {
+              "h14": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "h15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i15",
+              "dest": "i13"
+            },
+            "preview": {
+              "i13": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "i15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i15",
+              "dest": "i14"
+            },
+            "preview": {
+              "i14": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "i15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "j15",
+              "dest": "j13"
+            },
+            "preview": {
+              "j13": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "j15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "j15",
+              "dest": "j14"
+            },
+            "preview": {
+              "j14": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "j15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "k15",
+              "dest": "k13"
+            },
+            "preview": {
+              "k13": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "k15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "k15",
+              "dest": "k14"
+            },
+            "preview": {
+              "k14": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "k15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "l15",
+              "dest": "l13"
+            },
+            "preview": {
+              "l13": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "l15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "l15",
+              "dest": "l14"
+            },
+            "preview": {
+              "l14": {
+                "color": "black",
+                "role": "pawn"
+              },
+              "l15": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "f16",
+              "dest": "e14"
+            },
+            "preview": {
+              "e14": {
+                "color": "black",
+                "role": "knight"
+              },
+              "f16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "f16",
+              "dest": "g14"
+            },
+            "preview": {
+              "f16": null,
+              "g14": {
+                "color": "black",
+                "role": "knight"
+              }
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "k16",
+              "dest": "j14"
+            },
+            "preview": {
+              "j14": {
+                "color": "black",
+                "role": "knight"
+              },
+              "k16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "k16",
+              "dest": "l14"
+            },
+            "preview": {
+              "k16": null,
+              "l14": {
+                "color": "black",
+                "role": "knight"
+              }
+            }
+          }
+        ]
       },
       "notation": "wPe2-e4",
       "seq": 1,
@@ -18,28 +1559,1101 @@
   {
     "name": "controlled-rook-castle",
     "before": {
-      "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/4wn11/16/16/16/8wk2nr4 1 w b L 0"
+      "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/4wn11/16/16/16/8wk2nr4 1 w b L 0",
+      "revision": 0,
+      "pieces": {
+        "e5": {
+          "color": "white",
+          "role": "knight"
+        },
+        "i1": {
+          "color": "white",
+          "role": "king"
+        },
+        "i16": {
+          "color": "black",
+          "role": "king"
+        },
+        "l1": {
+          "color": "navy",
+          "role": "rook"
+        }
+      },
+      "turn": "player1",
+      "owned": {
+        "player1": "white",
+        "player2": "black"
+      },
+      "controlled": {
+        "player1": [
+          "white",
+          "navy"
+        ],
+        "player2": [
+          "black"
+        ]
+      },
+      "status": "ongoing",
+      "legalActions": [
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "h1"
+          },
+          "preview": {
+            "h1": {
+              "color": "white",
+              "role": "king"
+            },
+            "i1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "j1"
+          },
+          "preview": {
+            "i1": null,
+            "j1": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "h2"
+          },
+          "preview": {
+            "h2": {
+              "color": "white",
+              "role": "king"
+            },
+            "i1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "i2"
+          },
+          "preview": {
+            "i1": null,
+            "i2": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "j2"
+          },
+          "preview": {
+            "i1": null,
+            "j2": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "j1"
+          },
+          "preview": {
+            "j1": {
+              "color": "navy",
+              "role": "rook"
+            },
+            "l1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "k1"
+          },
+          "preview": {
+            "k1": {
+              "color": "navy",
+              "role": "rook"
+            },
+            "l1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "m1"
+          },
+          "preview": {
+            "l1": null,
+            "m1": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "n1"
+          },
+          "preview": {
+            "l1": null,
+            "n1": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "o1"
+          },
+          "preview": {
+            "l1": null,
+            "o1": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "p1"
+          },
+          "preview": {
+            "l1": null,
+            "p1": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l2"
+          },
+          "preview": {
+            "l1": null,
+            "l2": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l3"
+          },
+          "preview": {
+            "l1": null,
+            "l3": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l4"
+          },
+          "preview": {
+            "l1": null,
+            "l4": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l5"
+          },
+          "preview": {
+            "l1": null,
+            "l5": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l6"
+          },
+          "preview": {
+            "l1": null,
+            "l6": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l7"
+          },
+          "preview": {
+            "l1": null,
+            "l7": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l8"
+          },
+          "preview": {
+            "l1": null,
+            "l8": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l9"
+          },
+          "preview": {
+            "l1": null,
+            "l9": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "d3"
+          },
+          "preview": {
+            "d3": {
+              "color": "white",
+              "role": "knight"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "f3"
+          },
+          "preview": {
+            "e5": null,
+            "f3": {
+              "color": "white",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "c4"
+          },
+          "preview": {
+            "c4": {
+              "color": "white",
+              "role": "knight"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "g4"
+          },
+          "preview": {
+            "e5": null,
+            "g4": {
+              "color": "white",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "c6"
+          },
+          "preview": {
+            "c6": {
+              "color": "white",
+              "role": "knight"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "g6"
+          },
+          "preview": {
+            "e5": null,
+            "g6": {
+              "color": "white",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "d7"
+          },
+          "preview": {
+            "d7": {
+              "color": "white",
+              "role": "knight"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "f7"
+          },
+          "preview": {
+            "e5": null,
+            "f7": {
+              "color": "white",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "castle",
+            "orig": "i1",
+            "dest": "j1",
+            "rook": "l1"
+          },
+          "label": "O-O@j1",
+          "preview": {
+            "i1": {
+              "color": "navy",
+              "role": "rook"
+            },
+            "j1": {
+              "color": "white",
+              "role": "king"
+            },
+            "l1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "castle",
+            "orig": "i1",
+            "dest": "k1",
+            "rook": "l1"
+          },
+          "label": "O-O@k1",
+          "preview": {
+            "i1": null,
+            "j1": {
+              "color": "navy",
+              "role": "rook"
+            },
+            "k1": {
+              "color": "white",
+              "role": "king"
+            },
+            "l1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "defect",
+            "color": "navy"
+          },
+          "label": "wK=navy",
+          "preview": {
+            "i1": {
+              "color": "navy",
+              "role": "king"
+            }
+          }
+        }
+      ]
     },
     "move": {
       "position": {
-        "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/4wn11/16/16/16/8nrwk6 2 w b - 1"
+        "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/4wn11/16/16/16/8nrwk6 2 w b - 1",
+        "revision": 1,
+        "pieces": {
+          "e5": {
+            "color": "white",
+            "role": "knight"
+          },
+          "i1": {
+            "color": "navy",
+            "role": "rook"
+          },
+          "i16": {
+            "color": "black",
+            "role": "king"
+          },
+          "j1": {
+            "color": "white",
+            "role": "king"
+          }
+        },
+        "turn": "player2",
+        "owned": {
+          "player1": "white",
+          "player2": "black"
+        },
+        "controlled": {
+          "player1": [
+            "white",
+            "navy"
+          ],
+          "player2": [
+            "black"
+          ]
+        },
+        "status": "ongoing",
+        "lastAction": {
+          "seq": 1,
+          "kind": "castle",
+          "orig": "i1",
+          "dest": "j1",
+          "rook": "l1"
+        },
+        "notation": "O-O@j1",
+        "legalActions": [
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "h15"
+            },
+            "preview": {
+              "h15": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "i15"
+            },
+            "preview": {
+              "i15": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "j15"
+            },
+            "preview": {
+              "i16": null,
+              "j15": {
+                "color": "black",
+                "role": "king"
+              }
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "h16"
+            },
+            "preview": {
+              "h16": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "j16"
+            },
+            "preview": {
+              "i16": null,
+              "j16": {
+                "color": "black",
+                "role": "king"
+              }
+            }
+          }
+        ]
       },
       "notation": "O-O@j1",
       "seq": 1,
       "seat": "player1",
       "kind": "castle",
       "orig": "i1",
-      "dest": "j1"
+      "dest": "j1",
+      "rook": "l1"
     }
   },
   {
     "name": "king-promotion",
     "before": {
-      "fen": "8bk7/16/16/16/16/16/16/16/16/16/7np8/4wn11/16/16/16/8wk7 1 w b - 0"
+      "fen": "8bk7/16/16/16/16/16/16/16/16/16/7np8/4wn11/16/16/16/8wk7 1 w b - 0",
+      "revision": 0,
+      "pieces": {
+        "e5": {
+          "color": "white",
+          "role": "knight"
+        },
+        "h6": {
+          "color": "navy",
+          "role": "pawn"
+        },
+        "i1": {
+          "color": "white",
+          "role": "king"
+        },
+        "i16": {
+          "color": "black",
+          "role": "king"
+        }
+      },
+      "turn": "player1",
+      "owned": {
+        "player1": "white",
+        "player2": "black"
+      },
+      "controlled": {
+        "player1": [
+          "white",
+          "navy",
+          "violet"
+        ],
+        "player2": [
+          "black"
+        ]
+      },
+      "status": "ongoing",
+      "legalActions": [
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "h1"
+          },
+          "preview": {
+            "h1": {
+              "color": "white",
+              "role": "king"
+            },
+            "i1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "j1"
+          },
+          "preview": {
+            "i1": null,
+            "j1": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "h2"
+          },
+          "preview": {
+            "h2": {
+              "color": "white",
+              "role": "king"
+            },
+            "i1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "i2"
+          },
+          "preview": {
+            "i1": null,
+            "i2": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "j2"
+          },
+          "preview": {
+            "i1": null,
+            "j2": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "d3"
+          },
+          "preview": {
+            "d3": {
+              "color": "white",
+              "role": "knight"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "f3"
+          },
+          "preview": {
+            "e5": null,
+            "f3": {
+              "color": "white",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "c4"
+          },
+          "preview": {
+            "c4": {
+              "color": "white",
+              "role": "knight"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "g4"
+          },
+          "preview": {
+            "e5": null,
+            "g4": {
+              "color": "white",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "c6"
+          },
+          "preview": {
+            "c6": {
+              "color": "white",
+              "role": "knight"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "g6"
+          },
+          "preview": {
+            "e5": null,
+            "g6": {
+              "color": "white",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "d7"
+          },
+          "preview": {
+            "d7": {
+              "color": "white",
+              "role": "knight"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "f7"
+          },
+          "preview": {
+            "e5": null,
+            "f7": {
+              "color": "white",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "h6",
+            "dest": "h7",
+            "promotion": "knight"
+          },
+          "preview": {
+            "h6": null,
+            "h7": {
+              "color": "navy",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "h6",
+            "dest": "h7",
+            "promotion": "bishop"
+          },
+          "preview": {
+            "h6": null,
+            "h7": {
+              "color": "navy",
+              "role": "bishop"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "h6",
+            "dest": "h7",
+            "promotion": "rook"
+          },
+          "preview": {
+            "h6": null,
+            "h7": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "h6",
+            "dest": "h7",
+            "promotion": "queen"
+          },
+          "preview": {
+            "h6": null,
+            "h7": {
+              "color": "navy",
+              "role": "queen"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "h6",
+            "dest": "h7",
+            "promotion": "king"
+          },
+          "preview": {
+            "h6": null,
+            "h7": {
+              "color": "navy",
+              "role": "king"
+            },
+            "i1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "defect",
+            "color": "navy"
+          },
+          "label": "wK=navy",
+          "preview": {
+            "i1": {
+              "color": "navy",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "defect",
+            "color": "violet"
+          },
+          "label": "wK=violet",
+          "preview": {
+            "i1": {
+              "color": "violet",
+              "role": "king"
+            }
+          }
+        }
+      ]
     },
     "move": {
       "position": {
-        "fen": "8bk7/16/16/16/16/16/16/16/16/7nk8/16/4wn11/16/16/16/16 2 n b - 1"
+        "fen": "8bk7/16/16/16/16/16/16/16/16/7nk8/16/4wn11/16/16/16/16 2 n b - 1",
+        "revision": 1,
+        "pieces": {
+          "e5": {
+            "color": "white",
+            "role": "knight"
+          },
+          "h7": {
+            "color": "navy",
+            "role": "king"
+          },
+          "i16": {
+            "color": "black",
+            "role": "king"
+          }
+        },
+        "turn": "player2",
+        "owned": {
+          "player1": "navy",
+          "player2": "black"
+        },
+        "controlled": {
+          "player1": [
+            "navy"
+          ],
+          "player2": [
+            "black"
+          ]
+        },
+        "status": "ongoing",
+        "lastAction": {
+          "seq": 1,
+          "kind": "move",
+          "orig": "h6",
+          "dest": "h7",
+          "promotion": "king"
+        },
+        "notation": "nPh6-h7=K",
+        "legalActions": [
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "h15"
+            },
+            "preview": {
+              "h15": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "i15"
+            },
+            "preview": {
+              "i15": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "j15"
+            },
+            "preview": {
+              "i16": null,
+              "j15": {
+                "color": "black",
+                "role": "king"
+              }
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "h16"
+            },
+            "preview": {
+              "h16": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "j16"
+            },
+            "preview": {
+              "i16": null,
+              "j16": {
+                "color": "black",
+                "role": "king"
+              }
+            }
+          }
+        ]
       },
       "notation": "nPh6-h7=K",
       "seq": 1,
@@ -52,11 +2666,625 @@
   {
     "name": "defection",
     "before": {
-      "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/4wn11/16/16/16/8wk2nr4 1 w b L 0"
+      "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/4wn11/16/16/16/8wk2nr4 1 w b L 0",
+      "revision": 0,
+      "pieces": {
+        "e5": {
+          "color": "white",
+          "role": "knight"
+        },
+        "i1": {
+          "color": "white",
+          "role": "king"
+        },
+        "i16": {
+          "color": "black",
+          "role": "king"
+        },
+        "l1": {
+          "color": "navy",
+          "role": "rook"
+        }
+      },
+      "turn": "player1",
+      "owned": {
+        "player1": "white",
+        "player2": "black"
+      },
+      "controlled": {
+        "player1": [
+          "white",
+          "navy"
+        ],
+        "player2": [
+          "black"
+        ]
+      },
+      "status": "ongoing",
+      "legalActions": [
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "h1"
+          },
+          "preview": {
+            "h1": {
+              "color": "white",
+              "role": "king"
+            },
+            "i1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "j1"
+          },
+          "preview": {
+            "i1": null,
+            "j1": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "h2"
+          },
+          "preview": {
+            "h2": {
+              "color": "white",
+              "role": "king"
+            },
+            "i1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "i2"
+          },
+          "preview": {
+            "i1": null,
+            "i2": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "j2"
+          },
+          "preview": {
+            "i1": null,
+            "j2": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "j1"
+          },
+          "preview": {
+            "j1": {
+              "color": "navy",
+              "role": "rook"
+            },
+            "l1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "k1"
+          },
+          "preview": {
+            "k1": {
+              "color": "navy",
+              "role": "rook"
+            },
+            "l1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "m1"
+          },
+          "preview": {
+            "l1": null,
+            "m1": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "n1"
+          },
+          "preview": {
+            "l1": null,
+            "n1": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "o1"
+          },
+          "preview": {
+            "l1": null,
+            "o1": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "p1"
+          },
+          "preview": {
+            "l1": null,
+            "p1": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l2"
+          },
+          "preview": {
+            "l1": null,
+            "l2": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l3"
+          },
+          "preview": {
+            "l1": null,
+            "l3": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l4"
+          },
+          "preview": {
+            "l1": null,
+            "l4": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l5"
+          },
+          "preview": {
+            "l1": null,
+            "l5": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l6"
+          },
+          "preview": {
+            "l1": null,
+            "l6": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l7"
+          },
+          "preview": {
+            "l1": null,
+            "l7": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l8"
+          },
+          "preview": {
+            "l1": null,
+            "l8": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "l1",
+            "dest": "l9"
+          },
+          "preview": {
+            "l1": null,
+            "l9": {
+              "color": "navy",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "d3"
+          },
+          "preview": {
+            "d3": {
+              "color": "white",
+              "role": "knight"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "f3"
+          },
+          "preview": {
+            "e5": null,
+            "f3": {
+              "color": "white",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "c4"
+          },
+          "preview": {
+            "c4": {
+              "color": "white",
+              "role": "knight"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "g4"
+          },
+          "preview": {
+            "e5": null,
+            "g4": {
+              "color": "white",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "c6"
+          },
+          "preview": {
+            "c6": {
+              "color": "white",
+              "role": "knight"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "g6"
+          },
+          "preview": {
+            "e5": null,
+            "g6": {
+              "color": "white",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "d7"
+          },
+          "preview": {
+            "d7": {
+              "color": "white",
+              "role": "knight"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "f7"
+          },
+          "preview": {
+            "e5": null,
+            "f7": {
+              "color": "white",
+              "role": "knight"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "castle",
+            "orig": "i1",
+            "dest": "j1",
+            "rook": "l1"
+          },
+          "label": "O-O@j1",
+          "preview": {
+            "i1": {
+              "color": "navy",
+              "role": "rook"
+            },
+            "j1": {
+              "color": "white",
+              "role": "king"
+            },
+            "l1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "castle",
+            "orig": "i1",
+            "dest": "k1",
+            "rook": "l1"
+          },
+          "label": "O-O@k1",
+          "preview": {
+            "i1": null,
+            "j1": {
+              "color": "navy",
+              "role": "rook"
+            },
+            "k1": {
+              "color": "white",
+              "role": "king"
+            },
+            "l1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "defect",
+            "color": "navy"
+          },
+          "label": "wK=navy",
+          "preview": {
+            "i1": {
+              "color": "navy",
+              "role": "king"
+            }
+          }
+        }
+      ]
     },
     "move": {
       "position": {
-        "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/4wn11/16/16/16/8nk2nr4 2 n b L 1"
+        "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/4wn11/16/16/16/8nk2nr4 2 n b L 1",
+        "revision": 1,
+        "pieces": {
+          "e5": {
+            "color": "white",
+            "role": "knight"
+          },
+          "i1": {
+            "color": "navy",
+            "role": "king"
+          },
+          "i16": {
+            "color": "black",
+            "role": "king"
+          },
+          "l1": {
+            "color": "navy",
+            "role": "rook"
+          }
+        },
+        "turn": "player2",
+        "owned": {
+          "player1": "navy",
+          "player2": "black"
+        },
+        "controlled": {
+          "player1": [
+            "navy"
+          ],
+          "player2": [
+            "black"
+          ]
+        },
+        "status": "ongoing",
+        "lastAction": {
+          "seq": 1,
+          "kind": "defect",
+          "color": "navy"
+        },
+        "notation": "wK=navy",
+        "legalActions": [
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "h15"
+            },
+            "preview": {
+              "h15": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "i15"
+            },
+            "preview": {
+              "i15": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "j15"
+            },
+            "preview": {
+              "i16": null,
+              "j15": {
+                "color": "black",
+                "role": "king"
+              }
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "h16"
+            },
+            "preview": {
+              "h16": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "j16"
+            },
+            "preview": {
+              "i16": null,
+              "j16": {
+                "color": "black",
+                "role": "king"
+              }
+            }
+          }
+        ]
       },
       "notation": "wK=navy",
       "seq": 1,
@@ -66,13 +3294,1077 @@
     }
   },
   {
-    "name": "go-only-pin-correction",
+    "name": "compound-defection",
     "before": {
-      "fen": "8bk7/16/16/16/16/16/16/16/8br7/16/16/16/16/8wr7/16/8wk7 1 w b - 0"
+      "fen": "8bk7/16/16/16/16/16/16/16/16/16/16/4wk11/16/16/16/16 1 w b - 0",
+      "revision": 0,
+      "pieces": {
+        "e5": {
+          "color": "white",
+          "role": "king"
+        },
+        "i16": {
+          "color": "black",
+          "role": "king"
+        }
+      },
+      "turn": "player1",
+      "owned": {
+        "player1": "white",
+        "player2": "black"
+      },
+      "controlled": {
+        "player1": [
+          "white",
+          "navy"
+        ],
+        "player2": [
+          "black"
+        ]
+      },
+      "status": "ongoing",
+      "legalActions": [
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "d4"
+          },
+          "preview": {
+            "d4": {
+              "color": "white",
+              "role": "king"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "e4"
+          },
+          "preview": {
+            "e4": {
+              "color": "white",
+              "role": "king"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "f4"
+          },
+          "preview": {
+            "e5": null,
+            "f4": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "d5"
+          },
+          "preview": {
+            "d5": {
+              "color": "white",
+              "role": "king"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "f5"
+          },
+          "preview": {
+            "e5": null,
+            "f5": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "d6"
+          },
+          "preview": {
+            "d6": {
+              "color": "white",
+              "role": "king"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "e6"
+          },
+          "preview": {
+            "e5": null,
+            "e6": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "e5",
+            "dest": "f6"
+          },
+          "preview": {
+            "e5": null,
+            "f6": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "defect",
+            "color": "navy",
+            "kingTo": "d4"
+          },
+          "label": "wK=navy@d4",
+          "preview": {
+            "d4": {
+              "color": "navy",
+              "role": "king"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "defect",
+            "color": "navy",
+            "kingTo": "e4"
+          },
+          "label": "wK=navy@e4",
+          "preview": {
+            "e4": {
+              "color": "navy",
+              "role": "king"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "defect",
+            "color": "navy",
+            "kingTo": "f4"
+          },
+          "label": "wK=navy@f4",
+          "preview": {
+            "e5": null,
+            "f4": {
+              "color": "navy",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "defect",
+            "color": "navy",
+            "kingTo": "d5"
+          },
+          "label": "wK=navy@d5",
+          "preview": {
+            "d5": {
+              "color": "navy",
+              "role": "king"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "defect",
+            "color": "navy",
+            "kingTo": "f5"
+          },
+          "label": "wK=navy@f5",
+          "preview": {
+            "e5": null,
+            "f5": {
+              "color": "navy",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "defect",
+            "color": "navy",
+            "kingTo": "d6"
+          },
+          "label": "wK=navy@d6",
+          "preview": {
+            "d6": {
+              "color": "navy",
+              "role": "king"
+            },
+            "e5": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "defect",
+            "color": "navy",
+            "kingTo": "e6"
+          },
+          "label": "wK=navy@e6",
+          "preview": {
+            "e5": null,
+            "e6": {
+              "color": "navy",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "defect",
+            "color": "navy",
+            "kingTo": "f6"
+          },
+          "label": "wK=navy@f6",
+          "preview": {
+            "e5": null,
+            "f6": {
+              "color": "navy",
+              "role": "king"
+            }
+          }
+        }
+      ]
     },
     "move": {
       "position": {
-        "fen": "8bk7/16/16/16/16/16/16/16/8br7/16/16/16/8wr7/16/16/8wk7 2 w b - 1"
+        "fen": "8bk7/16/16/16/16/16/16/16/16/16/4nk11/16/16/16/16/16 2 n b - 1",
+        "revision": 1,
+        "pieces": {
+          "e6": {
+            "color": "navy",
+            "role": "king"
+          },
+          "i16": {
+            "color": "black",
+            "role": "king"
+          }
+        },
+        "turn": "player2",
+        "owned": {
+          "player1": "navy",
+          "player2": "black"
+        },
+        "controlled": {
+          "player1": [
+            "navy"
+          ],
+          "player2": [
+            "black"
+          ]
+        },
+        "status": "ongoing",
+        "lastAction": {
+          "seq": 1,
+          "kind": "defect",
+          "color": "navy",
+          "kingTo": "e6"
+        },
+        "notation": "wK=navy@e6",
+        "legalActions": [
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "h15"
+            },
+            "preview": {
+              "h15": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "i15"
+            },
+            "preview": {
+              "i15": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "j15"
+            },
+            "preview": {
+              "i16": null,
+              "j15": {
+                "color": "black",
+                "role": "king"
+              }
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "h16"
+            },
+            "preview": {
+              "h16": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "j16"
+            },
+            "preview": {
+              "i16": null,
+              "j16": {
+                "color": "black",
+                "role": "king"
+              }
+            }
+          }
+        ]
+      },
+      "notation": "wK=navy@e6",
+      "seq": 1,
+      "seat": "player1",
+      "kind": "defect",
+      "color": "navy",
+      "kingTo": "e6"
+    }
+  },
+  {
+    "name": "go-only-pin-correction",
+    "before": {
+      "fen": "8bk7/16/16/16/16/16/16/16/8br7/16/16/16/16/8wr7/16/8wk7 1 w b - 0",
+      "revision": 0,
+      "pieces": {
+        "i1": {
+          "color": "white",
+          "role": "king"
+        },
+        "i16": {
+          "color": "black",
+          "role": "king"
+        },
+        "i3": {
+          "color": "white",
+          "role": "rook"
+        },
+        "i8": {
+          "color": "black",
+          "role": "rook"
+        }
+      },
+      "turn": "player1",
+      "owned": {
+        "player1": "white",
+        "player2": "black"
+      },
+      "controlled": {
+        "player1": [
+          "white"
+        ],
+        "player2": [
+          "black"
+        ]
+      },
+      "status": "ongoing",
+      "legalActions": [
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "h1"
+          },
+          "preview": {
+            "h1": {
+              "color": "white",
+              "role": "king"
+            },
+            "i1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "j1"
+          },
+          "preview": {
+            "i1": null,
+            "j1": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "h2"
+          },
+          "preview": {
+            "h2": {
+              "color": "white",
+              "role": "king"
+            },
+            "i1": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "i2"
+          },
+          "preview": {
+            "i1": null,
+            "i2": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i1",
+            "dest": "j2"
+          },
+          "preview": {
+            "i1": null,
+            "j2": {
+              "color": "white",
+              "role": "king"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i3",
+            "dest": "i2"
+          },
+          "preview": {
+            "i2": {
+              "color": "white",
+              "role": "rook"
+            },
+            "i3": null
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i3",
+            "dest": "i4"
+          },
+          "preview": {
+            "i3": null,
+            "i4": {
+              "color": "white",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i3",
+            "dest": "i5"
+          },
+          "preview": {
+            "i3": null,
+            "i5": {
+              "color": "white",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i3",
+            "dest": "i6"
+          },
+          "preview": {
+            "i3": null,
+            "i6": {
+              "color": "white",
+              "role": "rook"
+            }
+          }
+        },
+        {
+          "action": {
+            "seq": 1,
+            "kind": "move",
+            "orig": "i3",
+            "dest": "i7"
+          },
+          "preview": {
+            "i3": null,
+            "i7": {
+              "color": "white",
+              "role": "rook"
+            }
+          }
+        }
+      ]
+    },
+    "move": {
+      "position": {
+        "fen": "8bk7/16/16/16/16/16/16/16/8br7/16/16/16/8wr7/16/16/8wk7 2 w b - 1",
+        "revision": 1,
+        "pieces": {
+          "i1": {
+            "color": "white",
+            "role": "king"
+          },
+          "i16": {
+            "color": "black",
+            "role": "king"
+          },
+          "i4": {
+            "color": "white",
+            "role": "rook"
+          },
+          "i8": {
+            "color": "black",
+            "role": "rook"
+          }
+        },
+        "turn": "player2",
+        "owned": {
+          "player1": "white",
+          "player2": "black"
+        },
+        "controlled": {
+          "player1": [
+            "white"
+          ],
+          "player2": [
+            "black"
+          ]
+        },
+        "status": "ongoing",
+        "lastAction": {
+          "seq": 1,
+          "kind": "move",
+          "orig": "i3",
+          "dest": "i4"
+        },
+        "notation": "wRi3-i4",
+        "legalActions": [
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "i4"
+            },
+            "preview": {
+              "i4": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "i5"
+            },
+            "preview": {
+              "i5": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "i6"
+            },
+            "preview": {
+              "i6": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "i7"
+            },
+            "preview": {
+              "i7": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "a8"
+            },
+            "preview": {
+              "a8": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "b8"
+            },
+            "preview": {
+              "b8": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "c8"
+            },
+            "preview": {
+              "c8": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "d8"
+            },
+            "preview": {
+              "d8": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "e8"
+            },
+            "preview": {
+              "e8": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "f8"
+            },
+            "preview": {
+              "f8": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "g8"
+            },
+            "preview": {
+              "g8": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "j8"
+            },
+            "preview": {
+              "i8": null,
+              "j8": {
+                "color": "black",
+                "role": "rook"
+              }
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "k8"
+            },
+            "preview": {
+              "i8": null,
+              "k8": {
+                "color": "black",
+                "role": "rook"
+              }
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "l8"
+            },
+            "preview": {
+              "i8": null,
+              "l8": {
+                "color": "black",
+                "role": "rook"
+              }
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "m8"
+            },
+            "preview": {
+              "i8": null,
+              "m8": {
+                "color": "black",
+                "role": "rook"
+              }
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "n8"
+            },
+            "preview": {
+              "i8": null,
+              "n8": {
+                "color": "black",
+                "role": "rook"
+              }
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "o8"
+            },
+            "preview": {
+              "i8": null,
+              "o8": {
+                "color": "black",
+                "role": "rook"
+              }
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "p8"
+            },
+            "preview": {
+              "i8": null,
+              "p8": {
+                "color": "black",
+                "role": "rook"
+              }
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "i10"
+            },
+            "preview": {
+              "i10": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "i11"
+            },
+            "preview": {
+              "i11": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "i12"
+            },
+            "preview": {
+              "i12": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "i13"
+            },
+            "preview": {
+              "i13": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "i14"
+            },
+            "preview": {
+              "i14": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i8",
+              "dest": "i15"
+            },
+            "preview": {
+              "i15": {
+                "color": "black",
+                "role": "rook"
+              },
+              "i8": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "h15"
+            },
+            "preview": {
+              "h15": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "i15"
+            },
+            "preview": {
+              "i15": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "j15"
+            },
+            "preview": {
+              "i16": null,
+              "j15": {
+                "color": "black",
+                "role": "king"
+              }
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "h16"
+            },
+            "preview": {
+              "h16": {
+                "color": "black",
+                "role": "king"
+              },
+              "i16": null
+            }
+          },
+          {
+            "action": {
+              "seq": 2,
+              "kind": "move",
+              "orig": "i16",
+              "dest": "j16"
+            },
+            "preview": {
+              "i16": null,
+              "j16": {
+                "color": "black",
+                "role": "king"
+              }
+            }
+          }
+        ]
       },
       "notation": "wRi3-i4",
       "seq": 1,

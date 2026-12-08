@@ -1,0 +1,251 @@
+import { createRoot } from "solid-js";
+import { createStore } from "solid-js/store";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { defaults } from "../state/state.ts";
+import type { AuthoritativePosition, RoomMove } from "../online/protocol.ts";
+import { createOnlineGameSession } from "./createOnlineGameSession.ts";
+import { serverFixtures } from "./serverFixtures.testData.ts";
+
+vi.mock("solid-js", () => vi.importActual("solid-js/dist/solid.js"));
+vi.mock("solid-js/store", () =>
+  vi.importActual("solid-js/store/dist/store.js"),
+);
+// Shared editor defaults still import the package during Phase 4, but online
+// play must never execute it, including its board/setup parsers.
+vi.mock("@osc/rules", () => {
+  const forbidden = () => {
+    throw new Error("Online play must not execute browser rules");
+  };
+  return {
+    initialBoardFEN: "",
+    Board: { parseFen: forbidden },
+    Setup: { parseFen: forbidden },
+    squareFromName: forbidden,
+    squareName: forbidden,
+  };
+});
+
+const disposers: (() => void)[] = [];
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => {
+  disposers.splice(0).forEach((dispose) => dispose());
+  vi.useRealTimers();
+});
+
+function harness(position = serverFixtures[0].before) {
+  return createRoot((dispose) => {
+    disposers.push(dispose);
+    const [state, setState] = createStore(defaults(new Map()));
+    const send = vi.fn();
+    const refresh = vi.fn();
+    const session = createOnlineGameSession(state, setState, {
+      onLocalMove: send,
+      onRefresh: refresh,
+    });
+    session.applyServerMoves([], position, position);
+    session.setOnlineSeat("player1");
+    session.setConnected(true);
+    return { session, state, send, refresh };
+  });
+}
+
+const piecesOf = (position: AuthoritativePosition) =>
+  new Map(Object.entries(position.pieces));
+
+for (const fixture of serverFixtures) {
+  test(`${fixture.name}: server options and pending preview work without TS rules`, () => {
+    const { session, state, send } = harness(fixture.before);
+    expect(session.submitAction(fixture.move)).toBe(true);
+    expect(session.getSnapshot().pending).toBe(true);
+    expect(session.getSnapshot().pieces).toEqual(
+      piecesOf(fixture.move.position),
+    );
+    // Presentation never commits confirmed pieces, turn, history or telemetry.
+    expect(state.position.pieces).toEqual(piecesOf(fixture.before));
+    expect(session.getBoardTelemetry().turn).toBe("player1");
+    expect(session.getHistoryLength()).toBe(0);
+    expect(session.submitAction(fixture.move)).toBe(false);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(session.applyServerMove(fixture.move)).toBe(true);
+    expect(session.getSnapshot().pending).toBe(false);
+    expect(session.getSnapshot().pieces).toEqual(
+      piecesOf(fixture.move.position),
+    );
+    expect(state.position.pieces).toEqual(piecesOf(fixture.move.position));
+    expect(session.getHistoryTurns()[0].first?.san).toBe(fixture.move.notation);
+    expect(session.getBoardTelemetry().players).toMatchObject({
+      player1: {
+        currentRegime: fixture.move.position.owned.player1,
+        controlledRegimes: fixture.move.position.controlled.player1,
+      },
+      player2: {
+        currentRegime: fixture.move.position.owned.player2,
+        controlledRegimes: fixture.move.position.controlled.player2,
+      },
+    });
+  });
+}
+
+test("normal destinations and promotions are taken only from the snapshot", () => {
+  const fixture = serverFixtures.find((f) => f.name === "king-promotion")!;
+  const { session, state, send } = harness(fixture.before);
+  expect(state.position.movable.dests?.get("h6")).toContain("h7");
+  expect(session.submitMove("h6", "h7")).toBe(false);
+  expect(session.getPendingPromotion()?.roles).toContain("king");
+  expect(session.getSnapshot().pieces.has("h6")).toBe(false);
+  expect(session.getSnapshot().pieces.get("h7")?.role).toBe("pawn");
+  expect(state.position.pieces.has("h6")).toBe(true);
+  expect(state.interaction.viewOnly).toBe(true);
+  expect(session.getDefectActions()).toEqual([]);
+  expect(send).not.toHaveBeenCalled();
+  session.promote("pawn");
+  expect(send).not.toHaveBeenCalled();
+  session.promote("king");
+  expect(send).toHaveBeenCalledOnce();
+  expect(session.getSnapshot().pieces).toEqual(piecesOf(fixture.move.position));
+});
+
+test("click/drop submission holds at destination; matching rejection restores the confirmed board", () => {
+  const fixture = serverFixtures[0];
+  const { session, state } = harness();
+  expect(session.submitMove("e2", "e4")).toBe(true);
+  expect(session.getSnapshot().pieces.has("e2")).toBe(false);
+  expect(state.position.pieces.has("e2")).toBe(true);
+  expect(session.rejectPending(2)).toBe(false);
+  expect(session.getSnapshot().pending).toBe(true);
+  expect(session.rejectPending(1)).toBe(true);
+  expect(session.getSnapshot().pieces).toEqual(piecesOf(fixture.before));
+  expect(state.interaction.viewOnly).toBe(false);
+  expect(session.submitMove("e2", "e4")).toBe(true);
+});
+
+test("observers, wrong-turn players, disconnected and terminal positions cannot submit", () => {
+  const { session, state } = harness();
+  for (const seat of ["observer", "player2"] as const) {
+    session.setOnlineSeat(seat);
+    expect(session.submitMove("e2", "e4")).toBe(false);
+    expect(state.position.movable.dests?.size).toBe(0);
+    expect(session.getCastleActions()).toEqual([]);
+  }
+  session.setOnlineSeat("player1");
+  session.setConnected(false);
+  expect(session.submitMove("e2", "e4")).toBe(false);
+  session.setConnected(true); // Opening a socket alone cannot resynchronize.
+  expect(session.submitMove("e2", "e4")).toBe(false);
+  session.applyServerMoves([], {
+    ...serverFixtures[0].before,
+    status: "checkmate",
+  });
+  expect(session.submitMove("e2", "e4")).toBe(false);
+});
+
+test("disconnect clears pending; reconnect refreshes before allowing submissions", () => {
+  const { session } = harness();
+  session.submitMove("e2", "e4");
+  session.setConnected(false);
+  expect(session.getSnapshot().pending).toBe(false);
+  session.setConnected(true);
+  expect(session.submitMove("e2", "e4")).toBe(false);
+  session.applyServerMoves(
+    [],
+    serverFixtures[0].before,
+    serverFixtures[0].before,
+  );
+  expect(session.submitMove("e2", "e4")).toBe(true);
+});
+
+test("timeout requests a fresh snapshot, blocks submissions and does not claim rejection", () => {
+  const { session, refresh } = harness();
+  session.submitMove("e2", "e4");
+  vi.advanceTimersByTime(8000);
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(session.getSnapshot().pending).toBe(false);
+  expect(session.submitMove("e2", "e4")).toBe(false);
+  const move = serverFixtures[0].move;
+  session.applyServerMoves([move], move.position, serverFixtures[0].before);
+  expect(session.getRevision()).toBe(1);
+  expect(session.getSnapshot().pieces).toEqual(piecesOf(move.position));
+});
+
+test("stale/duplicate updates cannot regress revision, clear pending or append history", () => {
+  const { session, refresh } = harness();
+  const fixture = serverFixtures[0];
+  session.submitMove("e2", "e4");
+  session.applyServerMoves([], fixture.before, fixture.before);
+  expect(session.getSnapshot().pending).toBe(true);
+  session.applyServerMove(fixture.move);
+  expect(session.applyServerMove(fixture.move)).toBe(false);
+  expect(session.applyServerMoves([], fixture.before)).toBe(false);
+  expect(session.getRevision()).toBe(1);
+  expect(session.getHistoryTurns()).toHaveLength(1);
+  expect(refresh).not.toHaveBeenCalled();
+});
+
+test("a revision gap refreshes instead of executing or committing an out-of-order move", () => {
+  const { session, refresh } = harness();
+  const move = serverFixtures[0].move;
+  expect(
+    session.applyServerMove({
+      ...move,
+      seq: 3,
+      position: { ...move.position, revision: 3 },
+    }),
+  ).toBe(false);
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(session.getRevision()).toBe(0);
+  expect(session.submitMove("e2", "e4")).toBe(false);
+});
+
+test("history stays at its cursor during live updates and reconnect, and disables submission", () => {
+  const fixture = serverFixtures[0];
+  const { session } = harness();
+  session.applyServerMove(fixture.move);
+  session.viewHistory(0);
+  expect(session.getSnapshot().pieces).toEqual(piecesOf(fixture.before));
+  expect(session.submitMove("e2", "e4")).toBe(false);
+  const reply: RoomMove = {
+    seq: 2,
+    seat: "player2",
+    orig: "e15",
+    dest: "e13",
+    notation: "reply",
+    position: { ...fixture.move.position, revision: 2, turn: "player1" },
+  };
+  session.applyServerMove(reply);
+  expect(session.getHistoryIndex()).toBe(0);
+  expect(session.getHistoryLength()).toBe(2);
+  session.setConnected(false);
+  session.applyServerMoves(
+    [fixture.move, reply],
+    reply.position,
+    fixture.before,
+  );
+  session.setConnected(true);
+  expect(session.getHistoryIndex()).toBe(0);
+  session.viewHistory(2);
+  expect(session.getHistoryIndex()).toBe(2);
+  expect(session.getState().interaction.viewOnly).toBe(false);
+});
+
+test("old rendering-only snapshots fail closed; room switching resets revisions", () => {
+  const { session } = harness();
+  session.applyServerMove(serverFixtures[0].move);
+  expect(session.applyServerMoves([], { fen: "old-server" })).toBe(false);
+  expect(session.getState().interaction.viewOnly).toBe(true);
+  session.resetOnline();
+  expect(session.getRevision()).toBe(-1);
+  session.applyServerMoves([], serverFixtures[0].before);
+  session.setOnlineSeat("player1");
+  session.setConnected(true);
+  expect(session.submitMove("e2", "e4")).toBe(true);
+});
+
+test("send failure cannot leave a pending preview or enabled input", () => {
+  const { session, send } = harness();
+  send.mockImplementation(() => {
+    throw new Error("closed socket");
+  });
+  expect(session.submitMove("e2", "e4")).toBe(false);
+  expect(session.getSnapshot().pending).toBe(false);
+  expect(session.getState().interaction.viewOnly).toBe(true);
+});

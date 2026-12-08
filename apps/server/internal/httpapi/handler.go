@@ -156,7 +156,7 @@ func (h *Handler) handleRoomWebsocket(w http.ResponseWriter, r *http.Request) {
 	}
 	// Older clients execute accepted actions with incompatible TypeScript rules.
 	// Require the rendering-snapshot bridge instead of silently desynchronizing.
-	if r.URL.Query().Get("rules") != "1" {
+	if version := r.URL.Query().Get("rules"); version != "1" && version != "2" {
 		writeJSON(w, http.StatusUpgradeRequired, protocol.Error{Message: "refresh the page to update the game client"})
 		return
 	}

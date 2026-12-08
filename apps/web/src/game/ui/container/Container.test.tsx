@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { GameProvider } from "../../provider/GameProvider.tsx";
 import Container from "./Container.tsx";
 import { useGameSession } from "../../session/useGameSession.ts";
-import fixtures from "../../../../../server/internal/gameops/testdata/client-bridge.json";
+import { serverFixtures as fixtures } from "../../session/serverFixtures.testData.ts";
 import type { RoomMove } from "../../online/protocol.ts";
 
 // Exercise reactive room updates while rendering markup without DOM lifecycles.

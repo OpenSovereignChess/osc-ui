@@ -36,7 +36,10 @@ func TestSnapshotIncludesHistoryPositionsAfterRestart(t *testing.T) {
 		t.Fatalf("history snapshot: %+v %v", before, err)
 	}
 	for i, move := range before.Moves {
-		if move.Seq != i+1 || move.Notation == "" || !reflect.DeepEqual(move.Position, positions[i]) {
+		// History contains the same display data, without unusable legal options.
+		expected := *positions[i]
+		expected.LegalActions = nil
+		if move.Seq != i+1 || move.Notation == "" || len(move.Position.LegalActions) != 0 || !reflect.DeepEqual(move.Position, &expected) {
 			t.Fatalf("history position %d: %+v", i, move)
 		}
 	}

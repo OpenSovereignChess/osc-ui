@@ -2,7 +2,7 @@ import { createRoot } from "solid-js";
 import { createStore } from "solid-js/store";
 import { expect, test, vi } from "vitest";
 import { Position, Setup, SovereignChess } from "@osc/rules";
-import fixtures from "../../../../server/internal/gameops/testdata/client-bridge.json";
+import { serverFixtures as fixtures } from "./serverFixtures.testData.ts";
 import { defaults } from "../state/state.ts";
 import { createLocalGameSession } from "./createLocalGameSession.ts";
 import { applyRulesAction, piecesFromRulesPosition } from "./rulesPosition.ts";

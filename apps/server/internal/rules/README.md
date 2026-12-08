@@ -28,6 +28,8 @@ adding transport or persistence dependencies to this package.
   `IsLegal` and `LegalActions` use the same candidate application logic.
 - `InCheck`, `Status`, and `Notation` include regime changes. `Status` considers
   castles, promotions and defections, not just ordinary moves.
+  `StatusAndLegalActions` returns both in one generation pass for snapshot
+  consumers, keeping completion-rule logic inside the engine.
 
 Squares are integers (`a1=0`, `p16=255`), deliberately not bytes: out-of-range
 input must not wrap. Use `ParseSquare` and `Square.String` for coordinates.
@@ -71,7 +73,8 @@ cycles remain neutral. Owned colors cannot be overridden by square occupancy.
 Opening color choice, draw-history rules, resignation/agreement and durable
 completion are deliberately deferred to later phases. The compound defection is
 implemented in the engine now because accepting a stationary own-color king
-would be illegal; its product/protocol interaction remains for later phases.
+would be illegal. Phase 4 exposes complete compound options through the online
+snapshot protocol and generic Actions panel; no browser rule inference is needed.
 
 ## TypeScript comparison and intentional differences
 

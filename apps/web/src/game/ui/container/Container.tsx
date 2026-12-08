@@ -84,7 +84,11 @@ export default function Container(props: ContainerProps) {
 
   const BoardSurface = () => (
     <div class="wrap" ref={setWrapEl}>
-      <div class="sc-container" ref={setContainerEl}>
+      <div
+        class="sc-container"
+        aria-busy={session.getSnapshot().pending || undefined}
+        ref={setContainerEl}
+      >
         <Board ref={setBoardEl} bounds={bounds()} />
         <PromotionPicker
           bounds={bounds()}
@@ -188,7 +192,9 @@ export default function Container(props: ContainerProps) {
                     <p class="play-history-status" aria-live="polite">
                       {viewingHistory()
                         ? `Viewing move ${session.getHistoryIndex()} of ${session.getHistoryLength()}. Live game continues.`
-                        : "Live position"}
+                        : session.getSnapshot().pending
+                          ? "Move pending…"
+                          : `Live position${session.getSnapshot().status && session.getSnapshot().status !== "ongoing" ? ` · ${session.getSnapshot().status}` : ""}`}
                     </p>
                     <Show
                       when={

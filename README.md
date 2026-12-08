@@ -34,6 +34,17 @@ Run these from the repo root:
 | `go test ./apps/server/...` | Run the Go server tests |
 | `gofmt -s -w .` | Format the Go code |
 
+## Verification
+
+```sh
+go test ./apps/server/...
+go test -race ./apps/server/...
+go vet ./apps/server/...
+pnpm check
+pnpm test
+pnpm build
+```
+
 ## Direction
 
 The intended architecture is:

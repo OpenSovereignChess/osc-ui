@@ -19,11 +19,12 @@ transaction saves the complete versioned engine position, revision/turn, typed
 action and notation. Rejections are durable no-ops. Accepted position updates
 are broadcast only after commit, ordered with reconnect snapshots.
 
-The browser temporarily uses TypeScript for legal hints/telemetry, but displays
-accepted server setup snapshots without executing or replaying accepted actions.
-Phase 4 replaces these remaining hints with server legal options. See
+Online play renders complete server snapshots and legal options without executing
+browser rules. Pending moves use server-generated presentation previews, while
+confirmed state changes only on acceptance. The TypeScript engine remains for
+analysis/editor consumers until Phase 5. See the
 [engine API and intentional TypeScript differences](internal/rules/README.md)
-and the [Phase 3 rollout guide](../../docs/architecture/server-rules-rollout.md).
+and [online snapshot contract](../../docs/architecture/online-snapshots.md).
 
 ## Profile game list
 
@@ -100,15 +101,18 @@ Starting the new server performs conversion and deletion automatically. See the
 [rollout guide](../../docs/architecture/server-rules-rollout.md) for deployment
 ordering, final preflight, failure handling and rollback precautions.
 
-WebSocket clients must use `/api/rooms/{code}/ws?rules=1` to declare support for
-the transitional `position.fen` rendering snapshot. Old clients receive HTTP 426
-and must refresh. `seq` is the current position revision; a move submits
-`seq=current+1` (expected revision is the submitted `seq-1`). Rejections contain
-`code`, human-readable `reason`, and the submitted `seq`. `move_applied` includes
-notation and the committed position; `room_state` includes current position and
-history. Setup FEN is never used
-as durable engine state. Compound defection remains unavailable in this protocol;
-incomplete stationary defection is rejected when an immediate king move is required.
+Online WebSocket clients use `/api/rooms/{code}/ws?rules=2`. The server also
+accepts `rules=1` and retains `position.fen` for the Phase 3 bridge; other versions
+receive HTTP 426. Deploy the server before the new frontend. `seq` is the current
+position revision; a move submits `seq=current+1` (expected revision is the
+submitted `seq-1`). Rejections contain `code`, human-readable `reason`, and the
+submitted `seq`. `move_applied` includes notation and the full committed position;
+`room_state` includes the current position and history. Live positions include
+explicit pieces, turn, ownership/control, check/status and legal options with
+promotion choices and presentation-only previews. Castles specify the physical
+`rook`; compound defections specify `kingTo`. Incomplete stationary defection
+still rejects when an immediate king move is required. Setup FEN is never used
+as durable engine state; no new database migration is needed for Phase 4.
 
 Joining includes the initial position and a position for every accepted move.
 Players and observers can browse cached history without changing the live game;

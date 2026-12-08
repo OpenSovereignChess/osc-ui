@@ -211,6 +211,58 @@ test("move_rejected exposes server reason", () => {
   expect(h.error).toBe("Move rejected: wrong turn");
 });
 
+test("stale messages and rejected application cannot regress room metadata", () => {
+  const h = harness();
+  const handlers = { ...h.handlers, getRevision: () => 4 };
+  handleServerMessage(
+    {
+      type: "move_applied",
+      payload: { seq: 3, seat: "player1", orig: "e2", dest: "e4" },
+    },
+    handlers,
+  );
+  handleServerMessage(
+    {
+      type: "room_state",
+      payload: {
+        roomCode: "OLD",
+        seq: 2,
+        turn: "player1",
+        you: { id: "one", seat: "observer" },
+        players: [],
+        moves: [],
+      },
+    },
+    handlers,
+  );
+  expect(h.applied).toEqual([]);
+  expect(h.replayed).toEqual([]);
+  expect(h.info.seq).toBe(0);
+  handleServerMessage(
+    {
+      type: "move_applied",
+      payload: { seq: 6, seat: "player1", orig: "e2", dest: "e4" },
+    },
+    {
+      ...handlers,
+      applyMove: () => false,
+    },
+  );
+  expect(h.info.seq).toBe(0);
+});
+
+test("unrelated late rejections do not display errors for another pending action", () => {
+  const h = harness();
+  handleServerMessage(
+    { type: "move_rejected", payload: { seq: 1, reason: "late rejection" } },
+    {
+      ...h.handlers,
+      rejectMove: () => false,
+    },
+  );
+  expect(h.error).toBeUndefined();
+});
+
 test("connected room copy makes the created player1 seat obvious", () => {
   const info: RoomInfo = {
     code: "ABCD1234",

@@ -39,6 +39,9 @@ func TestClientBridgeFixtures(t *testing.T) {
 	pinned := base
 	pinned.Board[sq("i3")] = rules.Piece{Color: rules.White, Role: rules.Rook}
 	pinned.Board[sq("i8")] = rules.Piece{Color: rules.Black, Role: rules.Rook}
+	compound := base
+	compound.Board[sq("i1")] = rules.Piece{}
+	compound.Board[sq("e5")] = rules.Piece{Color: rules.White, Role: rules.King}
 	fixtures := []fixture{}
 	for _, tc := range []struct {
 		name string
@@ -49,6 +52,7 @@ func TestClientBridgeFixtures(t *testing.T) {
 		{"controlled-rook-castle", castle, protocol.ClientMove{Seq: 1, Kind: "castle", Orig: "i1", Dest: "j1"}},
 		{"king-promotion", promotion, protocol.ClientMove{Seq: 1, Orig: "h6", Dest: "h7", Promotion: "king"}},
 		{"defection", castle, protocol.ClientMove{Seq: 1, Kind: "defect", Color: "navy"}},
+		{"compound-defection", compound, protocol.ClientMove{Seq: 1, Kind: "defect", Color: "navy", KingTo: "e6"}},
 		{"go-only-pin-correction", pinned, protocol.ClientMove{Seq: 1, Orig: "i3", Dest: "i4"}},
 	} {
 		next, action, notation, err := Apply(tc.p, tc.m)
@@ -65,7 +69,11 @@ func TestClientBridgeFixtures(t *testing.T) {
 		if err != nil || start == nil || start.FEN != View(tc.p).FEN || len(history) != 1 || history[0].Position == nil || history[0].Position.FEN != View(next).FEN {
 			t.Fatalf("%s history: %+v %v", tc.name, history, err)
 		}
-		fixtures = append(fixtures, fixture{Name: tc.name, Before: start, Move: history[0]})
+		live := View(next)
+		canonical := ClientAction(tc.p, action)
+		live.LastAction, live.Notation = &canonical, notation
+		history[0].Position = live
+		fixtures = append(fixtures, fixture{Name: tc.name, Before: View(tc.p), Move: history[0]})
 	}
 	data, err := json.MarshalIndent(fixtures, "", "  ")
 	if err != nil {
