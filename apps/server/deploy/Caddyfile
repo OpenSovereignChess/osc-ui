@@ -1,7 +1,37 @@
-beta.playsovereignchess.com {
-  root /srv/osc-site
-  file_server
+# The Caddyfile is an easy way to configure your Caddy web server.
+#
+# Unless the file starts with a global options block, the first
+# uncommented line is always the address of your site.
+#
+# To use your own domain name (with automatic HTTPS), first make
+# sure your domain's A/AAAA DNS records are properly pointed to
+# this machine's public IP, then replace ":80" below with your
+# domain name.
 
-  reverse_proxy /api/* localhost:8080
-  reverse_proxy /healthz localhost:8080
+playsovereignchess.com {
+	# Set this path to your site's directory.
+	root /srv/osc-site
+
+	# Enable the static file server.
+	file_server
+
+	# Enable access logs
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 50MiB
+			roll_keep 10
+			roll_keep_for 720h
+		}
+		format json
+	}
+
+	# Another common task is to set up a reverse proxy:
+	reverse_proxy /api/* localhost:8080
+	reverse_proxy /healthz localhost:8080
+
+	# Or serve a PHP site through php-fpm:
+	# php_fastcgi localhost:9000
 }
+
+# Refer to the Caddy docs for more information:
+# https://caddyserver.com/docs/caddyfile
