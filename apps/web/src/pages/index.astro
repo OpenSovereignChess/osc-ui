@@ -7,17 +7,19 @@ import "../../../../packages/board-solid/src/styles/piece.css";
 import "../../../../packages/board-solid/src/styles/piece.generated.css";
 
 const boardFiles = "abcdefghijklmnop";
-const heroPieces = Array.from(startingPieces().entries()).map(([key, piece]) => {
-  const file = key.slice(0, 1);
-  const rank = Number(key.slice(1));
+const heroPieces = Array.from(startingPieces().entries()).map(
+  ([key, piece]) => {
+    const file = key.slice(0, 1);
+    const rank = Number(key.slice(1));
 
-  return {
-    key,
-    piece,
-    x: boardFiles.indexOf(file),
-    y: 16 - rank,
-  };
-});
+    return {
+      key,
+      piece,
+      x: boardFiles.indexOf(file),
+      y: 16 - rank,
+    };
+  },
+);
 ---
 
 <Layout title="Play Sovereign Chess">
