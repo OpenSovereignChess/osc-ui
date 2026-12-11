@@ -10,20 +10,6 @@ vi.mock("solid-js", () => vi.importActual("solid-js/dist/solid.js"));
 vi.mock("solid-js/store", () =>
   vi.importActual("solid-js/store/dist/store.js"),
 );
-// Shared editor defaults still import the package during Phase 4, but online
-// play must never execute it, including its board/setup parsers.
-vi.mock("@osc/rules", () => {
-  const forbidden = () => {
-    throw new Error("Online play must not execute browser rules");
-  };
-  return {
-    initialBoardFEN: "",
-    Board: { parseFen: forbidden },
-    Setup: { parseFen: forbidden },
-    squareFromName: forbidden,
-    squareName: forbidden,
-  };
-});
 
 const disposers: (() => void)[] = [];
 beforeEach(() => vi.useFakeTimers());
@@ -75,10 +61,12 @@ for (const fixture of serverFixtures) {
     expect(session.getHistoryTurns()[0].first?.san).toBe(fixture.move.notation);
     expect(session.getBoardTelemetry().players).toMatchObject({
       player1: {
+        label: "You",
         currentRegime: fixture.move.position.owned.player1,
         controlledRegimes: fixture.move.position.controlled.player1,
       },
       player2: {
+        label: "Player 2",
         currentRegime: fixture.move.position.owned.player2,
         controlledRegimes: fixture.move.position.controlled.player2,
       },

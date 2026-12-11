@@ -1,10 +1,8 @@
 import type { Accessor } from "solid-js";
 import type { BoardActions } from "../input/board.ts";
-import type { EditorActions } from "../input/editor.ts";
 import type { State } from "../state/state.ts";
 import type * as types from "../rules/types.ts";
-import type { PieceColor, Role } from "@osc/rules";
-import type { PromotionRequest } from "../analysis/promotion.ts";
+import type { PromotionRequest } from "../ui/promotion/types.ts";
 import type { BoardTelemetry } from "./boardTelemetry.ts";
 import type { PositionView } from "../online/protocol.ts";
 
@@ -31,7 +29,7 @@ export interface SessionMove {
   kind?: "move";
   orig: types.Key;
   dest: types.Key;
-  promotion?: Role;
+  promotion?: types.Role;
 }
 
 export interface SessionCastle {
@@ -43,7 +41,7 @@ export interface SessionCastle {
 
 export interface SessionDefection {
   kind: "defect";
-  color: PieceColor;
+  color: types.Color;
   kingTo?: types.Key;
 }
 
@@ -70,9 +68,8 @@ export interface SessionHistoryTurn {
 
 export type OnlineSeat = "player1" | "player2" | "observer";
 
-export interface LocalGameSession {
+export interface GameSession {
   board: BoardActions;
-  editor: EditorActions;
   setConnected?: (connected: boolean) => void;
   rejectPending?: (seq?: number) => boolean;
   getRevision?: () => number;
@@ -98,7 +95,7 @@ export interface LocalGameSession {
   getState: Accessor<State>;
   getPendingPromotion: Accessor<PromotionRequest | undefined>;
   onLocalMove?: (move: SessionAction) => void;
-  promote: (role: Role) => void;
+  promote: (role: types.Role) => void;
   setOnlineSeat: (seat?: OnlineSeat) => void;
   setDom: (dom: types.Dom) => void;
   submitAction: (action: SessionAction) => boolean;

@@ -45,6 +45,8 @@ func NewHandler(roomStore *rooms.Store, sessions sessionStore) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /", handleRoot)
 	mux.HandleFunc("GET /healthz", handleHealth)
+	mux.Handle("POST /api/analysis", newAnalysisHandler())
+	mux.HandleFunc("OPTIONS /api/analysis", handleOptions)
 	mux.HandleFunc("GET /api/me/games", handler.handleMyGames)
 	mux.HandleFunc("OPTIONS /api/me/games", handleOptions)
 	mux.HandleFunc("POST /api/rooms", handler.handleCreateRoom)

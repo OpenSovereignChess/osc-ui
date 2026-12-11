@@ -8,8 +8,10 @@ adding transport or persistence dependencies to this package.
 ## API
 
 - `Initial()` supplies the 112-piece standard setup.
-- `ParseFEN` imports the repository's **six-field setup FEN**. `BoardFEN` exports
-  only placement. Neither is a durable-state format.
+- `ParseFEN` imports and validates the repository's **six-field setup FEN**.
+  `ParseSetup` fills missing trailing fields and parses editor drafts without
+  requiring a playable position; validate before evaluating. `FEN` exports a
+  setup, and `BoardFEN` exports only placement. Neither is a durable-state format.
 - `Position.Encode()` / `Decode` round-trip a version-1 JSON state containing
   all 256 squares, player-to-color ownership, turn, ply, both physical kings'
   unmoved flags, and every eligible physical rook (including neutral rooks).
@@ -78,13 +80,10 @@ snapshot protocol and generic Actions panel; no browser rule inference is needed
 
 ## TypeScript comparison and intentional differences
 
-`testdata/generate-reference.mjs` captures normal legal-action sets, sample
-resulting placement/turn/ownership/ply/check and notation from `packages/rules`.
-Go tests use the checked-in output without a Node dependency. Regenerate with:
-
-```sh
-node --experimental-transform-types apps/server/internal/rules/testdata/generate-reference.mjs
-```
+Go regression tests retain the checked-in TypeScript comparison fixtures as a
+historical baseline. They capture ordinary legal actions, resulting
+placement/turn/ownership/ply/check and notation. The TypeScript engine and
+fixture generator were removed in Phase 5.
 
 There are 21 fixtures: a 16-ply deterministic opening plus king, pin, control
 capture, control-chain and promotion scenarios. The pin fixture explicitly lists
@@ -108,15 +107,12 @@ than treating TypeScript as authoritative:
 - Pawn double steps follow the closest edge, including tied edges, rather than
   TS's corner-file precedence. The central promotion box includes all 16 squares.
 - Kings cannot be captured. Status includes all regime-change escape options.
-- FEN/state/action parsing is strict; partial FENs and invalid analysis boards
-  accepted by some TypeScript tests are not valid authoritative positions.
+- State/action and durable migration FEN parsing are strict. Analysis can fill
+  in omitted setup fields for old links, then validates the resulting position.
 
-Phase 3 deploys these authoritative validation fixes with a small rendering
-snapshot bridge: accepted positions and notation come from Go, never TS replay.
-TypeScript still supplies temporary legal hints, which may omit valid Go actions
-or suggest actions the server rejects; Phase 4 removes that discrepancy. Compound
-defection is still not exposed by the online action protocol. See the
-[rollout guide](../../../../docs/architecture/server-rules-rollout.md).
+Online snapshots and stateless analysis both use Go for legal options, status
+and notation, including compound defection. See the
+[online snapshot contract](../../../../docs/architecture/online-snapshots.md).
 
 ## Verification and baseline
 

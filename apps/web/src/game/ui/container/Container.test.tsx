@@ -6,6 +6,7 @@ import Container from "./Container.tsx";
 import { useGameSession } from "../../session/useGameSession.ts";
 import { serverFixtures as fixtures } from "../../session/serverFixtures.testData.ts";
 import type { RoomMove } from "../../online/protocol.ts";
+import EditorShell from "../../editor/EditorShell.tsx";
 
 // Exercise reactive room updates while rendering markup without DOM lifecycles.
 vi.mock("solid-js", async () => ({
@@ -92,14 +93,10 @@ test.each([0, 1])(
 );
 
 test("editor board-only mode renders no game panel or player telemetry", () => {
-  const html = renderToString(() => (
-    <GameProvider>
-      <Container showControls={false} />
-    </GameProvider>
-  ));
+  const html = renderToString(() => <EditorShell />);
 
-  expect(html).toContain("game-board-shell--board-only");
-  expect(html).not.toContain('role="tablist"');
+  expect(html).toContain("Analyze position");
+  expect(html).toContain('class="editor-board-frame"');
   expect(html).not.toContain('class="game-panel"');
   expect(html).not.toContain('class="game-telemetry-strip');
 });

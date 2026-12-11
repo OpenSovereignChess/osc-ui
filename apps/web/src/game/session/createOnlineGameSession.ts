@@ -1,17 +1,16 @@
 import { batch, createMemo, createSignal, onCleanup } from "solid-js";
 import type { SetStoreFunction } from "solid-js/store";
 import { createBoardActions } from "../input/board.ts";
-import { createEditorActions } from "../input/editor.ts";
 import type { State } from "../state/state.ts";
 import type * as types from "../rules/types.ts";
-import type { PromotionRequest } from "../analysis/promotion.ts";
+import type { PromotionRequest } from "../ui/promotion/types.ts";
 import type {
   AuthoritativePosition,
   LegalOption,
   PositionView,
 } from "../online/protocol.ts";
 import { boardTelemetryOrder, type BoardTelemetry } from "./boardTelemetry.ts";
-import type { LocalGameSession, OnlineSeat, SessionAction } from "./types.ts";
+import type { GameSession, OnlineSeat, SessionAction } from "./types.ts";
 
 function isSnapshot(value?: PositionView): value is AuthoritativePosition {
   return (
@@ -53,7 +52,7 @@ type Step = {
   captures?: Record<"player1" | "player2", types.Piece[]>;
 };
 
-export interface OnlineGameSession extends LocalGameSession {
+export interface OnlineGameSession extends GameSession {
   setConnected: (connected: boolean) => void;
   rejectPending: (seq?: number) => boolean;
   refreshOnline: () => void;
@@ -74,7 +73,6 @@ export function createOnlineGameSession(
   } = {},
 ): OnlineGameSession {
   const board = createBoardActions(setState);
-  const editor = createEditorActions(state, setState);
   const [live, setLive] = createSignal<AuthoritativePosition>();
   const [steps, setSteps] = createSignal<Map<number, Step>>(new Map());
   const [moves, setMoves] = createSignal<SessionAction[]>([]);
@@ -359,7 +357,6 @@ export function createOnlineGameSession(
   sync();
   return {
     board,
-    editor,
     applyServerMove,
     applyServerMoves,
     submitAction,

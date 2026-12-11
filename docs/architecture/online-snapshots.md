@@ -3,7 +3,8 @@
 Online play uses `createOnlineGameSession.ts`. It never parses setup FEN, executes
 an action, generates legal destinations, evaluates control/check/status, or asks
 the TypeScript engine for promotion, castling or defection options. The local
-session and `@osc/rules` remain for editor/analysis consumers until Phase 5.
+session and TypeScript engine were removed in Phase 5. Analysis uses the same
+Go engine through the [stateless analysis endpoint](../../apps/server/README.md#analysis-and-editor).
 Shared modules can still import that package; online initialization starts with
 an empty board and performs no browser rules calls.
 

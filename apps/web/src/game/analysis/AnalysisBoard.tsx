@@ -1,20 +1,5 @@
 import { BoardView } from "@osc/board-solid";
 import {
-  castleSan,
-  defectionSan,
-  moveNotation,
-  SovereignChess,
-  initialFEN,
-  normalMove,
-  squareFromName,
-  squareName,
-  type Piece,
-  type PieceColor,
-  type Position,
-  type Role,
-  type Square,
-} from "@osc/rules";
-import {
   For,
   Show,
   createEffect,
@@ -26,71 +11,17 @@ import {
 import Button from "../../app/components/Button.tsx";
 import { createBoardBounds } from "../ui/board/createBoardBounds.ts";
 import PromotionPicker from "../ui/promotion/PromotionPicker.tsx";
-import { readSetup } from "../rules/fen.ts";
 import type * as types from "../rules/types.ts";
 import BoardPlayControls, {
   type PlayControlAction,
 } from "../ui/play-controls/BoardPlayControls.tsx";
 import GamePanel from "../ui/game-panel/GamePanel.tsx";
-import { promotionRolesForMove, type PromotionRequest } from "./promotion.ts";
+import type { PromotionRequest } from "../ui/promotion/types.ts";
+import { createAnalysisSession } from "./createAnalysisSession.ts";
+import { fenFromUrl, positionUrl, replaceFenUrl } from "../rules/fen.ts";
 
 import "../ui/container/container.css";
 import "./analysis-board.css";
-
-function initialPosition(): Position {
-  return positionFromFen(initialFEN);
-}
-
-function positionFromFen(fen: string): Position {
-  return SovereignChess.fromSetup(readSetup(fen));
-}
-
-function fenFromUrl(): string | undefined {
-  if (typeof window === "undefined") {
-    return undefined;
-  }
-  return new URL(window.location.href).searchParams.get("fen") ?? undefined;
-}
-
-function initialPositionFromUrl(): Position {
-  const fen = fenFromUrl();
-  if (!fen) {
-    return initialPosition();
-  }
-
-  try {
-    return positionFromFen(fen);
-  } catch {
-    return initialPosition();
-  }
-}
-
-function positionUrl(pathname: string, fen: string): string {
-  const params = new URLSearchParams({ fen });
-  return `${pathname}?${params.toString()}`;
-}
-
-function replaceFenUrl(fen: string): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-  window.history.replaceState(
-    null,
-    "",
-    positionUrl(window.location.pathname, fen),
-  );
-}
-
-function piecesFromPosition(position: Position): types.Pieces {
-  const pieces: types.Pieces = new Map();
-  for (const square of position.board.occupied.squares()) {
-    const piece = position.board.pieceAt(square);
-    if (piece) {
-      pieces.set(squareName(square) as types.Key, piece);
-    }
-  }
-  return pieces;
-}
 
 interface HistoryMove {
   readonly san: string;
@@ -109,12 +40,16 @@ export default function AnalysisBoard() {
   const [stageEl, setStageEl] = createSignal<HTMLElement>();
   const [containerEl, setContainerEl] = createSignal<HTMLElement>();
   const bounds = createBoardBounds(stageEl, containerEl);
-  const rootPosition = initialPositionFromUrl();
-  const [positions, setPositions] = createSignal<Position[]>([rootPosition]);
-  const [moves, setMoves] = createSignal<HistoryMove[]>([]);
-  const [currentIndex, setCurrentIndex] = createSignal(0);
+  const session = createAnalysisSession();
+  const { position, positions, currentIndex, setCurrentIndex, isLatest } =
+    session;
+  const moves = createMemo(() =>
+    positions()
+      .slice(1)
+      .map((step) => ({ san: step.notation ?? "" })),
+  );
   const [selectedKey, setSelectedKey] = createSignal<types.Key>();
-  const [fenInput, setFenInput] = createSignal(rootPosition.fen);
+  const [fenInput, setFenInput] = createSignal("");
   const [fenError, setFenError] = createSignal<string>();
   const [fenStatus, setFenStatus] = createSignal<string>();
   const [pendingPromotion, setPendingPromotion] =
@@ -123,15 +58,22 @@ export default function AnalysisBoard() {
     "white",
   );
 
-  const position = createMemo(
-    () => positions()[currentIndex()] ?? positions()[0],
-  );
-  const pieces = createMemo(() => piecesFromPosition(position()));
-  const currentFen = createMemo(() => position().fen);
+  const pieces = createMemo<types.Pieces>(() => {
+    const board = new Map(
+      Object.entries(position()?.pieces ?? {}) as [types.Key, types.Piece][],
+    );
+    for (const [square, piece] of Object.entries(
+      isLatest() ? (session.pending()?.preview ?? {}) : {},
+    )) {
+      if (piece) board.set(square as types.Key, piece);
+      else board.delete(square as types.Key);
+    }
+    return board;
+  });
+  const currentFen = () => position()?.fen ?? "";
   const editPositionHref = createMemo(() =>
     positionUrl("/editor", currentFen()),
   );
-  const isLatest = createMemo(() => currentIndex() === positions().length - 1);
   const historyTurns = createMemo<HistoryTurn[]>(() => {
     const entries = moves();
     const turns: HistoryTurn[] = [];
@@ -144,88 +86,41 @@ export default function AnalysisBoard() {
     }
     return turns;
   });
-  const castleActions = createMemo<PlayControlAction[]>(() => {
-    if (!isLatest()) {
-      return [];
-    }
+  const specialActions = (kind: "castle" | "defect"): PlayControlAction[] =>
+    session
+      .options()
+      .filter(({ action }) => action.kind === kind)
+      .map((option) => ({
+        label: option.label ?? kind,
+        onClick: () => {
+          cancelPromotion();
+          void session.play(option);
+        },
+      }));
 
-    const current = position();
-    const actions: PlayControlAction[] = [];
-    for (const [from, destinations] of current.legalCastlingMoves) {
-      for (const to of destinations.squares()) {
-        const move = normalMove(squareName(from), squareName(to));
-        actions.push({
-          label: castleSan(current, move),
-          onClick: () => playCastle(from, to),
-        });
-      }
-    }
-    return actions;
-  });
-  const defectActions = createMemo<PlayControlAction[]>(() => {
-    if (!isLatest()) {
-      return [];
-    }
-
-    const current = position();
-    return [...current.controlledColors].map((color) => ({
-      label: color,
-      onClick: () => playDefection(color),
-    }));
-  });
-
-  const legalDestinations = createMemo<types.Key[]>(() => {
-    const selected = selectedKey();
-    if (!selected || !isLatest()) {
-      return [];
-    }
-
-    return [...position().legalMovesOf(squareFromName(selected)).squares()].map(
-      (square) => squareName(square) as types.Key,
-    );
-  });
-
-  const canSelect = (key: types.Key, piece: Piece): boolean =>
-    isLatest() &&
-    position().board.colorBelongsTo(position().turn, piece.color) &&
-    position().legalMovesOf(squareFromName(key)).isNotEmpty;
+  const ordinaryOptions = (orig?: types.Key) =>
+    session
+      .options()
+      .filter(
+        ({ action }) =>
+          "orig" in action && action.kind !== "castle" && action.orig === orig,
+      );
+  const legalDestinations = createMemo(() => [
+    ...new Set(
+      ordinaryOptions(selectedKey()).flatMap(({ action }) =>
+        "dest" in action ? [action.dest] : [],
+      ),
+    ),
+  ]);
+  const canSelect = (key: types.Key) => ordinaryOptions(key).length > 0;
 
   const canMove = (orig: types.Key, dest: types.Key): boolean =>
-    isLatest() && legalDestinations().includes(dest) && selectedKey() === orig;
+    legalDestinations().includes(dest) && selectedKey() === orig;
 
-  const playMove = (
-    orig: types.Key,
-    dest: types.Key,
-    promotion?: Role,
-  ): void => {
-    const move = normalMove(orig, dest, promotion);
-    const current = position();
-    const next = current.play(move);
-    setPositions((history) => [...history, next]);
-    setMoves((history) => [...history, { san: moveNotation(current, move) }]);
-    setCurrentIndex((index) => index + 1);
-    setSelectedKey(undefined);
-    setPendingPromotion(undefined);
-  };
-
-  const appendPosition = (next: Position, san: string): void => {
-    setPositions((history) => [...history, next]);
-    setMoves((history) => [...history, { san }]);
-    setCurrentIndex((index) => index + 1);
-    setSelectedKey(undefined);
-    setPendingPromotion(undefined);
-  };
-
-  const playCastle = (from: Square, to: Square): void => {
-    const current = position();
-    const move = normalMove(squareName(from), squareName(to));
-    appendPosition(current.playCastle(move), castleSan(current, move));
-  };
-
-  const playDefection = (color: PieceColor): void => {
-    const current = position();
-    appendPosition(current.defect(color), defectionSan(current, color));
-  };
+  const choicesFor = (orig: types.Key, dest: types.Key) =>
+    ordinaryOptions(orig).filter(
+      ({ action }) => "dest" in action && action.dest === dest,
+    );
 
   const movePiece = (orig: types.Key, dest: types.Key): void => {
     if (!canMove(orig, dest)) {
@@ -234,7 +129,10 @@ export default function AnalysisBoard() {
       return;
     }
 
-    const roles = promotionRolesForMove(position(), orig, dest);
+    const choices = choicesFor(orig, dest);
+    const roles = choices.flatMap(({ action }) =>
+      "promotion" in action && action.promotion ? [action.promotion] : [],
+    );
     if (roles.length > 0) {
       const piece = pieces().get(orig);
       if (piece) {
@@ -244,17 +142,22 @@ export default function AnalysisBoard() {
       }
     }
 
-    playMove(orig, dest);
+    cancelPromotion();
+    if (choices[0]) void session.play(choices[0]);
   };
 
-  const promote = (role: Role): void => {
+  const promote = (role: types.Role): void => {
     const pending = pendingPromotion();
     if (!pending || !pending.roles.includes(role)) {
       setPendingPromotion(undefined);
       return;
     }
 
-    playMove(pending.orig, pending.dest, role);
+    const choice = choicesFor(pending.orig, pending.dest).find(
+      ({ action }) => "promotion" in action && action.promotion === role,
+    );
+    cancelPromotion();
+    if (choice) void session.play(choice);
   };
 
   const cancelPromotion = (): void => {
@@ -272,8 +175,7 @@ export default function AnalysisBoard() {
       return;
     }
 
-    const piece = pieces().get(key);
-    setSelectedKey(piece && canSelect(key, piece) ? key : undefined);
+    setSelectedKey(canSelect(key) ? key : undefined);
   };
 
   createEffect(() => {
@@ -283,6 +185,9 @@ export default function AnalysisBoard() {
   });
 
   onMount(() => {
+    const fen = fenFromUrl();
+    setFenInput(fen ?? "");
+    void loadPosition(fen, false);
     const onFlipBoard = (): void => {
       setOrientation((current) => (current === "white" ? "black" : "white"));
       setSelectedKey(undefined);
@@ -352,24 +257,21 @@ export default function AnalysisBoard() {
   const goToFirst = () => setCurrentIndex(0);
   const goToPrevious = () => setCurrentIndex((index) => Math.max(0, index - 1));
   const goToNext = () =>
-    setCurrentIndex((index) => Math.min(positions().length - 1, index + 1));
-  const goToLast = () => setCurrentIndex(positions().length - 1);
+    setCurrentIndex((index) =>
+      Math.min(Math.max(0, positions().length - 1), index + 1),
+    );
+  const goToLast = () => setCurrentIndex(Math.max(0, positions().length - 1));
 
-  const loadFen = (): void => {
-    try {
-      const next = positionFromFen(fenInput());
-      setPositions([next]);
-      setMoves([]);
-      setCurrentIndex(0);
-      setSelectedKey(undefined);
-      setPendingPromotion(undefined);
-      setFenInput(next.fen);
-      setFenError(undefined);
+  const loadPosition = async (fen: string | undefined, updateUrl: boolean) => {
+    cancelPromotion();
+    setFenError(undefined);
+    setFenStatus(undefined);
+    const next = await session.load(fen);
+    if (!next) return;
+    setFenInput(next.fen);
+    if (updateUrl) {
       setFenStatus("Position loaded.");
-      replaceFenUrl(next.fen);
-    } catch {
-      setFenStatus(undefined);
-      setFenError("Enter a valid Sovereign Chess FEN.");
+      replaceFenUrl(fen === undefined ? undefined : next.fen);
     }
   };
 
@@ -395,12 +297,14 @@ export default function AnalysisBoard() {
     <div class="analysis-board-shell wrap">
       <div class="analysis-board-wrap">
         <div class="analysis-board-stage" ref={setStageEl}>
-          <div class="sc-container" ref={setContainerEl}>
+          <div
+            class="sc-container"
+            aria-busy={!!session.pending() || undefined}
+            ref={setContainerEl}
+          >
             <BoardView
               bounds={bounds()}
-              canDragPiece={(key, piece) =>
-                canSelect(key as types.Key, piece as Piece)
-              }
+              canDragPiece={(key) => canSelect(key as types.Key)}
               canMove={(orig, dest) =>
                 canMove(orig as types.Key, dest as types.Key)
               }
@@ -435,6 +339,13 @@ export default function AnalysisBoard() {
               onActivate: scrollActiveMoveIntoView,
               content: () => (
                 <>
+                  <Show
+                    when={
+                      position()?.status !== "ongoing" && position()?.status
+                    }
+                  >
+                    {(status) => <p role="status">{status()}</p>}
+                  </Show>
                   <div class="analysis-history-header">
                     <h2>Move history</h2>
                     <span>
@@ -528,8 +439,8 @@ export default function AnalysisBoard() {
               label: "Actions",
               content: () => (
                 <BoardPlayControls
-                  castleActions={castleActions()}
-                  defectActions={defectActions()}
+                  castleActions={specialActions("castle")}
+                  defectActions={specialActions("defect")}
                 />
               ),
             },
@@ -547,16 +458,20 @@ export default function AnalysisBoard() {
                     value={currentFen()}
                   />
                   <div class="analysis-fen-actions">
-                    <Button size="sm" onClick={copyFen}>
+                    <Button size="sm" disabled={!position()} onClick={copyFen}>
                       Copy FEN
                     </Button>
-                    <Button href={editPositionHref()} size="sm">
+                    <Button
+                      href={position() ? editPositionHref() : "/editor"}
+                      size="sm"
+                    >
                       Edit position
                     </Button>
                   </div>
                   <label for="analysis-load-fen">Load FEN</label>
                   <textarea
                     id="analysis-load-fen"
+                    disabled={session.busy()}
                     onInput={(event) => {
                       setFenInput(event.currentTarget.value);
                       setFenError(undefined);
@@ -565,7 +480,11 @@ export default function AnalysisBoard() {
                     rows="3"
                     value={fenInput()}
                   />
-                  <Button size="sm" onClick={loadFen}>
+                  <Button
+                    size="sm"
+                    disabled={session.busy() || !fenInput().trim()}
+                    onClick={() => void loadPosition(fenInput(), true)}
+                  >
                     Load FEN
                   </Button>
                   <Show when={fenError()}>
@@ -584,6 +503,35 @@ export default function AnalysisBoard() {
           ]}
         />
       </div>
+      <p aria-live="polite" class="analysis-fen-message">
+        {session.busy()
+          ? position()
+            ? "Waiting for the analysis server…"
+            : "Loading position…"
+          : !position() && !session.error()
+            ? "Analysis requires a server connection."
+            : ""}
+      </p>
+      <Show when={session.error()}>
+        {(message) => (
+          <p role="alert" class="analysis-fen-message error">
+            {message()}
+          </p>
+        )}
+      </Show>
+      <Show when={!position() && session.error()}>
+        <Button
+          size="sm"
+          onClick={() => void loadPosition(fenInput() || undefined, true)}
+        >
+          Retry
+        </Button>
+        <Show when={fenInput()}>
+          <Button size="sm" onClick={() => void loadPosition(undefined, true)}>
+            Load starting position
+          </Button>
+        </Show>
+      </Show>
     </div>
   );
 }

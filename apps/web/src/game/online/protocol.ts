@@ -1,5 +1,5 @@
 import type * as types from "../rules/types.ts";
-import type { PieceColor, Role } from "@osc/rules";
+import type { Color, Role } from "../rules/types.ts";
 
 export type Seat = "player1" | "player2" | "observer";
 
@@ -50,18 +50,18 @@ export interface DefectionMove {
   seq: number;
   seat: Seat;
   kind: "defect";
-  color: PieceColor;
+  color: Color;
   kingTo?: types.Key;
 }
 
-// FEN is retained for the Phase 3 bridge and non-online consumers only.
+// FEN is a shareable setup; authoritative clients render explicit fields.
 export interface PositionView {
   fen: string;
   revision?: number;
   pieces?: Record<string, types.Piece>;
   turn?: "player1" | "player2";
-  owned?: Record<"player1" | "player2", PieceColor>;
-  controlled?: Record<"player1" | "player2", PieceColor[]>;
+  owned?: Record<"player1" | "player2", Color>;
+  controlled?: Record<"player1" | "player2", Color[]>;
   check?: types.Key;
   status?: "ongoing" | "check" | "checkmate" | "stalemate";
   lastAction?: ClientAction;
@@ -73,8 +73,8 @@ export interface AuthoritativePosition extends PositionView {
   revision: number;
   pieces: Record<string, types.Piece>;
   turn: "player1" | "player2";
-  owned: Record<"player1" | "player2", PieceColor>;
-  controlled: Record<"player1" | "player2", PieceColor[]>;
+  owned: Record<"player1" | "player2", Color>;
+  controlled: Record<"player1" | "player2", Color[]>;
   status: "ongoing" | "check" | "checkmate" | "stalemate";
 }
 
@@ -138,7 +138,7 @@ export interface ClientCastle {
 export interface ClientDefection {
   seq: number;
   kind: "defect";
-  color: PieceColor;
+  color: Color;
   kingTo?: types.Key;
 }
 

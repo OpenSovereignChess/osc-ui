@@ -1,13 +1,13 @@
 ---
 import Layout from "./_Layout.astro";
 import Button from "../app/components/Button.tsx";
-import { read as readBoardFen } from "../game/rules/fen.ts";
+import { startingPieces } from "../game/rules/fen.ts";
 import "../game/ui/board/board.css";
 import "../../../../packages/board-solid/src/styles/piece.css";
 import "../../../../packages/board-solid/src/styles/piece.generated.css";
 
 const boardFiles = "abcdefghijklmnop";
-const heroPieces = Array.from(readBoardFen().entries()).map(([key, piece]) => {
+const heroPieces = Array.from(startingPieces().entries()).map(([key, piece]) => {
   const file = key.slice(0, 1);
   const rank = Number(key.slice(1));
 

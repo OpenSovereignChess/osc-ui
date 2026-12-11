@@ -1,4 +1,4 @@
 import { createContext } from "solid-js";
-import type { LocalGameSession } from "../session/types.ts";
+import type { OnlineGameSession } from "../session/createOnlineGameSession.ts";
 
-export const GameContext = createContext<LocalGameSession>();
+export const GameContext = createContext<OnlineGameSession>();

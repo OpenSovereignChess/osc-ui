@@ -23,7 +23,7 @@ Do not begin the rules port or change gameplay behavior as part of that cleanup.
 | 2 | Pure Go rules engine and correctness tests | [x] |
 | 3 | Authoritative move acceptance and durable position state | [x] |
 | 4 | Online frontend consumes authoritative snapshots | [x] |
-| 5 | Server-backed analysis and removal of TypeScript rules | [ ] |
+| 5 | Server-backed analysis and removal of TypeScript rules | [x] |
 | 6 | Remaining game rules and completion features | [ ] |
 
 ## Decisions
@@ -78,6 +78,14 @@ Do not begin the rules port or change gameplay behavior as part of that cleanup.
   castling uses currently controlled eligible rooks. Specification-based fixes
   and intentional TypeScript differences are documented in
   `apps/server/internal/rules/README.md`.
+- Phase 5 keeps analysis stateless: the browser returns the complete Go state
+  for each action and caches visited views for navigation. FEN remains a
+  shareable setup, with defaults for older links missing trailing fields.
+  Editor imports validate format in Go and can load incomplete drafts; analysis
+  validates that a draft is playable. Local board edits clear castling rights
+  on export. See the [analysis API](../../apps/server/README.md#analysis-and-editor).
+- Analysis bounds request size and concurrent work. At current traffic levels,
+  there is no separate requests-per-second budget.
 
 ## Starting point before Phase 1
 
@@ -240,20 +248,20 @@ necessary for analysis/editor consumers and deletion of the TypeScript package.
 
 ## Phase 5 — Migrate analysis and delete TypeScript rules
 
-- [ ] Add a bounded, stateless analysis endpoint using the same Go engine. Validate
-  supplied positions, cap request sizes, and rate-limit work; do not create durable
+- [x] Add a bounded, stateless analysis endpoint using the same Go engine. Validate
+  supplied positions, cap request size and concurrency, and do not create durable
   rooms for analysis.
-- [ ] Cache visited analysis snapshots in the browser for instant history navigation.
+- [x] Cache visited analysis snapshots in the browser for instant history navigation.
   Keep free-form editor placement local; use Go for rule validation/evaluation.
-- [ ] Migrate FEN/setup validation, notation, promotion options, and rule-derived
+- [x] Migrate FEN/setup validation, notation, promotion options, and rule-derived
   telemetry consumers. Inventory all `@osc/rules` imports before removal.
-- [ ] Keep small TypeScript rendering/protocol models and board-coordinate helpers;
+- [x] Keep small TypeScript rendering/protocol models and board-coordinate helpers;
   these are not a second rules engine.
-- [ ] Delete `packages/rules`, its workspace dependency/configuration, and obsolete
+- [x] Delete `packages/rules`, its workspace dependency/configuration, and obsolete
   browser replay code once no production consumers remain.
-- [ ] Verify online play, analysis, editor workflows, frontend checks, tests, and build.
+- [x] Verify online play, analysis, editor workflows, frontend checks, tests, and build.
 
-**Exit:** one maintained rules implementation in Go. Server-backed analysis explicitly
+**Exit: [x]** one maintained rules implementation in Go. Server-backed analysis explicitly
 requires connectivity. Revisit a browser Go/WebAssembly build only if offline use
 or measured analysis latency justifies the additional tooling.
 
@@ -286,3 +294,5 @@ not permission to ship knowingly illegal acceptance.
 | 2026-12-01 | Phase 3 rollout inspection and production-binary smoke verification | Available local `osc.db` inspected read-only (9 games, 47 moves), left unchanged; real WebSocket two-player/observer rejection and accepted snapshots, old-client gate, cookie/seat/history/position recovery after process restart, subsequent acceptance and refresh passed using a temporary database. See `server-rules-rollout.md`. |
 | 2026-12-08 | Phase 4: explicit online snapshots/options, presentation-only pending previews, stale/rejection/reconnect recovery and independent history cursor | `go test ./apps/server/...`; `go test -race ./apps/server/...`; `go vet ./apps/server/...`; `pnpm check`; `pnpm test`; `pnpm build`; `gameops/snapshot_test.go`, `httpapi/snapshot_socket_test.go`, `storage/compound_test.go`, and web `createOnlineGameSession.test.ts`. |
 | 2026-12-08 | Phase 4 browser and performance verification | Headless Chrome trusted drag/click with 1,200 ms delayed acceptance/rejection, two players/observer, historical cursor and automatic reconnect; temporary SQLite only. Snapshot benchmarks and 20-move real-WebSocket measurements recorded in `online-snapshots.md`. |
+| 2026-12-11 | Phase 5: bounded analysis, server-validated setup imports, cached history, and TypeScript engine removal | `go test ./apps/server/...`; `go test -race ./apps/server/...`; `go vet ./apps/server/...`; `pnpm check`; `pnpm lint`; `pnpm test` (169 tests); `pnpm build`; regressions in `httpapi/analysis_test.go`, web `analysis/createAnalysisSession.test.ts`, and `rules/fen.test.ts`. |
+| 2026-12-11 | Phase 5 browser verification | Headless Chromium against the static build and a Go server with temporary SQLite: analysis drag, cached navigation, controlled-rook castling, compound defection, promotion and connection failure/retry; editor placement/drag/erase, draft import and FEN round-trip; two online players and an observer received a real move and reload restored history. |

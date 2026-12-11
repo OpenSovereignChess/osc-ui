@@ -8,6 +8,8 @@ import {
   onMount,
 } from "solid-js";
 import { getKeyAtDomPos } from "@osc/board-core";
+import { BoardCoords } from "@osc/board-solid";
+import { createStore } from "solid-js/store";
 import {
   colors,
   roles,
@@ -16,14 +18,25 @@ import {
   type Piece,
   type Role,
 } from "../rules/types.ts";
-import { read, readSetup, writeSetup } from "../rules/fen.ts";
+import {
+  fenFromUrl,
+  positionUrl,
+  replaceFenUrl,
+  startingPieces,
+  writeSetup,
+} from "../rules/fen.ts";
+import { loadEditorSetup } from "../analysis/api.ts";
+import { createBoardActions } from "../input/board.ts";
+import { createEditorActions } from "../input/editor.ts";
+import { defaults } from "../state/state.ts";
 import Button from "../../app/components/Button.tsx";
 import ColorSwatch from "../../app/components/ColorSwatch.tsx";
-import { useGameSession } from "../session/useGameSession.ts";
-import Container from "../ui/container/Container.tsx";
+import Board from "../ui/board/Board.tsx";
+import { createBoardBounds } from "../ui/board/createBoardBounds.ts";
 import { sovereignColorById } from "../../app/design/color-system.ts";
 
 import "../../../../../packages/board-solid/src/styles/piece.generated.css";
+import "../ui/container/container.css";
 import "./editor.css";
 
 type PaletteDrag = {
@@ -48,62 +61,63 @@ function samePiece(a?: Piece, b?: Piece): boolean {
   return !!a && !!b && a.color === b.color && a.role === b.role;
 }
 
-function fenFromUrl(): string | undefined {
-  if (typeof window === "undefined") {
-    return undefined;
-  }
-  return new URL(window.location.href).searchParams.get("fen") ?? undefined;
-}
-
-function positionUrl(pathname: string, fen: string): string {
-  const params = new URLSearchParams({ fen });
-  return `${pathname}?${params.toString()}`;
-}
-
-function replaceFenUrl(fen: string): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-  window.history.replaceState(
-    null,
-    "",
-    positionUrl(window.location.pathname, fen),
-  );
-}
-
 export default function EditorShell() {
-  const session = useGameSession();
-  const interaction = session.getInteraction;
-  const snapshot = session.getSnapshot;
+  const [state, setState] = createStore(defaults(startingPieces()));
+  const board = createBoardActions(setState);
+  const editor = createEditorActions(state, setState);
+  const [frame, setFrame] = createSignal<HTMLElement>();
+  const [container, setContainer] = createSignal<HTMLElement>();
+  const bounds = createBoardBounds(frame, container);
+  const snapshot = createMemo(() => ({
+    coordinates: state.interaction.coordinates,
+    orientation: state.position.orientation,
+    pieces: state.position.pieces,
+    selected: state.interaction.selected,
+  }));
+  const dropmode = () => state.interaction.dropmode;
   let fenOutputEl: HTMLTextAreaElement | undefined;
   const [paletteColor, setPaletteColor] = createSignal<Color>("white");
   const [paletteDrag, setPaletteDrag] = createSignal<PaletteDrag>();
-  const [fenInput, setFenInput] = createSignal("");
+  const [fenInput, setFenInput] = createSignal(
+    writeSetup(state.position.pieces),
+  );
   const [fenError, setFenError] = createSignal<string>();
   const [fenStatus, setFenStatus] = createSignal<string>();
+  const [loading, setLoading] = createSignal(false);
+  const [loaded, setLoaded] = createSignal<{
+    fen: string;
+    pieces: typeof state.position.pieces;
+  }>();
+  let request: AbortController | undefined;
   let cleanupPaletteDrag: (() => void) | undefined;
 
   onCleanup(() => {
     cleanupPaletteDrag?.();
+    request?.abort();
   });
 
   createEffect(() => {
-    const activePiece = interaction().dropmodePiece;
+    const activePiece = dropmode().piece;
     if (activePiece) {
       setPaletteColor(activePiece.color);
     }
   });
 
   const activePiece = createMemo(() =>
-    interaction().dropmodeActive ? interaction().dropmodePiece : undefined,
+    dropmode().active ? dropmode().piece : undefined,
   );
-  const currentFen = createMemo(() => writeSetup(snapshot().pieces));
+  const currentFen = createMemo(() => {
+    const setup = loaded();
+    return setup?.pieces === snapshot().pieces
+      ? setup.fen
+      : writeSetup(snapshot().pieces, setup?.fen);
+  });
   const analysisPositionHref = createMemo(() =>
     positionUrl("/analysis", currentFen()),
   );
 
   const eraseModeActive = createMemo(
-    () => interaction().dropmodeActive && !interaction().dropmodePiece,
+    () => dropmode().active && !dropmode().piece,
   );
 
   const activeToolLabel = createMemo(() => {
@@ -121,36 +135,54 @@ export default function EditorShell() {
 
   onMount(() => {
     const fen = fenFromUrl();
-    if (!fen) {
-      setFenInput(currentFen());
-      return;
+    if (fen !== undefined) {
+      setFenInput(fen);
+      void loadFen(fen);
     }
-
-    try {
-      const setup = readSetup(fen);
-      const pieces = read(setup.board.fen);
-      session.editor.replacePieces(pieces);
-      setFenInput(writeSetup(pieces));
-      setFenError(undefined);
-    } catch {
-      setFenInput(currentFen());
-      setFenError("The URL FEN is invalid.");
-    }
+    const flip = () => {
+      board.cancelDrag();
+      setState("position", "orientation", (current) =>
+        current === "white" ? "black" : "white",
+      );
+    };
+    window.addEventListener("osc:flip-board", flip);
+    onCleanup(() => window.removeEventListener("osc:flip-board", flip));
   });
 
-  const loadFen = (): void => {
+  const loadFen = async (fen: string) => {
+    if (request) return;
+    const controller = new AbortController();
+    request = controller;
+    const before = snapshot().pieces;
+    setLoading(true);
+    setFenError(undefined);
+    setFenStatus(undefined);
     try {
-      const setup = readSetup(fenInput());
-      const pieces = read(setup.board.fen);
-      const normalizedFen = writeSetup(pieces);
-      session.editor.replacePieces(pieces);
-      setFenInput(normalizedFen);
-      setFenError(undefined);
+      const setup = await loadEditorSetup(fen, controller.signal);
+      if (controller.signal.aborted) return;
+      if (snapshot().pieces !== before) {
+        setFenError(
+          "The board changed while loading. Load the FEN again to replace your edits.",
+        );
+        return;
+      }
+      const pieces = new Map(Object.entries(setup.pieces) as [Key, Piece][]);
+      editor.replacePieces(pieces);
+      setLoaded({ fen: setup.fen, pieces });
+      setFenInput(setup.fen);
       setFenStatus("Position loaded.");
-      replaceFenUrl(normalizedFen);
-    } catch {
-      setFenStatus(undefined);
-      setFenError("Enter a valid Sovereign Chess FEN.");
+      replaceFenUrl(setup.fen);
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setFenError(
+          error instanceof Error ? error.message : "Could not load FEN.",
+        );
+      }
+    } finally {
+      if (request === controller) {
+        request = undefined;
+        setLoading(false);
+      }
     }
   };
 
@@ -173,8 +205,12 @@ export default function EditorShell() {
   };
 
   const clearBoard = (): void => {
-    session.editor.clearBoard();
-    const emptyFen = writeSetup(new Map());
+    request?.abort();
+    request = undefined;
+    setLoading(false);
+    setLoaded(undefined);
+    editor.clearBoard();
+    const emptyFen = currentFen();
     setFenInput(emptyFen);
     setFenError(undefined);
     setFenStatus("Board cleared.");
@@ -182,22 +218,22 @@ export default function EditorShell() {
   };
 
   const applyDropAtClientPosition = (clientX: number, clientY: number) => {
-    const dom = session.getState().layout.dom;
-    if (!dom) {
+    const rect = container()?.getBoundingClientRect();
+    if (!rect) {
       return false;
     }
 
     const key = getKeyAtDomPos(
       [clientX, clientY],
       snapshot().orientation,
-      dom.bounds(),
+      rect,
     ) as Key | undefined;
 
     if (!key) {
       return false;
     }
 
-    session.editor.applyDrop(key);
+    editor.applyDrop(key);
     return true;
   };
 
@@ -219,7 +255,7 @@ export default function EditorShell() {
 
       if (!dragged) {
         dragged = true;
-        session.editor.setDropPiece(piece);
+        editor.setDropPiece(piece);
       }
 
       setPaletteDrag({
@@ -236,7 +272,7 @@ export default function EditorShell() {
         return;
       }
 
-      session.editor.toggleDropPiece(piece);
+      editor.toggleDropPiece(piece);
     };
 
     const cleanup = () => {
@@ -269,15 +305,11 @@ export default function EditorShell() {
             class="editor-tool"
             variant={eraseModeActive() ? "primary" : "secondary"}
             size="sm"
-            onClick={() => session.editor.toggleEraseMode()}
+            onClick={editor.toggleEraseMode}
           >
             Erase
           </Button>
-          <Button
-            class="editor-tool"
-            size="sm"
-            onClick={() => session.editor.stopDropMode()}
-          >
+          <Button class="editor-tool" size="sm" onClick={editor.stopDropMode}>
             Stop placing
           </Button>
           <Button class="editor-tool" size="sm" onClick={clearBoard}>
@@ -351,6 +383,7 @@ export default function EditorShell() {
           <label for="editor-load-fen">Load FEN</label>
           <textarea
             id="editor-load-fen"
+            disabled={loading()}
             onInput={(event) => {
               setFenInput(event.currentTarget.value);
               setFenError(undefined);
@@ -359,11 +392,24 @@ export default function EditorShell() {
             rows="3"
             value={fenInput()}
           />
-          <Button size="sm" onClick={loadFen}>
+          <Button
+            size="sm"
+            disabled={loading() || !fenInput().trim()}
+            onClick={() => void loadFen(fenInput())}
+          >
             Load FEN
           </Button>
+          <Show when={loading()}>
+            <p class="editor-fen-message" role="status">
+              Loading FEN from the server…
+            </p>
+          </Show>
           <Show when={fenError()}>
-            {(message) => <p class="editor-fen-message error">{message()}</p>}
+            {(message) => (
+              <p class="editor-fen-message error" role="alert">
+                {message()}
+              </p>
+            )}
           </Show>
           <Show when={fenStatus()}>
             {(message) => <p class="editor-fen-message">{message()}</p>}
@@ -371,8 +417,21 @@ export default function EditorShell() {
         </div>
       </aside>
       <div class="editor-stage">
-        <div class="editor-board-frame">
-          <Container showControls={false} />
+        <div class="editor-board-frame" ref={setFrame}>
+          <div class="sc-container" ref={setContainer}>
+            <Board
+              bounds={bounds()}
+              state={state}
+              board={board}
+              snapshot={snapshot()}
+              onMovePiece={editor.movePiece}
+              onDropPiece={editor.applyDrop}
+            />
+            <BoardCoords
+              orientation={snapshot().orientation}
+              show={snapshot().coordinates}
+            />
+          </div>
         </div>
       </div>
       <Show when={paletteDrag()}>

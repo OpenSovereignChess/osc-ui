@@ -23,10 +23,10 @@ Astro + Solid application shell and browser runtime.
 Owns:
 
 - pages, layout, navigation, styles, and app composition
-- local game/editor/analysis sessions
-- websocket client behavior when online play is added
+- local editor placement and cached analysis/online rendering snapshots
+- WebSocket client behavior for online play and HTTP requests for analysis
 - translating user input into session actions
-- composing `@osc/rules`, `@osc/board-core`, and `@osc/board-solid`
+- composing `@osc/board-core` and `@osc/board-solid`
 
 Does not own reusable rule algorithms or framework-neutral board primitives.
 When browser/game state becomes reusable outside the app, move it behind a
@@ -43,6 +43,7 @@ Owns:
   and ordered action history, including restart/reconnect recovery
 - authoritative Go legality checks and complete current positions, committed
   atomically with membership, turn, revision and history checks
+- stateless analysis and setup import through the same rules engine
 - transport endpoints compatible with the web client's message types
 
 `cmd/server/main.go` owns database opening/closing and explicitly wires
@@ -60,36 +61,14 @@ that startup will delete with their moves/seats. Users and sessions are preserve
 database failures roll back the migration. Retain the pre-migration backup for
 history requests to support@playsovereignchess.com; missing-room pages show a
 temporary recovery notice. See [the rollout guide](server-rules-rollout.md).
-Completed matches/results and server-provided legal options remain planned;
+Completed matches/results remain planned;
 see [the phased server rules plan](server-rules-plan.md).
 
-Online acceptance is authoritative. A transitional setup snapshot/notation bridge
-lets the browser render Go-accepted actions without TS execution or history replay.
-The browser still uses `@osc/rules` for legal hints/telemetry until Phase 4. Transport definitions live in
+The browser renders Go-generated positions, legal options and notation for
+both online play and analysis. Transport definitions live in
 `apps/web/src/game/online/protocol.ts` and
 `apps/server/internal/protocol/protocol.go` and must be kept aligned. The server
 should not depend on TypeScript browser packages.
-
-### `packages/rules`
-
-Temporary TypeScript Sovereign Chess rules engine, retained for analysis/editor
-consumers and online legal hints while the authoritative Go migration proceeds.
-It is scheduled for removal in Phase 5, not a permanent second implementation.
-
-Owns:
-
-- rule models: sides, colors, pieces, roles, squares, and moves
-- board state, setup/FEN, square sets, attacks, legal moves, move application
-- variant-specific behavior such as colored-square control, promotion, castling,
-  defection, check, checkmate, and notation helpers
-
-Does not own:
-
-- UI state, DOM geometry, pointer/drag events, Solid/Astro components
-- websocket envelopes, matchmaking, rooms, clocks, persistence, or server IO
-
-This package should stay deterministic and side-effect light. Prefer plain data
-inputs/outputs so both `apps/web` and future tooling can call it directly.
 
 ### `packages/board-core`
 
@@ -131,30 +110,23 @@ Does not own:
 - Sovereign Chess engine internals
 
 The web app passes board snapshots and callbacks into this package. The package
-should remain usable for editor, analysis, local play, and future online play.
+is shared by the editor, analysis, and online play.
 
 ## Dependency direction
 
 Allowed package dependencies:
 
 - `packages/board-solid` -> `packages/board-core`
-- `apps/web` -> `packages/rules`, `packages/board-core`, `packages/board-solid`
+- `apps/web` -> `packages/board-core`, `packages/board-solid`
 
 Avoid:
 
 - imports from `apps/*` inside `packages/*`
-- `packages/rules` importing UI or transport code
 - `packages/board-core` importing rules or renderer code
 - `packages/board-solid` importing app session/provider code
 
 ## Next refactor targets
 
-1. Continue replacing duplicated app-local rule helpers in `apps/web/src/game/rules`
-   with `@osc/rules` APIs where the package behavior is ready.
-2. Keep the web session boundary explicit:
-   - local session
-   - editor/analysis session
-   - future online session
-3. Keep the web and Go transport definitions aligned as online play evolves.
-4. Add direct workspace dependencies for board packages in `apps/web` once the
+1. Keep the web and Go transport definitions aligned as online play evolves.
+2. Add direct workspace dependencies for board packages in `apps/web` once the
    aliases are no longer only source-level development wiring.

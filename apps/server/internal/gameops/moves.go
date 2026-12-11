@@ -3,9 +3,6 @@
 package gameops
 
 import (
-	"fmt"
-	"strings"
-
 	"github.com/opensovereignchess/osc-ui/apps/server/internal/protocol"
 	"github.com/opensovereignchess/osc-ui/apps/server/internal/rules"
 )
@@ -169,29 +166,10 @@ func historyView(p rules.Position) *protocol.PositionView {
 }
 
 func positionView(p rules.Position, status rules.Status) *protocol.PositionView {
-	var rights strings.Builder
-	for side := rules.Player1; side <= rules.Player2; side++ {
-		if !p.UnmovedKings[side] {
-			continue
-		}
-		rank, base := 0, 'A'
-		if side == rules.Player2 {
-			rank, base = 15, 'a'
-		}
-		for f := 0; f < 16; f++ {
-			if p.UnmovedRooks[rank*16+f] {
-				rights.WriteRune(base + rune(f))
-			}
-		}
-	}
-	castling := rights.String()
-	if castling == "" {
-		castling = "-"
-	}
 	view := &protocol.PositionView{
-		FEN:      fmt.Sprintf("%s %d %s %s %s %d", p.BoardFEN(), p.Turn+1, colorLetter(p.Owned[0]), colorLetter(p.Owned[1]), castling, p.Ply),
+		FEN:      p.FEN(),
 		Revision: p.Ply, Turn: Seat(p), Status: string(status),
-		Pieces: map[string]protocol.RenderPiece{}, Owned: map[protocol.Seat]string{}, Controlled: map[protocol.Seat][]string{},
+		Pieces: Pieces(p), Owned: map[protocol.Seat]string{}, Controlled: map[protocol.Seat][]string{},
 	}
 	owners := p.Controllers()
 	for side := rules.Player1; side <= rules.Player2; side++ {
@@ -207,11 +185,6 @@ func positionView(p rules.Position, status rules.Status) *protocol.PositionView 
 			}
 		}
 	}
-	for square, piece := range p.Board {
-		if piece.Role != rules.Empty {
-			view.Pieces[rules.Square(square).String()] = renderPiece(piece)
-		}
-	}
 	if p.InCheck(p.Turn) {
 		king, _ := p.KingSquare(p.Turn)
 		view.Check = king.String()
@@ -219,4 +192,13 @@ func positionView(p rules.Position, status rules.Status) *protocol.PositionView 
 	return view
 }
 
-func colorLetter(c rules.Color) string { return string(" wasbproygcnv"[c]) }
+// Pieces renders a board without deriving rule data; it also supports editor drafts.
+func Pieces(p rules.Position) map[string]protocol.RenderPiece {
+	pieces := map[string]protocol.RenderPiece{}
+	for square, piece := range p.Board {
+		if piece.Role != rules.Empty {
+			pieces[rules.Square(square).String()] = renderPiece(piece)
+		}
+	}
+	return pieces
+}

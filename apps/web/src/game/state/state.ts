@@ -1,6 +1,5 @@
 import { type AnimCurrent } from "../input/anim.ts";
 import { type Drawable } from "../input/draw.ts";
-import * as fen from "../rules/fen.ts";
 import * as types from "../rules/types.ts";
 
 type Orientation = Extract<types.Color, "white" | "black">;
@@ -53,7 +52,7 @@ export interface State {
 
 export function defaultPositionState(pieces?: types.Pieces): PositionState {
   return {
-    pieces: pieces ?? fen.read(fen.initial),
+    pieces: pieces ?? new Map(),
     orientation: "white",
     turnColor: "white",
     check: undefined,

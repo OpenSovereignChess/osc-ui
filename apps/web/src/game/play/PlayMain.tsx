@@ -205,11 +205,7 @@ export default function PlayMain() {
   };
 
   return (
-    <GameProvider
-      mode="online"
-      onLocalMove={sendLocalMove}
-      onRefresh={refreshPosition}
-    >
+    <GameProvider onLocalMove={sendLocalMove} onRefresh={refreshPosition}>
       <PlayRoomConnection
         request={connectionRequest()}
         receivedSnapshot={receivedSnapshot}

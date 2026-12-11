@@ -51,7 +51,7 @@ The intended architecture is:
 
 - `apps/web` handles UI, local interaction state, and websocket client behavior.
 - `apps/server` is the Go backend for invite-only realtime rooms, websocket transport, and later persistence.
-- `packages/rules` owns pure TypeScript Sovereign Chess rules: board state, setup/FEN, attacks, legal moves, castling, promotion, defection, and notation helpers.
+- `apps/server/internal/rules` owns Sovereign Chess rules for online play and analysis.
 - `packages/board-core` owns board-view math and input primitives that do not depend on Solid, Astro, DOM layout components, sessions, or game rules.
 - `packages/board-solid` owns the reusable Solid board view. It renders snapshots and reports user intent, but the web app owns session state and rule decisions.
 - Transport definitions live in `apps/web/src/game/online/protocol.ts` and `apps/server/internal/protocol/protocol.go`.
@@ -66,9 +66,9 @@ competitive or cheat-resistant play.
 The web app can compose those packages, but package dependencies should stay one-way:
 
 - `@osc/board-solid` may depend on `@osc/board-core`.
-- `apps/web` may depend on `@osc/rules`, `@osc/board-core`, and `@osc/board-solid`.
+- `apps/web` may depend on `@osc/board-core` and `@osc/board-solid`.
 - Shared packages should not import from `apps/*`.
-- `packages/rules` and `packages/board-core` should stay independent of UI frameworks.
+- `packages/board-core` should stay independent of UI frameworks.
 
 See [docs/architecture/monorepo.md](docs/architecture/monorepo.md) for package boundaries and placement guidance.
 

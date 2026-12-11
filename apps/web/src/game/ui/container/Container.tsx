@@ -89,7 +89,14 @@ export default function Container(props: ContainerProps) {
         aria-busy={session.getSnapshot().pending || undefined}
         ref={setContainerEl}
       >
-        <Board ref={setBoardEl} bounds={bounds()} />
+        <Board
+          ref={setBoardEl}
+          bounds={bounds()}
+          state={session.getState()}
+          board={session.board}
+          snapshot={session.getSnapshot()}
+          onMovePiece={session.submitMove}
+        />
         <PromotionPicker
           bounds={bounds()}
           orientation={session.getSnapshot().orientation}

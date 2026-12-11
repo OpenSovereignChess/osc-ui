@@ -1,11 +1,11 @@
-import type { Piece, PieceColor, Position, Side } from "@osc/rules";
+import type { Color, Piece, Side } from "../rules/types.ts";
 import type { OnlineSeat } from "./types.ts";
 
 export interface BoardPlayerTelemetry {
   readonly side: Side;
   readonly label: string;
-  readonly currentRegime: PieceColor;
-  readonly controlledRegimes: readonly PieceColor[];
+  readonly currentRegime: Color;
+  readonly controlledRegimes: readonly Color[];
   // Undefined means the complete capture history is unavailable.
   readonly capturedPieces: readonly Piece[] | undefined;
 }
@@ -29,38 +29,6 @@ export function boardTelemetryOrder(viewerSeat?: OnlineSeat): {
   return { top: "player2", bottom: "player1" };
 }
 
-export function buildBoardTelemetry(
-  position: Position,
-  viewerSeat: OnlineSeat | undefined,
-  turnStartedAt: number,
-  capturedPieces: Readonly<Record<Side, readonly Piece[]>> | undefined,
-): BoardTelemetry {
-  const players: Record<Side, BoardPlayerTelemetry> = {
-    player1: playerTelemetry(
-      position,
-      "player1",
-      capturedPieces?.player1,
-      viewerSeat,
-    ),
-    player2: playerTelemetry(
-      position,
-      "player2",
-      capturedPieces?.player2,
-      viewerSeat,
-    ),
-  };
-  const order = boardTelemetryOrder(viewerSeat);
-
-  return {
-    viewerSeat,
-    turn: position.turn,
-    turnStartedAt,
-    players,
-    top: players[order.top],
-    bottom: players[order.bottom],
-  };
-}
-
 export function formatClock(elapsedMs: number): string {
   const safeMs = Math.max(0, elapsedMs);
   const totalSeconds = Math.floor(safeMs / 1000);
@@ -70,7 +38,7 @@ export function formatClock(elapsedMs: number): string {
 }
 
 export function clockTextForPlayer(
-  telemetry: BoardTelemetry,
+  telemetry: Pick<BoardTelemetry, "turn" | "turnStartedAt">,
   side: Side,
   now: number,
 ): string {
@@ -78,24 +46,4 @@ export function clockTextForPlayer(
     return "0:00";
   }
   return formatClock(now - telemetry.turnStartedAt);
-}
-
-function playerTelemetry(
-  position: Position,
-  side: Side,
-  capturedPieces: readonly Piece[] | undefined,
-  viewerSeat: OnlineSeat | undefined,
-): BoardPlayerTelemetry {
-  return {
-    side,
-    label:
-      side === viewerSeat
-        ? "You"
-        : side === "player1"
-          ? "Player 1"
-          : "Player 2",
-    currentRegime: position.board.ownedColorOf(side),
-    controlledRegimes: [...position.board.controlledColorsOf(side)],
-    capturedPieces: capturedPieces && [...capturedPieces],
-  };
 }

@@ -1,6 +1,6 @@
 ---
 import Layout from "./_Layout.astro";
-import EditorMain from "../game/editor/EditorMain.tsx";
+import EditorShell from "../game/editor/EditorShell.tsx";
 ---
 
 <Layout
@@ -8,5 +8,5 @@ import EditorMain from "../game/editor/EditorMain.tsx";
   showFooter={false}
   headerMode="board"
 >
-  <EditorMain client:only="solid-js" />
+  <EditorShell client:only="solid-js" />
 </Layout>

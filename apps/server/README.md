@@ -21,10 +21,39 @@ are broadcast only after commit, ordered with reconnect snapshots.
 
 Online play renders complete server snapshots and legal options without executing
 browser rules. Pending moves use server-generated presentation previews, while
-confirmed state changes only on acceptance. The TypeScript engine remains for
-analysis/editor consumers until Phase 5. See the
+confirmed state changes only on acceptance. See the
 [engine API and intentional TypeScript differences](internal/rules/README.md)
 and [online snapshot contract](../../docs/architecture/online-snapshots.md).
+
+## Analysis and editor
+
+`POST /api/analysis` takes `application/json` and needs no cookie or room:
+
+| Request body | Response |
+| --- | --- |
+| `{}` or `{"fen":"…"}` | `{state, position}` for the standard setup or a validated custom setup |
+| `{"state":{…},"action":{…}}` | `{state, position}` after one legal action, using the same explicit action fields as online play |
+| `{"editor":true,"fen":"…"}` | `{fen, pieces}` for a syntactically valid draft, including incomplete boards |
+
+Treat `state` as an opaque, versioned value to send back for the next action.
+Analysis applies the action to that supplied state; it does not use room
+revision checks or require the online `seq` field.
+`position` includes legal options, status and render pieces; after an action it
+also includes the accepted action and notation. FEN is the shareable setup,
+which may omit information needed to continue an exact position. Older FEN links
+with omitted trailing fields get the setup defaults (`1 w b - 0`).
+
+The endpoint is stateless. It allows at most 16 KiB per request and four
+concurrent requests. A saturated endpoint returns
+`429` with `Retry-After: 1`. Invalid positions/actions return `422` with `code`
+and `message`. Deploy the server before the web client and route `/api/analysis`
+to it if the reverse proxy lists API paths individually. Existing online clients
+and the SQLite schema are unchanged.
+
+Analysis requires a server connection to load or advance a position. The
+browser can still browse positions it has already visited. The editor places,
+moves, erases and exports pieces locally; FEN import uses the server. A loaded
+setup keeps its metadata, with castling rights cleared after piece edits.
 
 ## Profile game list
 

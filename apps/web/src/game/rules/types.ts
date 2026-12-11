@@ -1,5 +1,6 @@
 export type Color = (typeof colors)[number];
 export type Role = (typeof roles)[number];
+export type Side = "player1" | "player2";
 export type File = (typeof files)[number];
 export type Rank = (typeof ranks)[number];
 export type Key = "a0" | `${File}${Rank}`;

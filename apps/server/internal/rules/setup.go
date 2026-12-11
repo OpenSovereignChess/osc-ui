@@ -23,8 +23,30 @@ func Initial() Position {
 // interchange/setup format, NOT the durable state format: use Encode/Decode
 // to preserve all physical king/rook rights, including neutral rooks.
 func ParseFEN(fen string) (Position, error) {
+	p, err := parseSetup(strings.Fields(fen))
+	if err != nil {
+		return Position{}, err
+	}
+	if err := p.Validate(); err != nil {
+		return Position{}, err
+	}
+	return p, nil
+}
+
+// ParseSetup accepts the optional trailing fields of older shared FEN links.
+// The editor can import structurally sound drafts (including an empty board).
+// Call Validate before using an imported setup for any rule evaluation.
+func ParseSetup(fen string) (Position, error) {
+	fields := strings.Fields(fen)
+	defaults := []string{"", "1", "w", "b", "-", "0"}
+	if len(fields) > 0 && len(fields) < len(defaults) {
+		fields = append(fields, defaults[len(fields):]...)
+	}
+	return parseSetup(fields)
+}
+
+func parseSetup(parts []string) (Position, error) {
 	var p Position
-	parts := strings.Fields(fen)
 	if len(parts) != 6 {
 		return p, illegal("invalid_fen_fields")
 	}
@@ -106,10 +128,31 @@ func ParseFEN(fen string) (Position, error) {
 		return p, illegal("invalid_fen_ply")
 	}
 	p.Ply = n
-	if err = p.Validate(); err != nil {
-		return Position{}, err
-	}
 	return p, nil
+}
+
+// FEN is the printable setup; Encode is needed to continue an exact position.
+func (p Position) FEN() string {
+	var rights strings.Builder
+	for side := Player1; side <= Player2; side++ {
+		if !p.UnmovedKings[side] {
+			continue
+		}
+		rank, base := 0, 'A'
+		if side == Player2 {
+			rank, base = 15, 'a'
+		}
+		for file := 0; file < 16; file++ {
+			if p.UnmovedRooks[rank*16+file] {
+				rights.WriteRune(base + rune(file))
+			}
+		}
+	}
+	castling := rights.String()
+	if castling == "" {
+		castling = "-"
+	}
+	return fmt.Sprintf("%s %d %c %c %s %d", p.BoardFEN(), p.Turn+1, colorLetters[p.Owned[0]], colorLetters[p.Owned[1]], castling, p.Ply)
 }
 
 func (p Position) BoardFEN() string {

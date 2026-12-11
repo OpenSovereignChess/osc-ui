@@ -21,5 +21,5 @@ Does not own:
 - websocket state, matchmaking, persistence, or app providers
 
 Renderer packages such as `@osc/board-solid` may depend on this package. This
-package should stay independent of `@osc/rules` so it can be reused by editors,
+package should stay independent of game rules so it can be reused by editors,
 analysis views, and any future renderer.

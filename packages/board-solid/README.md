@@ -24,5 +24,5 @@ Does not own:
 - editor/analysis/local/online mode decisions
 
 Use props such as `canMove`, `canDragPiece`, `onMovePiece`, and `onSelectSquare`
-to connect this renderer to application state. Keep rule decisions in
-`@osc/rules` or the app session layer.
+to connect this renderer to application state. The web app supplies legal
+options from the server and handles free-form editor interactions locally.
