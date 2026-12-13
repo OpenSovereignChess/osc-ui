@@ -97,7 +97,7 @@ func TestAuthoritativeRejectionsAreDurableNoOps(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			gamesBefore, err := db.ListActiveGames(testContext, one)
+			gamesBefore, err := db.ListMyGames(testContext, one)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -110,7 +110,7 @@ func TestAuthoritativeRejectionsAreDurableNoOps(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			gamesAfter, err := db.ListActiveGames(testContext, one)
+			gamesAfter, err := db.ListMyGames(testContext, one)
 			if err != nil || !reflect.DeepEqual(gamesBefore, gamesAfter) || !reflect.DeepEqual(stateBefore, stateAfter) || before != persisted(t, db) {
 				t.Fatal("rejection changed durable state")
 			}
@@ -176,7 +176,7 @@ func TestTransactionFailuresRollbackAndNeverBroadcast(t *testing.T) {
 			}
 			defer store.Leave("RULES", client.ID)
 			before := persisted(t, db)
-			gamesBefore, err := db.ListActiveGames(testContext, one)
+			gamesBefore, err := db.ListMyGames(testContext, one)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -200,7 +200,7 @@ func TestTransactionFailuresRollbackAndNeverBroadcast(t *testing.T) {
 			if err != nil || state.Seq != 0 || len(state.Moves) != 0 || persisted(t, db) != before {
 				t.Fatalf("rollback failed: %+v %v", state, err)
 			}
-			gamesAfter, err := db.ListActiveGames(testContext, one)
+			gamesAfter, err := db.ListMyGames(testContext, one)
 			if err != nil || !reflect.DeepEqual(gamesBefore, gamesAfter) {
 				t.Fatal("failure changed metadata")
 			}

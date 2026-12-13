@@ -81,7 +81,7 @@ func handleOptions(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) handleMyGames(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "private, no-store")
-	response := protocol.MyGamesResponse{Games: []protocol.ActiveGameSummary{}}
+	response := protocol.MyGamesResponse{Games: []protocol.ActiveGameSummary{}, CompletedGames: []protocol.CompletedGameSummary{}}
 	cookie, err := r.Cookie(sessionCookieName)
 	if err != nil || cookie.Value == "" {
 		writeJSON(w, http.StatusOK, response)
@@ -96,15 +96,12 @@ func (h *Handler) handleMyGames(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, response)
 		return
 	}
-	games, err := h.rooms.ListActiveGames(r.Context(), userID)
+	games, err := h.rooms.ListMyGames(r.Context(), userID)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, protocol.Error{Message: "could not load games"})
 		return
 	}
-	if games != nil {
-		response.Games = games
-	}
-	writeJSON(w, http.StatusOK, response)
+	writeJSON(w, http.StatusOK, games)
 }
 
 func (h *Handler) handleRoomEntry(w http.ResponseWriter, r *http.Request) {

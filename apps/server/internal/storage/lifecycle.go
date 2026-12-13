@@ -36,12 +36,17 @@ func loadGame(ctx context.Context, tx *sql.Tx, code string) (savedGame, error) {
 		return savedGame{}, err
 	}
 	if g.status != "active" {
-		if result.Reason == "" {
-			result.Reason = "legacy"
-		}
+		result = recordedResult(result)
 		g.game.Result = &result
 	}
 	return g, nil
+}
+
+func recordedResult(result protocol.GameResult) protocol.GameResult {
+	if result.Reason == "" {
+		result.Reason = "legacy"
+	}
+	return result
 }
 
 func (g savedGame) position() (rules.Position, rules.DrawHistory, error) {

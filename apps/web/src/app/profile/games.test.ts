@@ -1,5 +1,9 @@
 import { describe, expect, test, vi } from "vitest";
-import type { ActiveGameSummary } from "../../game/online/protocol.ts";
+import type {
+  ActiveGameSummary,
+  CompletedGameSummary,
+  MyGamesResponse,
+} from "../../game/online/protocol.ts";
 import {
   createGamesLoader,
   fetchMyGames,
@@ -21,6 +25,13 @@ function game(overrides: Partial<ActiveGameSummary> = {}): ActiveGameSummary {
     updatedAt: "2026-01-01T12:00:00Z",
     ...overrides,
   };
+}
+
+function lists(
+  games: ActiveGameSummary[] = [],
+  completedGames: CompletedGameSummary[] = [],
+): MyGamesResponse {
+  return { games, completedGames };
 }
 
 function deferred<T>() {
@@ -78,7 +89,7 @@ describe("profile game summaries", () => {
 });
 
 describe("profile requests", () => {
-  test("uses credentialed no-store fetch and returns summaries", async () => {
+  test("uses credentialed no-store fetch and accepts an older active-only response", async () => {
     const request = vi
       .fn<typeof fetch>()
       .mockResolvedValue(new Response(JSON.stringify({ games: [game()] })));
@@ -89,7 +100,7 @@ describe("profile requests", () => {
         "https://api.example/api/me/games",
         request,
       ),
-    ).toEqual([game()]);
+    ).toEqual(lists([game()]));
     expect(request).toHaveBeenCalledWith("https://api.example/api/me/games", {
       credentials: "include",
       cache: "no-store",
@@ -101,6 +112,7 @@ describe("profile requests", () => {
     for (const response of [
       new Response("error", { status: 500 }),
       new Response(JSON.stringify({ games: null })),
+      new Response(JSON.stringify({ games: [], completedGames: null })),
     ]) {
       const request = vi.fn<typeof fetch>().mockResolvedValue(response);
       await expect(
@@ -115,9 +127,9 @@ describe("profile requests", () => {
 
   test("distinguishes initial loading, errors, empty success, and retry", async () => {
     const load = vi
-      .fn<(signal: AbortSignal) => Promise<ActiveGameSummary[]>>()
+      .fn<(signal: AbortSignal) => Promise<MyGamesResponse>>()
       .mockRejectedValueOnce(new Error("offline"))
-      .mockResolvedValueOnce([]);
+      .mockResolvedValueOnce(lists());
     const states: GamesState[] = [];
     const loader = createGamesLoader(load, (state) => states.push(state));
     await loader.refresh();
@@ -127,30 +139,51 @@ describe("profile requests", () => {
     expect(states.at(-1)?.games).toBeUndefined();
     expect(states.at(-1)?.error).toContain("Could not load");
     await loader.refresh();
-    expect(states.at(-1)).toMatchObject({ loading: false, games: [] });
+    expect(states.at(-1)).toMatchObject({
+      loading: false,
+      games: [],
+      completedGames: [],
+    });
     expect(states.at(-1)?.error).toBeUndefined();
     loader.dispose();
   });
 
-  test("retains the prior list after a failed refresh", async () => {
+  test("sorts history by completion time and retains both lists after a failed refresh", async () => {
+    const older: CompletedGameSummary = {
+      roomCode: "OLDER",
+      yourSeat: "player2",
+      updatedAt: "2026-01-21T12:00:00Z",
+      result: { reason: "agreement", completedAt: "2026-01-01T12:00:00Z" },
+    };
+    const newer: CompletedGameSummary = {
+      ...older,
+      roomCode: "NEWER",
+      updatedAt: "2026-01-10T12:00:00Z",
+      result: {
+        reason: "resignation",
+        winner: "player1",
+        completedAt: "2026-01-10T12:00:00Z",
+      },
+    };
     const load = vi
-      .fn<(signal: AbortSignal) => Promise<ActiveGameSummary[]>>()
-      .mockResolvedValueOnce([game()])
+      .fn<(signal: AbortSignal) => Promise<MyGamesResponse>>()
+      .mockResolvedValueOnce(lists([game()], [older, newer]))
       .mockRejectedValueOnce(new Error("offline"));
     const states: GamesState[] = [];
     const loader = createGamesLoader(load, (state) => states.push(state));
     await loader.refresh();
     await loader.refresh();
     expect(states.at(-1)?.games).toEqual([game()]);
+    expect(states.at(-1)?.completedGames).toEqual([newer, older]);
     expect(states.at(-1)?.error).toContain("Could not refresh");
     loader.dispose();
   });
 
   test("ignores stale responses and aborts superseded requests", async () => {
-    const old = deferred<ActiveGameSummary[]>();
-    const latest = deferred<ActiveGameSummary[]>();
+    const old = deferred<MyGamesResponse>();
+    const latest = deferred<MyGamesResponse>();
     const load = vi
-      .fn<(signal: AbortSignal) => Promise<ActiveGameSummary[]>>()
+      .fn<(signal: AbortSignal) => Promise<MyGamesResponse>>()
       .mockReturnValueOnce(old.promise)
       .mockReturnValueOnce(latest.promise);
     const states: GamesState[] = [];
@@ -158,19 +191,19 @@ describe("profile requests", () => {
     const first = loader.refresh();
     const second = loader.refresh();
     expect(load.mock.calls[0][0].aborted).toBe(true);
-    latest.resolve([game({ roomCode: "NEW" })]);
+    latest.resolve(lists([game({ roomCode: "NEW" })]));
     await second;
-    old.resolve([game({ roomCode: "OLD" })]);
+    old.resolve(lists([game({ roomCode: "OLD" })]));
     await first;
     expect(states.at(-1)?.games?.[0].roomCode).toBe("NEW");
     loader.dispose();
   });
 
   test("ignores stale failures and all responses after disposal", async () => {
-    const old = deferred<ActiveGameSummary[]>();
-    const latest = deferred<ActiveGameSummary[]>();
+    const old = deferred<MyGamesResponse>();
+    const latest = deferred<MyGamesResponse>();
     const load = vi
-      .fn<(signal: AbortSignal) => Promise<ActiveGameSummary[]>>()
+      .fn<(signal: AbortSignal) => Promise<MyGamesResponse>>()
       .mockReturnValueOnce(old.promise)
       .mockReturnValueOnce(latest.promise);
     const publish = vi.fn();
@@ -182,7 +215,7 @@ describe("profile requests", () => {
     expect(publish).toHaveBeenCalledTimes(2);
     loader.dispose();
     expect(load.mock.calls[1][0].aborted).toBe(true);
-    latest.resolve([game()]);
+    latest.resolve(lists([game()]));
     await second;
     await loader.refresh();
     expect(publish).toHaveBeenCalledTimes(2);

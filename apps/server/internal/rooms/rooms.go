@@ -21,7 +21,7 @@ var (
 )
 
 type Repository interface {
-	ListActiveGames(ctx context.Context, userID string) ([]protocol.ActiveGameSummary, error)
+	ListMyGames(ctx context.Context, userID string) (protocol.MyGamesResponse, error)
 	CreateGame(ctx context.Context, roomCode string, createdByUserID string) (*Room, error)
 	Exists(ctx context.Context, roomCode string) (bool, error)
 	ClaimSeat(ctx context.Context, roomCode string, userID string) (protocol.Seat, bool, error)
@@ -71,8 +71,8 @@ func (s *Store) Create(userID string) (*Room, error) {
 	}
 }
 
-func (s *Store) ListActiveGames(ctx context.Context, userID string) ([]protocol.ActiveGameSummary, error) {
-	return s.repo.ListActiveGames(ctx, userID)
+func (s *Store) ListMyGames(ctx context.Context, userID string) (protocol.MyGamesResponse, error) {
+	return s.repo.ListMyGames(ctx, userID)
 }
 
 func (s *Store) Exists(code string) bool {

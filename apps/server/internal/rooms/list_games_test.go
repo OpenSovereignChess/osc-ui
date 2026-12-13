@@ -15,7 +15,8 @@ func TestListActiveGamesMembershipAndDurableSeats(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	games, err := store.ListActiveGames(ctx, creatorID)
+	list, err := store.ListMyGames(ctx, creatorID)
+	games := list.Games
 	if err != nil || len(games) != 1 {
 		t.Fatalf("expected creator's unclaimed game: %+v, %v", games, err)
 	}
@@ -37,25 +38,28 @@ func TestListActiveGamesMembershipAndDurableSeats(t *testing.T) {
 	_, _, _ = store.Join(room.Code, opponent)
 	_, _, _ = store.Join(room.Code, spectator)
 	_, _ = store.Create(unrelated)
-	games, err = store.ListActiveGames(ctx, creatorID)
+	list, err = store.ListMyGames(ctx, creatorID)
+	games = list.Games
 	if err != nil || len(games) != 1 || games[0].YourSeat == nil || *games[0].YourSeat != protocol.SeatPlayer1 || games[0].ClaimedSeats != 2 {
 		t.Fatalf("expected one owned game: %+v, %v", games, err)
 	}
 	store.Leave(room.Code, creator.ID)
-	games, err = store.ListActiveGames(ctx, opponent)
+	list, err = store.ListMyGames(ctx, opponent)
+	games = list.Games
 	if err != nil || len(games) != 1 || games[0].YourSeat == nil || *games[0].YourSeat != protocol.SeatPlayer2 || games[0].ClaimedSeats != 2 {
 		t.Fatalf("disconnect changed membership: %+v, %v", games, err)
 	}
 	for _, user := range []string{spectator, "stranger"} {
-		games, err := store.ListActiveGames(ctx, user)
-		if err != nil || games == nil || len(games) != 0 {
-			t.Fatalf("expected empty list for %s: %+v, %v", user, games, err)
+		list, err := store.ListMyGames(ctx, user)
+		if err != nil || list.Games == nil || len(list.Games) != 0 || len(list.CompletedGames) != 0 {
+			t.Fatalf("expected empty list for %s: %+v, %v", user, list, err)
 		}
 	}
 	if _, err := store.ApplyMove(room.Code, creatorID, protocol.ClientMove{Seq: 1, Orig: "e2", Dest: "e4"}); err != nil {
 		t.Fatal(err)
 	}
-	games, err = store.ListActiveGames(ctx, creatorID)
+	list, err = store.ListMyGames(ctx, creatorID)
+	games = list.Games
 	if err != nil || len(games) != 1 {
 		t.Fatalf("list after move: %+v, %v", games, err)
 	}
@@ -72,7 +76,8 @@ func TestListActiveGamesCreatorWithoutSeatInFullGame(t *testing.T) {
 	}
 	_, _, _ = store.Join(room.Code, first)
 	_, _, _ = store.Join(room.Code, second)
-	games, err := store.ListActiveGames(context.Background(), creator)
+	list, err := store.ListMyGames(context.Background(), creator)
+	games := list.Games
 	if err != nil || len(games) != 1 || games[0].YourSeat != nil || games[0].ClaimedSeats != 2 {
 		t.Fatalf("expected creator with no seat: %+v, %v", games, err)
 	}

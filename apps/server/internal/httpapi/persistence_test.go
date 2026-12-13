@@ -91,7 +91,7 @@ func TestSQLiteActionMessagesAndCookieRecovery(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			beforeGames, err := store.ListActiveGames(context.Background(), user1)
+			beforeGames, err := store.ListMyGames(context.Background(), user1)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -105,7 +105,7 @@ func TestSQLiteActionMessagesAndCookieRecovery(t *testing.T) {
 			if err != nil || !reflect.DeepEqual(before, after) {
 				t.Fatalf("rejection changed room: %+v %v", after, err)
 			}
-			afterGames, err := store.ListActiveGames(context.Background(), user1)
+			afterGames, err := store.ListMyGames(context.Background(), user1)
 			if err != nil || !reflect.DeepEqual(beforeGames, afterGames) {
 				t.Fatalf("rejection changed game metadata: %+v %v", afterGames, err)
 			}
@@ -189,8 +189,8 @@ func TestSQLiteActionMessagesAndCookieRecovery(t *testing.T) {
 	if response.Code != http.StatusCreated || len(response.Result().Cookies()) != 0 {
 		t.Fatalf("identity was not recovered: %d %v", response.Code, response.Header())
 	}
-	games, err := store.ListActiveGames(context.Background(), user1)
-	if err != nil || len(games) != 2 {
+	games, err := store.ListMyGames(context.Background(), user1)
+	if err != nil || len(games.Games) != 2 {
 		t.Fatalf("expected both games under original identity: %+v %v", games, err)
 	}
 }

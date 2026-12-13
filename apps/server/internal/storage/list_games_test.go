@@ -29,7 +29,7 @@ func TestSQLiteListActiveGames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, code := range []string{"UNCLAIMED", "PLAYING", "FINISHED", "FULL"} {
+	for _, code := range []string{"UNCLAIMED", "PLAYING", "FINISHED", "LEGACY", "FULL"} {
 		if _, err := db.CreateGame(ctx, code, creator); err != nil {
 			t.Fatal(err)
 		}
@@ -47,7 +47,18 @@ func TestSQLiteListActiveGames(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if _, err := db.db.ExecContext(ctx, `UPDATE games SET status = 'completed' WHERE room_code = 'FINISHED'`); err != nil {
+	for _, user := range []string{creator, opponent, observer} {
+		if _, _, err := db.ClaimSeat(ctx, "FINISHED", user); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := db.ApplyGameCommand(ctx, "FINISHED", opponent, protocol.GameCommand{Kind: "resign", Version: 1}); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := db.ClaimSeat(ctx, "LEGACY", creator); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.db.ExecContext(ctx, `UPDATE games SET status = 'completed' WHERE room_code = 'LEGACY'`); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := db.ApplyMove(ctx, "PLAYING", creator, protocol.ClientMove{Seq: 1, Orig: "e2", Dest: "e4"}); err != nil {
@@ -61,7 +72,8 @@ func TestSQLiteListActiveGames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	games, err := db.ListActiveGames(ctx, creator)
+	list, err := db.ListMyGames(ctx, creator)
+	games := list.Games
 	if err != nil || len(games) != 3 {
 		t.Fatalf("expected three distinct active games: %+v, %v", games, err)
 	}
@@ -90,13 +102,27 @@ func TestSQLiteListActiveGames(t *testing.T) {
 	if full.YourSeat != nil || full.ClaimedSeats != 2 {
 		t.Fatalf("wrong full-room creator summary: %+v", full)
 	}
-	games, err = db.ListActiveGames(ctx, observer)
-	if err != nil || len(games) != 1 || games[0].RoomCode != "FULL" {
-		t.Fatalf("spectator-only visit should not appear: %+v, %v", games, err)
+	completed := map[string]protocol.CompletedGameSummary{}
+	for _, game := range list.CompletedGames {
+		completed[game.RoomCode] = game
 	}
-	games, err = db.ListActiveGames(ctx, "stranger")
-	if err != nil || games == nil || len(games) != 0 {
-		t.Fatalf("expected empty slice: %+v, %v", games, err)
+	finished := completed["FINISHED"]
+	if len(completed) != 2 || finished.YourSeat != protocol.SeatPlayer1 || finished.Result.Winner != protocol.SeatPlayer1 || finished.Result.Reason != "resignation" {
+		t.Fatalf("wrong completed games: %+v", list.CompletedGames)
+	}
+	if _, err := time.Parse(time.RFC3339Nano, finished.Result.CompletedAt); err != nil {
+		t.Fatal(err)
+	}
+	if legacy := completed["LEGACY"]; legacy.Result.Reason != "legacy" || legacy.Result.Winner != "" {
+		t.Fatalf("incorrect legacy result: %+v", legacy)
+	}
+	list, err = db.ListMyGames(ctx, observer)
+	if err != nil || len(list.Games) != 1 || list.Games[0].RoomCode != "FULL" || len(list.CompletedGames) != 0 {
+		t.Fatalf("spectator-only visit should not appear: %+v, %v", list, err)
+	}
+	list, err = db.ListMyGames(ctx, "stranger")
+	if err != nil || list.Games == nil || len(list.Games) != 0 || list.CompletedGames == nil || len(list.CompletedGames) != 0 {
+		t.Fatalf("expected empty slices: %+v, %v", list, err)
 	}
 }
 

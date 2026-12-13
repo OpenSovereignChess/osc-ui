@@ -22,6 +22,14 @@ export interface RoomEntry {
 
 export interface MyGamesResponse {
   games: ActiveGameSummary[];
+  completedGames: CompletedGameSummary[];
+}
+
+export interface CompletedGameSummary {
+  roomCode: string;
+  yourSeat: Exclude<Seat, "observer">;
+  updatedAt: string;
+  result: GameResult;
 }
 
 export interface Player {

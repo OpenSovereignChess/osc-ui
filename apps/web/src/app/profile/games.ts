@@ -1,8 +1,10 @@
 import {
   myGamesEndpoint,
   type ActiveGameSummary,
+  type CompletedGameSummary,
   type MyGamesResponse,
 } from "../../game/online/protocol.ts";
+import { resultReasons } from "../../game/online/resultReasons.ts";
 
 export function gameStatus(game: ActiveGameSummary): string {
   if (game.claimedSeats < 2) return "Waiting for opponent";
@@ -29,6 +31,32 @@ export function sortGames(games: ActiveGameSummary[]): ActiveGameSummary[] {
   });
 }
 
+export function completedGameStatus(game: CompletedGameSummary): string {
+  const { reason, winner } = game.result;
+  if (reason === "legacy") return "Completed · result not recorded";
+  const outcome = winner
+    ? winner === game.yourSeat
+      ? "You won"
+      : "You lost"
+    : "Draw";
+  return `${outcome} by ${resultReasons[reason]}`;
+}
+
+export function completionTime(game: CompletedGameSummary): string | undefined {
+  const time = game.result.completedAt;
+  return time && Number.isFinite(Date.parse(time)) ? time : undefined;
+}
+
+function sortCompletedGames(
+  games: CompletedGameSummary[],
+): CompletedGameSummary[] {
+  const time = (game: CompletedGameSummary) =>
+    Date.parse(completionTime(game) ?? game.updatedAt);
+  return [...games].sort(
+    (a, b) => time(b) - time(a) || a.roomCode.localeCompare(b.roomCode),
+  );
+}
+
 export function relativeTime(value: string, now = Date.now()): string {
   const seconds = Math.max(0, Math.floor((now - Date.parse(value)) / 1000));
   if (seconds < 60) return "just now";
@@ -45,21 +73,27 @@ export async function fetchMyGames(
   signal: AbortSignal,
   endpoint = myGamesEndpoint(),
   request: typeof fetch = fetch,
-): Promise<ActiveGameSummary[]> {
+): Promise<MyGamesResponse> {
   const response = await request(endpoint, {
     credentials: "include",
     cache: "no-store",
     signal,
   });
   if (!response.ok) throw new Error("Could not load games.");
-  const body = (await response.json()) as MyGamesResponse;
-  if (!Array.isArray(body.games)) throw new Error("Invalid games response.");
-  return body.games;
+  const body = (await response.json()) as MyGamesResponse | null;
+  if (
+    !Array.isArray(body?.games) ||
+    (body.completedGames !== undefined && !Array.isArray(body.completedGames))
+  ) {
+    throw new Error("Invalid games response.");
+  }
+  return { games: body.games, completedGames: body.completedGames ?? [] };
 }
 
 export interface GamesState {
   // undefined distinguishes a request that has never succeeded from an empty list.
   games?: ActiveGameSummary[];
+  completedGames?: CompletedGameSummary[];
   loading: boolean;
   error?: string;
   refreshedAt: number;
@@ -72,7 +106,7 @@ export function initialGamesState(): GamesState {
 // Keep request ownership explicit so refreshes cannot overwrite newer results,
 // even when a transport ignores AbortSignal.
 export function createGamesLoader(
-  load: (signal: AbortSignal) => Promise<ActiveGameSummary[]>,
+  load: (signal: AbortSignal) => Promise<MyGamesResponse>,
   publish: (state: GamesState) => void,
 ) {
   let state = initialGamesState();
@@ -88,10 +122,11 @@ export function createGamesLoader(
       state = { ...state, loading: true, error: undefined };
       publish(state);
       try {
-        const games = await load(current.signal);
+        const { games, completedGames } = await load(current.signal);
         if (disposed || controller !== current) return;
         state = {
           games: sortGames(games),
+          completedGames: sortCompletedGames(completedGames),
           loading: false,
           refreshedAt: Date.now(),
         };

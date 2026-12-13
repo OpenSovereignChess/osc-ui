@@ -64,16 +64,15 @@ setup keeps its metadata, with castling rights cleared after piece edits.
 
 ## Profile game list
 
-`GET /api/me/games` returns active-game summaries for the current `osc_session`
-identity. Games are included when the user owns a player seat or created the
-room, even if the initial connection failed before claiming a seat. Watching a
-game alone does not add it to the list. Claimed seats are durable, not online
-presence counts.
+`GET /api/me/games` returns `games` (active summaries) and `completedGames` (results)
+for the current `osc_session` identity. Active games are included when the user
+owns a player seat or created the room. Completed games require a player seat.
+Watching a game alone does not add it to either list. Claimed seats are durable,
+not online presence counts.
 
 Responses use `Cache-Control: private, no-store`. Missing, invalid, or expired
-cookies return `{"games":[]}` without creating a session. The endpoint exposes
-no opponent user IDs or move histories. Profile history remains a UI placeholder;
-completion detection and results are not implemented yet.
+cookies return `{"games":[],"completedGames":[]}` without creating a session.
+The endpoint exposes no opponent user IDs or move histories.
 
 ## Later responsibilities
 

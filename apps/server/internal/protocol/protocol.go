@@ -151,6 +151,13 @@ type ActiveGameSummary struct {
 	UpdatedAt    string `json:"updatedAt"`
 }
 
+type CompletedGameSummary struct {
+	RoomCode  string     `json:"roomCode"`
+	YourSeat  Seat       `json:"yourSeat"`
+	UpdatedAt string     `json:"updatedAt"`
+	Result    GameResult `json:"result"`
+}
+
 // RoomEntry describes whether a visit can connect without claiming a new seat.
 type RoomEntry struct {
 	RoomCode     string `json:"roomCode"`
@@ -160,7 +167,8 @@ type RoomEntry struct {
 }
 
 type MyGamesResponse struct {
-	Games []ActiveGameSummary `json:"games"`
+	Games          []ActiveGameSummary    `json:"games"`
+	CompletedGames []CompletedGameSummary `json:"completedGames"`
 }
 
 type PlayerEvent struct {

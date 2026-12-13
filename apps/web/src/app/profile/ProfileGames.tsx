@@ -3,9 +3,12 @@ import Button from "../components/Button.tsx";
 import {
   playRoomPath,
   type ActiveGameSummary,
+  type CompletedGameSummary,
 } from "../../game/online/protocol.ts";
 import {
   createGamesLoader,
+  completedGameStatus,
+  completionTime,
   fetchMyGames,
   gameStatus,
   initialGamesState,
@@ -66,18 +69,47 @@ export function ProfileGamesView(props: {
       </section>
       <section class="profile-games" aria-labelledby="game-history-heading">
         <h2 id="game-history-heading">Game history</h2>
-        <p class="profile-games__muted">
-          Completed games will appear here once game results are supported.
-        </p>
+        <Show when={props.state.completedGames}>
+          {(games) => (
+            <Show
+              when={games().length > 0}
+              fallback={
+                <p class="profile-games__muted">No completed games yet.</p>
+              }
+            >
+              <ul class="profile-games__list">
+                <For each={games()}>
+                  {(game) => (
+                    <GameRow game={game} now={props.state.refreshedAt} />
+                  )}
+                </For>
+              </ul>
+            </Show>
+          )}
+        </Show>
       </section>
     </>
   );
 }
 
-function GameRow(props: { game: ActiveGameSummary; now: number }) {
-  const timestamp = () =>
-    props.game.seq > 0 ? props.game.updatedAt : props.game.createdAt;
-  const fullTime = () => new Date(timestamp()).toLocaleString();
+function GameRow(props: {
+  game: ActiveGameSummary | CompletedGameSummary;
+  now: number;
+}) {
+  const date = () => {
+    const game = props.game;
+    if ("result" in game) {
+      const time = completionTime(game);
+      return {
+        label: time ? "Completed" : "Last updated",
+        time: time ?? game.updatedAt,
+      };
+    }
+    return game.seq > 0
+      ? { label: "Last move", time: game.updatedAt }
+      : { label: "Created", time: game.createdAt };
+  };
+  const fullTime = () => new Date(date().time).toLocaleString();
   return (
     <li class="profile-games__row">
       <div class="profile-games__details">
@@ -88,17 +120,21 @@ function GameRow(props: { game: ActiveGameSummary; now: number }) {
             : "Seat not claimed"}
         </p>
         <p class="profile-games__muted">
-          {props.game.seq > 0 ? "Last move " : "Created "}
+          {date().label}{" "}
           <time
-            dateTime={timestamp()}
+            dateTime={date().time}
             title={fullTime()}
             aria-label={fullTime()}
           >
-            {relativeTime(timestamp(), props.now)}
+            {relativeTime(date().time, props.now)}
           </time>
         </p>
       </div>
-      <strong class="profile-games__status">{gameStatus(props.game)}</strong>
+      <strong class="profile-games__status">
+        {"result" in props.game
+          ? completedGameStatus(props.game)
+          : gameStatus(props.game)}
+      </strong>
       <Button
         size="sm"
         href={playRoomPath(props.game.roomCode)}

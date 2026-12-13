@@ -180,8 +180,8 @@ func TestLegacyMigrationConvertsAndPreservesData(t *testing.T) {
 			if _, err := db.ApplyMove(testContext, "EMPTY", user, protocol.ClientMove{Seq: 1, Orig: "e2", Dest: "e4"}); err != nil {
 				t.Fatal("pristine game cannot continue:", err)
 			}
-			games, err := db.ListActiveGames(testContext, user)
-			if err != nil || len(games) != 3 {
+			games, err := db.ListMyGames(testContext, user)
+			if err != nil || len(games.Games) != 3 {
 				t.Fatalf("legacy games disappeared: %+v %v", games, err)
 			}
 		})

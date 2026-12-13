@@ -216,32 +216,42 @@ func (s *SQLite) CreateGame(ctx context.Context, roomCode string, createdByUserI
 	return &rooms.Room{Code: code}, nil
 }
 
-func (s *SQLite) ListActiveGames(ctx context.Context, userID string) ([]protocol.ActiveGameSummary, error) {
+func (s *SQLite) ListMyGames(ctx context.Context, userID string) (protocol.MyGamesResponse, error) {
+	games := protocol.MyGamesResponse{Games: []protocol.ActiveGameSummary{}, CompletedGames: []protocol.CompletedGameSummary{}}
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT g.room_code, mine.seat, g.turn_seat,
 			(SELECT COUNT(*) FROM game_seats WHERE game_id = g.id),
-			g.seq, g.created_at, g.updated_at
+			g.seq, g.created_at, g.updated_at, g.status, g.result_reason, g.winner_seat, COALESCE(g.completed_at, '')
 		FROM games g
 		LEFT JOIN game_seats mine ON mine.game_id = g.id AND mine.user_id = ?
 		WHERE g.status = 'active' AND (mine.seat IS NOT NULL OR g.created_by_user_id = ?)
+			OR g.status = 'completed' AND mine.seat IS NOT NULL
 	`, userID, userID)
 	if err != nil {
-		return nil, err
+		return games, err
 	}
 	defer rows.Close()
 
-	games := []protocol.ActiveGameSummary{}
 	for rows.Next() {
 		var game protocol.ActiveGameSummary
 		var seat sql.NullString
-		if err := rows.Scan(&game.RoomCode, &seat, &game.Turn, &game.ClaimedSeats, &game.Seq, &game.CreatedAt, &game.UpdatedAt); err != nil {
-			return nil, err
+		var status string
+		var result protocol.GameResult
+		if err := rows.Scan(&game.RoomCode, &seat, &game.Turn, &game.ClaimedSeats, &game.Seq, &game.CreatedAt, &game.UpdatedAt, &status, &result.Reason, &result.Winner, &result.CompletedAt); err != nil {
+			return games, err
+		}
+		if status == "completed" {
+			games.CompletedGames = append(games.CompletedGames, protocol.CompletedGameSummary{
+				RoomCode: game.RoomCode, YourSeat: protocol.Seat(seat.String),
+				UpdatedAt: game.UpdatedAt, Result: recordedResult(result),
+			})
+			continue
 		}
 		if seat.Valid {
 			ownedSeat := protocol.Seat(seat.String)
 			game.YourSeat = &ownedSeat
 		}
-		games = append(games, game)
+		games.Games = append(games.Games, game)
 	}
 	return games, rows.Err()
 }

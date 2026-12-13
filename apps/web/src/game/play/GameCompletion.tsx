@@ -1,25 +1,15 @@
 import { Show } from "solid-js";
 import Button from "../../app/components/Button.tsx";
 import type { GameResult, Seat } from "../online/protocol.ts";
+import { resultReasons } from "../online/resultReasons.ts";
 import { useGameSession } from "../session/useGameSession.ts";
-
-const reasons: Record<GameResult["reason"], string> = {
-  checkmate: "checkmate",
-  stalemate: "stalemate",
-  dead_position: "dead position",
-  agreement: "agreement",
-  resignation: "resignation",
-  repetition: "threefold repetition",
-  move_count: "the 50-move rule",
-  legacy: "result not recorded",
-};
 
 function resultText(result: GameResult): string {
   if (result.reason === "legacy") return "Game completed · result not recorded";
   const outcome = result.winner
     ? `${result.winner === "player1" ? "Player 1" : "Player 2"} wins`
     : "Draw";
-  return `${outcome} by ${reasons[result.reason]}`;
+  return `${outcome} by ${resultReasons[result.reason]}`;
 }
 
 export default function GameCompletion(props: { seat?: Seat }) {

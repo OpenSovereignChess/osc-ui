@@ -76,8 +76,9 @@ func TestBoardCompletionCommitsWithFinalMove(t *testing.T) {
 			if _, err := db.ApplyMove(testContext, "RULES", one, protocol.ClientMove{Seq: 2}); !errors.Is(err, rooms.ErrGameInactive) {
 				t.Fatalf("move after completion: %v", err)
 			}
-			if games, err := db.ListActiveGames(testContext, one); err != nil || len(games) != 0 {
-				t.Fatalf("completed game still active: %+v %v", games, err)
+			if games, err := db.ListMyGames(testContext, one); err != nil || len(games.Games) != 0 ||
+				len(games.CompletedGames) != 1 || games.CompletedGames[0].Result != *state.Position.Game.Result {
+				t.Fatalf("completed game not reflected in profile: %+v %v", games, err)
 			}
 		})
 	}

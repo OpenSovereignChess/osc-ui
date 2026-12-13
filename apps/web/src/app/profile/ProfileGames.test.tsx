@@ -1,6 +1,9 @@
 import { renderToString } from "solid-js/web";
 import { expect, test, vi } from "vitest";
-import type { ActiveGameSummary } from "../../game/online/protocol.ts";
+import type {
+  ActiveGameSummary,
+  CompletedGameSummary,
+} from "../../game/online/protocol.ts";
 import ProfileGames, { ProfileGamesView } from "./ProfileGames.tsx";
 import type { GamesState } from "./games.ts";
 
@@ -51,9 +54,6 @@ test("history is below active games in every state, without tabs or fake results
     expect(html.indexOf("Active games")).toBeLessThan(
       html.indexOf("Game history"),
     );
-    expect(html).toContain(
-      "Completed games will appear here once game results are supported.",
-    );
     expect(html).not.toContain('role="tab');
     expect(html).not.toContain("You won");
   }
@@ -64,10 +64,56 @@ test("only successful empty lists show the create/join call to action", () => {
   expect(render({ error: "Could not load" })).not.toContain(
     "No active games yet",
   );
-  const html = render({ games: [] });
+  expect(render({ loading: true })).not.toContain("No completed games yet");
+  expect(render({ error: "Could not load" })).not.toContain(
+    "No completed games yet",
+  );
+  const html = render({ games: [], completedGames: [] });
   expect(html).toContain("No active games yet.");
   expect(html).toContain('href="/play"');
   expect(html).toContain("Create or join a game");
+  expect(html).toContain("No completed games yet.");
+});
+
+test("completed games appear only in history with personal results and room links", () => {
+  const completed: CompletedGameSummary = {
+    roomCode: "FINISHED",
+    yourSeat: "player2",
+    updatedAt: "2026-01-02T12:00:00Z",
+    result: {
+      reason: "checkmate",
+      winner: "player2",
+      completedAt: "2026-01-02T12:00:00Z",
+    },
+  };
+  const html = render({
+    games: [game],
+    completedGames: [
+      completed,
+      {
+        ...completed,
+        roomCode: "LOSS",
+        result: { reason: "resignation", winner: "player1" },
+      },
+      { ...completed, roomCode: "DRAW", result: { reason: "repetition" } },
+      {
+        ...completed,
+        roomCode: "LEGACY",
+        result: { reason: "legacy", completedAt: "unknown" },
+      },
+    ],
+  });
+  const [active, history] = html.split('id="game-history-heading"');
+  expect(active).toContain("Game ABCD1234");
+  expect(active).not.toContain("Game FINISHED");
+  expect(history).not.toContain("Game ABCD1234");
+  expect(history).toContain("You won by checkmate");
+  expect(history).toContain("You lost by resignation");
+  expect(history).toContain("Draw by threefold repetition");
+  expect(history).toContain("Completed · result not recorded");
+  expect(history).toContain("Last updated");
+  expect(history).toContain('datetime="2026-01-02T12:00:00Z"');
+  expect(history).toContain('href="/play?room=FINISHED"');
 });
 
 test("renders seat, status, timestamp and an explicitly named room link", () => {
