@@ -10,32 +10,45 @@ import (
 // History reconstructs display positions, never the authoritative current state.
 // Only publish the reconstructed history if it agrees with the saved position.
 func History(initial, current rules.Position, moves []protocol.Move, actions []string) (*protocol.PositionView, []protocol.Move, error) {
+	views := make([]protocol.Move, len(moves))
+	err := Replay(initial, current, moves, actions, func(i int, before, after rules.Position, action rules.Action) {
+		move := moves[i]
+		clientAction := ClientAction(before, action)
+		views[i] = move
+		views[i].Rook, views[i].KingTo = clientAction.Rook, clientAction.KingTo
+		views[i].Position = historyView(after)
+		views[i].Position.LastAction = &clientAction
+		views[i].Position.Notation = move.Notation
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	return historyView(initial), views, nil
+}
+
+// Replay also supports one-time draw history backfill without rendering views.
+func Replay(initial, current rules.Position, moves []protocol.Move, actions []string, visit func(int, rules.Position, rules.Position, rules.Action)) error {
 	if len(moves) != len(actions) || uint64(len(moves))+initial.Ply != current.Ply {
-		return nil, nil, fmt.Errorf("inconsistent history length")
+		return fmt.Errorf("inconsistent history length")
 	}
 	p := initial
-	views := make([]protocol.Move, len(moves))
 	for i, move := range moves {
 		if move.Seq < 0 || uint64(move.Seq) != p.Ply+1 || move.Seat != Seat(p) {
-			return nil, nil, fmt.Errorf("inconsistent history revision/seat at move %d", move.Seq)
+			return fmt.Errorf("inconsistent history revision/seat at move %d", move.Seq)
 		}
 		action, err := rules.DecodeAction([]byte(actions[i]))
 		if err != nil {
-			return nil, nil, fmt.Errorf("decode history action %d: %w", move.Seq, err)
+			return fmt.Errorf("decode history action %d: %w", move.Seq, err)
 		}
-		clientAction := ClientAction(p, action)
-		p, err = p.Apply(action)
+		next, err := p.Apply(action)
 		if err != nil {
-			return nil, nil, fmt.Errorf("replay history action %d: %w", move.Seq, err)
+			return fmt.Errorf("replay history action %d: %w", move.Seq, err)
 		}
-		views[i] = move
-		views[i].Rook, views[i].KingTo = clientAction.Rook, clientAction.KingTo
-		views[i].Position = historyView(p)
-		views[i].Position.LastAction = &clientAction
-		views[i].Position.Notation = move.Notation
+		visit(i, p, next, action)
+		p = next
 	}
 	if p != current {
-		return nil, nil, fmt.Errorf("history does not match current position")
+		return fmt.Errorf("history does not match current position")
 	}
-	return historyView(initial), views, nil
+	return nil
 }

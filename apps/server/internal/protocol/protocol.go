@@ -14,6 +14,9 @@ const (
 	TypePlayerLeft   = "player_left"
 	TypeMoveApplied  = "move_applied"
 	TypeMoveRejected = "move_rejected"
+	TypeGameCommand  = "game_command"
+	TypeGameUpdated  = "game_updated"
+	TypeGameRejected = "game_rejected"
 	TypeError        = "error"
 )
 
@@ -59,6 +62,7 @@ type PositionView struct {
 	LastAction   *ClientMove            `json:"lastAction,omitempty"`
 	Notation     string                 `json:"notation,omitempty"`
 	LegalActions []LegalOption          `json:"legalActions,omitempty"`
+	Game         *GameState             `json:"game,omitempty"`
 }
 
 type RenderPiece struct {
@@ -72,6 +76,36 @@ type LegalOption struct {
 	Action  ClientMove              `json:"action"`
 	Label   string                  `json:"label,omitempty"`
 	Preview map[string]*RenderPiece `json:"preview"`
+}
+
+// Version orders both moves and game commands. Seq remains the board revision,
+// so offering a draw or resigning never creates a fake move in history.
+type GameState struct {
+	Version   int         `json:"version"`
+	DrawOffer Seat        `json:"drawOffer,omitempty"`
+	Result    *GameResult `json:"result,omitempty"`
+}
+
+type GameResult struct {
+	Reason      string `json:"reason"`
+	Winner      Seat   `json:"winner,omitempty"`
+	CompletedAt string `json:"completedAt,omitempty"`
+}
+
+type GameCommand struct {
+	Version int    `json:"version"` // Expected next version.
+	Kind    string `json:"kind"`
+}
+
+type GameUpdate struct {
+	Seq  int       `json:"seq"`
+	Game GameState `json:"game"`
+}
+
+type GameRejected struct {
+	Code    string `json:"code"`
+	Reason  string `json:"reason"`
+	Version int    `json:"version"`
 }
 
 type Move struct {
@@ -122,6 +156,7 @@ type RoomEntry struct {
 	RoomCode     string `json:"roomCode"`
 	YourSeat     *Seat  `json:"yourSeat"`
 	ClaimedSeats int    `json:"claimedSeats"`
+	Completed    bool   `json:"completed,omitempty"`
 }
 
 type MyGamesResponse struct {

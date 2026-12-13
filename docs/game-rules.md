@@ -18,3 +18,43 @@
 
 Notes:
 - The brown lines, mentioned in rule #6, run horizontally and vertically along the centers of the board dividing the board into four equally-sized quadrants.
+
+## Online game completion
+
+The [expanded Sovereign Chess rules](https://www.infinitepigames.com/sc-rules)
+include regime changes when determining mate or stalemate and allow a draw by
+agreement. Rule 1 carries over traditional rules where the variant is silent.
+The site adapts [FIDE Laws of Chess, articles 5 and 9](https://handbook.fide.com/chapter/E012023):
+the thresholds at which tournament players can claim a draw end online games
+automatically.
+
+- **Checkmate and stalemate:** a side has no legal action, including castling,
+  every promotion choice, and stationary and compound defections. In check, the
+  other player wins. Otherwise the game is drawn. Mate takes precedence over
+  automatic draws.
+- **Agreement and resignation:** after both players have moved, either may
+  offer a draw. Only the other player can accept or decline; their next accepted
+  move also declines the offer. A player can resign at any time once both
+  seats are filled. The opponent wins by resignation.
+- **Repetition:** the game is drawn when an accepted action produces the same
+  position for the third time. Position identity includes the board, side to
+  move, regimes and physical castling rights, including still-eligible neutral
+  rooks. Control follows from the board and regimes. There is no en passant
+  right, and a stationary defection does not use up a king's castling right.
+- **Move count:** the game is drawn after 50 moves per player without a pawn
+  move or a capture (100 plies). Castling and a noncapturing defection each
+  count as one quiet ply. Pawn moves (including any promotion) and captures
+  (including during compound defection) reset the count.
+- **Dead positions:** the server automatically draws bare kings, and positions
+  with only permanently locked neutral material when no mating arrangement
+  exists around those pieces. Even bare kings can sometimes give check from
+  an opponent's color square, so the check geometry must be considered.
+  Orthodox insufficient-material tables do not apply to armies that can
+  change hands. The server does not solve general mate reachability for other
+  material configurations or for one side on resignation; players can agree
+  to a draw in unusual blocked positions the automatic test does not recognize.
+
+The move that triggers an automatic draw is recorded in the move history.
+These rules apply to online rooms. Analysis remains a position sandbox, including
+after a position at which an online game would have ended. Online opening color
+choice (rule 3) is deferred.

@@ -134,6 +134,17 @@ func View(p rules.Position) *protocol.PositionView {
 	return view
 }
 
+func LiveView(p rules.Position, game *protocol.GameState) *protocol.PositionView {
+	var view *protocol.PositionView
+	if game.Result != nil {
+		view = historyView(p)
+	} else {
+		view = View(p)
+	}
+	view.Game = game
+	return view
+}
+
 var roleNames = [...]string{"", "pawn", "knight", "bishop", "rook", "queen", "king"}
 
 func renderPiece(p rules.Piece) protocol.RenderPiece {

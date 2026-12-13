@@ -1,5 +1,9 @@
 # Phase 3: authoritative acceptance rollout
 
+This records the Phase 3 transition to schema 2. Current servers also apply the
+[Phase 6 schema-3 migration](online-snapshots.md#completion-and-draw-offers-phase-6)
+at startup, after legacy conversion when needed.
+
 ## Durable state and revision contract
 
 `storage.SQLite.ApplyMove` is the only durable move-acceptance path. An immediate

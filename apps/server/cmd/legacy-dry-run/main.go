@@ -28,6 +28,10 @@ func run(ctx context.Context, path string, out, stderr io.Writer) int {
 		fmt.Fprintln(out, "Already schema 2; startup will not run legacy conversion. No changes made.")
 		return 0
 	}
+	if report.SchemaVersion == 3 {
+		fmt.Fprintln(out, "Already schema 3; startup will not run legacy conversion. No changes made.")
+		return 0
+	}
 	for _, game := range report.Games {
 		if game.Error != "" {
 			fmt.Fprintf(out, "FAIL %s (will be deleted at startup): %s\n", game.RoomCode, game.Error)

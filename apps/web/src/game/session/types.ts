@@ -4,7 +4,12 @@ import type { State } from "../state/state.ts";
 import type * as types from "../rules/types.ts";
 import type { PromotionRequest } from "../ui/promotion/types.ts";
 import type { BoardTelemetry } from "./boardTelemetry.ts";
-import type { PositionView } from "../online/protocol.ts";
+import type {
+  GameCommand,
+  GameState,
+  GameUpdate,
+  PositionView,
+} from "../online/protocol.ts";
 
 type Orientation = Extract<types.Color, "white" | "black">;
 
@@ -70,6 +75,14 @@ export type OnlineSeat = "player1" | "player2" | "observer";
 
 export interface GameSession {
   board: BoardActions;
+  lifecycle?: {
+    state: Accessor<GameState | undefined>;
+    pending: Accessor<boolean>;
+    canSubmit: Accessor<boolean>;
+    apply: (update: GameUpdate) => boolean;
+    submit: (kind: GameCommand["kind"]) => boolean;
+    reject: (version: number) => boolean;
+  };
   setConnected?: (connected: boolean) => void;
   rejectPending?: (seq?: number) => boolean;
   getRevision?: () => number;

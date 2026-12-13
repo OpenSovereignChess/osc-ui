@@ -24,7 +24,7 @@ Do not begin the rules port or change gameplay behavior as part of that cleanup.
 | 3 | Authoritative move acceptance and durable position state | [x] |
 | 4 | Online frontend consumes authoritative snapshots | [x] |
 | 5 | Server-backed analysis and removal of TypeScript rules | [x] |
-| 6 | Remaining game rules and completion features | [ ] |
+| 6 | Remaining game rules and completion features (opening color choice deferred) | [x] |
 
 ## Decisions
 
@@ -86,6 +86,10 @@ Do not begin the rules port or change gameplay behavior as part of that cleanup.
   on export. See the [analysis API](../../apps/server/README.md#analysis-and-editor).
 - Analysis bounds request size and concurrent work. At current traffic levels,
   there is no separate requests-per-second budget.
+- Phase 6 keeps the current opening seat-to-color assignment. Opening color
+  choice is deferred. [The online completion rules](../game-rules.md#online-game-completion)
+  define automatic draws at threefold repetition and 50 moves per side without
+  a pawn move or capture, and which dead positions can be proven.
 
 ## Starting point before Phase 1
 
@@ -267,16 +271,18 @@ or measured analysis latency justifies the additional tooling.
 
 ## Phase 6 — Complete remaining rules and game lifecycle
 
-- [ ] Implement opening color choice, keeping player identity separate from army color.
+- [ ] Deferred: implement opening color choice, keeping player identity separate
+  from army color.
 - [x] Expose defection-and-immediate-king-move end to end as complete labeled
   action options (brought forward to Phase 4). A dedicated staged interaction is
   optional UX follow-up, not a second rules implementation.
-- [ ] Audit checkmate and stalemate against all legal actions, including regime changes.
-- [ ] Persist completed results and prevent further actions after game completion.
-- [ ] Add agreed draws and resignation.
-- [ ] Define and implement the applicable traditional draw rules (repetition,
+- [x] Audit checkmate and stalemate against all legal actions, including regime changes.
+- [x] Persist completed results and prevent further actions after game completion.
+- [x] Add agreed draws and resignation.
+- [x] Define and implement the applicable traditional draw rules (repetition,
   move-count draws, dead positions) rather than blindly copying orthodox thresholds.
-- [ ] Add specification-based end-to-end regression tests for each completed rule.
+- [x] Add specification-based regression tests covering legal escapes, SQLite
+  adjudication and migration, and online completion over WebSockets.
 
 Validation-critical portions of these rules must be implemented earlier when needed
 by Phase 2. This phase finishes the remaining interactions and lifecycle behavior,
@@ -296,3 +302,5 @@ not permission to ship knowingly illegal acceptance.
 | 2026-12-08 | Phase 4 browser and performance verification | Headless Chrome trusted drag/click with 1,200 ms delayed acceptance/rejection, two players/observer, historical cursor and automatic reconnect; temporary SQLite only. Snapshot benchmarks and 20-move real-WebSocket measurements recorded in `online-snapshots.md`. |
 | 2026-12-11 | Phase 5: bounded analysis, server-validated setup imports, cached history, and TypeScript engine removal | `go test ./apps/server/...`; `go test -race ./apps/server/...`; `go vet ./apps/server/...`; `pnpm check`; `pnpm lint`; `pnpm test` (169 tests); `pnpm build`; regressions in `httpapi/analysis_test.go`, web `analysis/createAnalysisSession.test.ts`, and `rules/fen.test.ts`. |
 | 2026-12-11 | Phase 5 browser verification | Headless Chromium against the static build and a Go server with temporary SQLite: analysis drag, cached navigation, controlled-rook castling, compound defection, promotion and connection failure/retry; editor placement/drag/erase, draft import and FEN round-trip; two online players and an observer received a real move and reload restored history. |
+| 2026-12-12 | Phase 6: online game completion, draw rules and schema-3 backfill; opening choice deferred | `go test ./apps/server/...`; `go test -race ./apps/server/...`; `go vet ./apps/server/...`; `pnpm check`; `pnpm lint`; `pnpm test`; `pnpm build`. Regressions in `rules/draw_test.go`, `rules/status_test.go`, `storage/lifecycle_test.go`, `httpapi/lifecycle_test.go` and `createOnlineGameSession.test.ts`. |
+| 2026-12-12 | Phase 6 browser verification | Headless Chromium, static build and a Go server with temporary SQLite: two players and observer, draw offer surviving reload, agreed draw while observer browsed history, completed-game reload, resignation, and automatic threefold repetition with the triggering move in history. |

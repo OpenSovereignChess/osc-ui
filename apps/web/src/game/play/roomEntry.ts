@@ -51,7 +51,11 @@ export async function fetchRoomEntry(
 }
 
 export function shouldAutoJoin(entry: RoomEntry): boolean {
-  return entry.yourSeat !== null || entry.claimedSeats === 2;
+  return (
+    entry.completed === true ||
+    entry.yourSeat !== null ||
+    entry.claimedSeats === 2
+  );
 }
 
 // Explicit ownership also rejects stale results from transports ignoring abort.

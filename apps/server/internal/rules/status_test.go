@@ -50,6 +50,27 @@ func TestStatusIncludesRegimeChanges(t *testing.T) {
 	}
 }
 
+func TestCompoundDefectionIsTheOnlyEscapeFromCheck(t *testing.T) {
+	p := setup(map[string]Piece{
+		"i1": {}, "e5": piece(White, King), "d6": piece(White, Pawn),
+		"d4": piece(Ash, Pawn), "d5": piece(Ash, Pawn), "e6": piece(Ash, Pawn),
+		"f5": piece(Ash, Pawn), "f6": piece(Ash, Pawn),
+		"e4": piece(Black, Rook), "e3": piece(Black, Rook), "h9": piece(Black, Knight),
+	})
+	status, actions := p.StatusAndLegalActions()
+	if status != Check || len(actions) != 1 {
+		t.Fatalf("expected check with exactly one escape, got %s: %+v", status, actions)
+	}
+	action := actions[0]
+	if action.Defection == nil || action.Defection.KingTo == nil || *action.Defection.KingTo != sq("d6") {
+		t.Fatalf("expected compound defection to d6, got %+v", action)
+	}
+	next := mustApply(t, p, action)
+	if next.Owned[Player1] != Navy || next.InCheck(Player1) {
+		t.Fatal("compound defection did not escape check")
+	}
+}
+
 func TestNotation(t *testing.T) {
 	p := setup(map[string]Piece{"l4": piece(White, Pawn)})
 	for _, tt := range []struct {

@@ -63,7 +63,7 @@ func setPosition(t *testing.T, db *SQLite, p rules.Position) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.db.Exec(`UPDATE games SET current_state=?, seq=?, turn_seat=? WHERE room_code='RULES'`, string(state), p.Ply, gameops.Seat(p)); err != nil {
+	if _, err := db.db.Exec(`UPDATE games SET current_state=?, seq=?, turn_seat=?, lifecycle_version=?, draw_history='' WHERE room_code='RULES'`, string(state), p.Ply, gameops.Seat(p), p.Ply); err != nil {
 		t.Fatal(err)
 	}
 }

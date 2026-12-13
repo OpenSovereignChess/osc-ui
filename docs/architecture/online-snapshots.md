@@ -72,8 +72,33 @@ are recovered from existing `action_json`, not new SQLite columns.
   Returning to live restores current permissions.
 
 SQLite remains authoritative; these browser caches are display/history caches,
-not alternate rules or durable game stores. Server-side result persistence and
-other lifecycle features remain Phase 6 work.
+not alternate rules or durable game stores.
+
+## Completion and draw offers (Phase 6)
+
+The live `position.game` contains a lifecycle `version`, an optional `drawOffer`
+seat, and an optional `result` with a reason, completion time and winning seat
+(omitted for a draw).
+Completed positions have no legal options. History positions omit `game` and
+still describe the board at that ply.
+
+Clients send `game_command` with `version=game.version+1` and one of `offer_draw`,
+`accept_draw`, `decline_draw`, or `resign` in `kind`. A committed command broadcasts
+`game_updated` with `{seq, game}` at the same position revision. A move advances
+both revisions and carries its committed `game` in `move_applied.position`,
+including any automatic draw triggered by that move.
+`game_rejected` contains `version`, `code` and `reason`. The client shares its
+single in-flight action and timeout recovery between moves and commands.
+Completed results reach all clients, including observers browsing history.
+
+Schema 3 adds durable offers, draw counters, and results alongside complete board
+state. Startup backfills draw counters for active schema-2 rooms from verified
+move history and adjudicates each saved current position. It does not truncate
+previously accepted history. If historical actions are unavailable or inconsistent
+but the saved position is valid, draw tracking starts at the saved position.
+Existing completed games with no recorded result stay completed. The wire additions
+are compatible with `rules=2`; stop old server processes before migrating and use
+the new frontend to display and submit lifecycle actions.
 
 ## Verification and baseline (2026-12-08)
 

@@ -23,17 +23,83 @@ function harness(position = serverFixtures[0].before) {
     disposers.push(dispose);
     const [state, setState] = createStore(defaults(new Map()));
     const send = vi.fn();
+    const sendGameCommand = vi.fn();
     const refresh = vi.fn();
     const session = createOnlineGameSession(state, setState, {
       onLocalMove: send,
+      onGameCommand: sendGameCommand,
       onRefresh: refresh,
     });
     session.applyServerMoves([], position, position);
     session.setOnlineSeat("player1");
     session.setConnected(true);
-    return { session, state, send, refresh };
+    return { session, state, send, sendGameCommand, refresh };
   });
 }
+
+test("same-position game updates preserve history and completion locks the board", () => {
+  const fixture = serverFixtures[0];
+  const { session, state } = harness({
+    ...fixture.before,
+    game: { version: 0 },
+  });
+  session.applyServerMove({
+    ...fixture.move,
+    position: { ...fixture.move.position, game: { version: 1 } },
+  });
+  session.viewHistory(0);
+  expect(session.lifecycle?.canSubmit()).toBe(false);
+  expect(
+    session.lifecycle?.apply({
+      seq: 1,
+      game: {
+        version: 2,
+        result: { reason: "resignation", winner: "player2" },
+      },
+    }),
+  ).toBe(true);
+  expect(session.getHistoryIndex()).toBe(0);
+  expect(session.getHistoryLength()).toBe(1);
+  expect(session.getHistoryTurns()).toHaveLength(1);
+  expect(session.lifecycle?.apply({ seq: 1, game: { version: 1 } })).toBe(
+    false,
+  );
+  expect(
+    session.applyServerMoves([], {
+      ...fixture.move.position,
+      game: { version: 1 },
+    }),
+  ).toBe(false);
+  session.viewHistory(1);
+  session.setOnlineSeat("player2");
+  expect(state.interaction.viewOnly).toBe(true);
+  expect(session.lifecycle?.submit("resign")).toBe(false);
+});
+
+test("game commands share pending and reconnect protection with moves", () => {
+  const position = { ...serverFixtures[0].before, game: { version: 4 } };
+  const { session, refresh, sendGameCommand } = harness(position);
+  const lifecycle = session.lifecycle!;
+  expect(lifecycle.submit("offer_draw")).toBe(true);
+  expect(sendGameCommand).toHaveBeenCalledWith({
+    kind: "offer_draw",
+    version: 5,
+  });
+  expect(session.submitMove("e2", "e4")).toBe(false);
+  session.applyServerMoves([], position, position);
+  expect(lifecycle.pending()).toBe(true);
+  expect(lifecycle.reject(4)).toBe(false);
+  vi.advanceTimersByTime(8000);
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(lifecycle.canSubmit()).toBe(false);
+  session.applyServerMoves(
+    [],
+    { ...position, game: { version: 5, drawOffer: "player1" } },
+    position,
+  );
+  expect(lifecycle.pending()).toBe(false);
+  expect(lifecycle.state()?.drawOffer).toBe("player1");
+});
 
 const piecesOf = (position: AuthoritativePosition) =>
   new Map(Object.entries(position.pieces));

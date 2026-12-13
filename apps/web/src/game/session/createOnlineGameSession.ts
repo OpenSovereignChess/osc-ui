@@ -6,6 +6,8 @@ import type * as types from "../rules/types.ts";
 import type { PromotionRequest } from "../ui/promotion/types.ts";
 import type {
   AuthoritativePosition,
+  GameCommand,
+  GameUpdate,
   LegalOption,
   PositionView,
 } from "../online/protocol.ts";
@@ -67,6 +69,7 @@ export function createOnlineGameSession(
   setState: SetStoreFunction<State>,
   options: {
     onLocalMove?: (action: SessionAction) => boolean | void;
+    onGameCommand?: (command: GameCommand) => boolean | void;
     onRefresh?: () => void;
     pendingTimeoutMs?: number;
     now?: () => number;
@@ -81,6 +84,7 @@ export function createOnlineGameSession(
   const [connected, setConnectedSignal] = createSignal(false);
   const [synchronized, setSynchronized] = createSignal(false);
   const [pending, setPending] = createSignal<LegalOption>();
+  const [pendingCommand, setPendingCommand] = createSignal<number>();
   const [promotion, setPromotion] = createSignal<PromotionRequest>();
   const [startedAt, setStartedAt] = createSignal((options.now ?? Date.now)());
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -89,13 +93,17 @@ export function createOnlineGameSession(
   const revision = () => live()?.revision ?? -1;
   const browsing = () => !!live() && index() !== revision();
   const displayed = () => steps().get(index());
-  const canAct = () =>
+  const canUseControls = () =>
     connected() &&
     synchronized() &&
     !pending() &&
+    !pendingCommand() &&
     !promotion() &&
     !browsing() &&
-    seat() !== "observer" &&
+    (seat() === "player1" || seat() === "player2") &&
+    !live()?.game?.result;
+  const canAct = () =>
+    canUseControls() &&
     seat() === live()?.turn &&
     (live()?.status === "ongoing" || live()?.status === "check");
   const legalOptions = () => (canAct() ? (live()?.legalActions ?? []) : []);
@@ -109,6 +117,7 @@ export function createOnlineGameSession(
     clearTimeout(timer);
     timer = undefined;
     setPending(undefined);
+    setPendingCommand(undefined);
     clearInteraction();
   }
 
@@ -191,6 +200,52 @@ export function createOnlineGameSession(
     return submitAction(choices[0].action);
   }
 
+  function submitGameCommand(kind: GameCommand["kind"]): boolean {
+    const game = live()?.game;
+    if (!game || !canUseControls() || !options.onGameCommand) return false;
+    const version = game.version + 1;
+    batch(() => {
+      clearInteraction();
+      setPendingCommand(version);
+      sync();
+    });
+    timer = setTimeout(refreshOnline, options.pendingTimeoutMs ?? 8000);
+    try {
+      if (options.onGameCommand({ kind, version }) !== false) return true;
+    } catch {
+      // A failed send uses the same recovery as a failed move send.
+    }
+    setConnected(false);
+    return false;
+  }
+
+  function applyGameUpdate({ seq, game }: GameUpdate): boolean {
+    const position = live();
+    if (!position || seq > position.revision) {
+      refreshOnline();
+      return false;
+    }
+    if (
+      seq < position.revision ||
+      game.version <= (position.game?.version ?? -1)
+    )
+      return false;
+    batch(() => {
+      if (game.result || pendingCommand()) clearPending();
+      const next = {
+        ...position,
+        game,
+        legalActions: game.result ? undefined : position.legalActions,
+      };
+      setSteps((current) =>
+        new Map(current).set(seq, { ...current.get(seq), position: next }),
+      );
+      setLive(next);
+      sync();
+    });
+    return true;
+  }
+
   function capturesAfter(
     previous: Step | undefined,
     action: SessionAction,
@@ -246,6 +301,11 @@ export function createOnlineGameSession(
       return false;
     }
     if (position.revision < revision()) return false;
+    if (
+      position.revision === revision() &&
+      (position.game?.version ?? -1) < (live()?.game?.version ?? -1)
+    )
+      return false;
     batch(() => {
       const oldIndex = index();
       const wasBrowsing = browsing();
@@ -278,7 +338,12 @@ export function createOnlineGameSession(
       restored.set(position.revision, { position, captures });
       // A duplicate snapshot may have been queued before our submission. It
       // cannot acknowledge/reject an action at the following revision.
-      if (!pending() || position.revision >= pending()!.action.seq)
+      if (
+        position.game?.result ||
+        ((!pending() || position.revision >= pending()!.action.seq) &&
+          (!pendingCommand() ||
+            (position.game?.version ?? -1) >= pendingCommand()!))
+      )
         clearPending();
       setSteps(restored);
       setMoves([...actions]);
@@ -357,6 +422,25 @@ export function createOnlineGameSession(
   sync();
   return {
     board,
+    lifecycle: {
+      state: () => live()?.game,
+      pending: () => pendingCommand() !== undefined,
+      canSubmit: () => !!live()?.game && canUseControls(),
+      apply: applyGameUpdate,
+      submit: submitGameCommand,
+      reject: (version) => {
+        if (
+          !pendingCommand() ||
+          (version !== 0 && pendingCommand() !== version)
+        )
+          return false;
+        batch(() => {
+          clearPending();
+          sync();
+        });
+        return true;
+      },
+    },
     applyServerMove,
     applyServerMoves,
     submitAction,

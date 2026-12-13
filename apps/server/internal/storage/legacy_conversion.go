@@ -76,7 +76,7 @@ func DryRunLegacyConversion(ctx context.Context, path string) (LegacyConversionR
 		games, err := convertLegacyGames(ctx, tx, false)
 		report.Games = games
 		return report, err
-	case 2:
+	case 2, 3:
 		return report, nil // Startup does not reconvert an already migrated database.
 	default:
 		return report, fmt.Errorf("unsupported database schema version %d", report.SchemaVersion)

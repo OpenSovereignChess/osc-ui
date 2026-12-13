@@ -25,11 +25,15 @@ import {
   type MoveRejected,
   type Seat,
   type ServerMessage,
+  type GameCommand,
+  type GameRejected,
+  type GameUpdate,
 } from "../online/protocol.ts";
 
 import { createRoomEntryLookup, fetchRoomEntry } from "./roomEntry.ts";
 import { watchRoomSocket } from "./roomConnection.ts";
 import GameNotFound from "./GameNotFound.tsx";
+import GameCompletion from "./GameCompletion.tsx";
 
 import "./play-main.css";
 
@@ -205,7 +209,16 @@ export default function PlayMain() {
   };
 
   return (
-    <GameProvider onLocalMove={sendLocalMove} onRefresh={refreshPosition}>
+    <GameProvider
+      onLocalMove={sendLocalMove}
+      onRefresh={refreshPosition}
+      onGameCommand={(command: GameCommand) => {
+        const ws = socket();
+        if (ws?.readyState !== WebSocket.OPEN) return false;
+        ws.send(JSON.stringify({ type: "game_command", payload: command }));
+        return true;
+      }}
+    >
       <PlayRoomConnection
         request={connectionRequest()}
         receivedSnapshot={receivedSnapshot}
@@ -273,13 +286,15 @@ export default function PlayMain() {
               </div>
             </Show>
 
-            <div class="play-room-status" aria-live="polite">
-              <strong>{statusLabel(status(), roomInfo())}</strong>
-              <span>{statusSummary(status(), roomInfo())}</span>
-            </div>
+            <RoomStatus status={status()} info={roomInfo()} />
 
             <Show when={roomInfo().role}>
               <RoomDetails info={roomInfo()} />
+              <GameCompletion
+                seat={roomInfo().role}
+                players={roomInfo().players}
+                seq={roomInfo().seq}
+              />
             </Show>
 
             <Show when={error()}>
@@ -345,9 +360,26 @@ function PlayRoomConnection(props: {
               setInfo: props.setRoomInfo,
               setSeat: (seat) => session.setOnlineSeat(seat),
               getRevision: session.getRevision,
+              applyGameUpdate: session.lifecycle?.apply,
+              rejectGameCommand: (rejection) => {
+                const matched = session.lifecycle?.reject(rejection.version);
+                if (
+                  matched &&
+                  ["revision_mismatch", "game_inactive"].includes(
+                    rejection.code,
+                  )
+                )
+                  session.refreshOnline?.();
+                return !!matched;
+              },
               rejectMove: (rejection) => {
                 const matched = session.rejectPending?.(rejection.seq) ?? false;
-                if (matched && rejection.code === "revision_mismatch")
+                if (
+                  matched &&
+                  ["revision_mismatch", "game_inactive"].includes(
+                    rejection.code ?? "",
+                  )
+                )
                   session.refreshOnline?.();
                 return matched;
               },
@@ -396,6 +428,7 @@ function PlayRoomConnection(props: {
 
 function RoomDetails(props: { info: RoomInfo }) {
   const shareUrl = () => playRoomUrl(props.info.code);
+  const session = useGameSession();
 
   return (
     <div class="play-room-details">
@@ -412,10 +445,12 @@ function RoomDetails(props: { info: RoomInfo }) {
           <dt>Players</dt>
           <dd>{props.info.players}/2</dd>
         </div>
-        <div>
-          <dt>Turn</dt>
-          <dd>{seatLabel(props.info.turn)}</dd>
-        </div>
+        <Show when={!session.lifecycle?.state()?.result}>
+          <div>
+            <dt>Turn</dt>
+            <dd>{seatLabel(props.info.turn)}</dd>
+          </div>
+        </Show>
       </dl>
       <div class="play-room-share">
         <label for="share-url">Invite link</label>
@@ -424,6 +459,22 @@ function RoomDetails(props: { info: RoomInfo }) {
           Copy link
         </Button>
       </div>
+    </div>
+  );
+}
+
+function RoomStatus(props: { status: ConnectionState; info: RoomInfo }) {
+  const session = useGameSession();
+  const completed = () =>
+    !!props.info.role && !!session.lifecycle?.state()?.result;
+  return (
+    <div class="play-room-status" aria-live="polite">
+      <strong>{statusLabel(props.status, props.info)}</strong>
+      <span>
+        {completed()
+          ? "Game complete."
+          : statusSummary(props.status, props.info)}
+      </span>
     </div>
   );
 }
@@ -442,6 +493,8 @@ export function handleServerMessage(
     setSeat: (seat: Seat) => void;
     getRevision?: () => number;
     rejectMove?: (rejection: MoveRejected) => boolean;
+    applyGameUpdate?: (update: GameUpdate) => boolean;
+    rejectGameCommand?: (rejection: GameRejected) => boolean;
   },
 ): void {
   switch (message.type) {
@@ -464,7 +517,8 @@ export function handleServerMessage(
     case "player_joined":
       handlers.setInfo((current) => ({
         ...current,
-        players: current.players + 1,
+        // A reconnect snapshot may already include the newly claimed seat.
+        players: Math.min(2, current.players + 1),
       }));
       return;
     case "player_left":
@@ -476,6 +530,14 @@ export function handleServerMessage(
     case "move_rejected":
       if (handlers.rejectMove && !handlers.rejectMove(message.payload)) return;
       handlers.setError(`Move rejected: ${message.payload.reason}`);
+      return;
+    case "game_updated":
+      if (handlers.applyGameUpdate?.(message.payload))
+        handlers.setError(undefined);
+      return;
+    case "game_rejected":
+      if (handlers.rejectGameCommand?.(message.payload))
+        handlers.setError(message.payload.reason);
       return;
     case "error":
       handlers.setError(message.payload.message);

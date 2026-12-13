@@ -72,11 +72,11 @@ close edges, either inward axis qualifies for the two-step option. Sliders may
 pass over forbidden empty color squares, but cannot land there. Rootless control
 cycles remain neutral. Owned colors cannot be overridden by square occupancy.
 
-Opening color choice, draw-history rules, resignation/agreement and durable
-completion are deliberately deferred to later phases. The compound defection is
-implemented in the engine now because accepting a stationary own-color king
-would be illegal. Phase 4 exposes complete compound options through the online
-snapshot protocol and generic Actions panel; no browser rule inference is needed.
+Opening color choice remains deferred. Phase 4 exposes complete compound
+defection options through the online snapshot protocol and generic Actions panel.
+Phase 6 adds draw counting and dead-position proofs in `rules`, and connects
+them to durable online completion. See the [online game rules](../../../../docs/game-rules.md#online-game-completion)
+for thresholds, agreement/resignation, and the scope of dead-position detection.
 
 ## TypeScript comparison and intentional differences
 

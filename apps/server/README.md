@@ -25,6 +25,13 @@ confirmed state changes only on acceptance. See the
 [engine API and intentional TypeScript differences](internal/rules/README.md)
 and [online snapshot contract](../../docs/architecture/online-snapshots.md).
 
+Room WebSockets require an `Origin` that exactly matches a frontend origin in
+`OSC_WS_ORIGINS` (or `-ws-origins`). Supply a comma-separated list of HTTP(S)
+origins, with scheme and port where applicable, and no trailing slash. The
+server defaults to `http://localhost:4321,http://127.0.0.1:4321` for local
+development. The included systemd unit sets `https://playsovereignchess.com`;
+set the production frontend origin explicitly when deploying without that unit.
+
 ## Analysis and editor
 
 `POST /api/analysis` takes `application/json` and needs no cookie or room:
@@ -114,7 +121,8 @@ metadata and original move fields for compatible games. Incompatible games are
 deleted automatically, with cascading moves/seats; users and sessions are kept.
 Database errors roll back the entire migration, including deletions. Keep the
 immediate pre-migration backup for history requests to
-support@playsovereignchess.com. Later schema-2 startups do not rerun conversion.
+support@playsovereignchess.com. Schema 3 adds durable game results and draw offers,
+and initializes draw counters for existing active rooms.
 
 Before deploying, back up the database and run the read-only preflight using the
 same source revision as the new server:
@@ -141,13 +149,14 @@ explicit pieces, turn, ownership/control, check/status and legal options with
 promotion choices and presentation-only previews. Castles specify the physical
 `rook`; compound defections specify `kingTo`. Incomplete stationary defection
 still rejects when an immediate king move is required. Setup FEN is never used
-as durable engine state; no new database migration is needed for Phase 4.
+as durable engine state.
 
 Joining includes the initial position and a position for every accepted move.
 Players and observers can browse cached history without changing the live game;
 return to live before submitting a move. Missing or inconsistent history disables
 navigation, not live play. These views are reconstructed from the existing action
-log; no additional database migration is required.
+log. See the [snapshot contract](../../docs/architecture/online-snapshots.md#completion-and-draw-offers-phase-6)
+for game commands, results and the schema-3 backfill.
 
 Integration tests use temporary SQLite files and real anonymous users/sessions,
 including restart, identity/seat recovery, action ordering, and rejection checks.

@@ -17,6 +17,7 @@ export interface RoomEntry {
   roomCode: string;
   yourSeat: "player1" | "player2" | null;
   claimedSeats: number;
+  completed?: boolean;
 }
 
 export interface MyGamesResponse {
@@ -67,6 +68,7 @@ export interface PositionView {
   lastAction?: ClientAction;
   notation?: string;
   legalActions?: LegalOption[];
+  game?: GameState;
 }
 
 export interface AuthoritativePosition extends PositionView {
@@ -82,6 +84,42 @@ export interface LegalOption {
   action: ClientAction;
   label?: string;
   preview: Record<string, types.Piece | null>;
+}
+
+export interface GameResult {
+  reason:
+    | "checkmate"
+    | "stalemate"
+    | "dead_position"
+    | "agreement"
+    | "resignation"
+    | "legacy"
+    | "repetition"
+    | "move_count";
+  winner?: Exclude<Seat, "observer">;
+  completedAt?: string;
+}
+
+export interface GameState {
+  version: number;
+  drawOffer?: Exclude<Seat, "observer">;
+  result?: GameResult;
+}
+
+export interface GameUpdate {
+  seq: number;
+  game: GameState;
+}
+
+export interface GameCommand {
+  version: number;
+  kind: "resign" | "offer_draw" | "accept_draw" | "decline_draw";
+}
+
+export interface GameRejected {
+  version: number;
+  code: string;
+  reason: string;
 }
 
 export type RoomMove = (Move | CastleMove | DefectionMove) & {
@@ -117,6 +155,8 @@ export type ServerMessage =
   | { type: "player_left"; payload: { player: Player } }
   | { type: "move_applied"; payload: RoomMove }
   | { type: "move_rejected"; payload: MoveRejected }
+  | { type: "game_updated"; payload: GameUpdate }
+  | { type: "game_rejected"; payload: GameRejected }
   | { type: "error"; payload: ServerError };
 
 export interface ClientMove {

@@ -19,9 +19,10 @@ func TestIncompatibleBrowserCannotConnect(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := NewHandler(store, db)
+	h := NewHandler(store, db, snapshotFrontendOrigin)
 	for _, suffix := range []string{"", "?rules=0", "?rules=3"} {
 		request := httptest.NewRequest(http.MethodGet, "/api/rooms/"+room.Code+"/ws"+suffix, nil)
+		request.Header.Set("Origin", snapshotFrontendOrigin)
 		response := httptest.NewRecorder()
 		h.ServeHTTP(response, request)
 		if response.Code != http.StatusUpgradeRequired || !strings.Contains(response.Body.String(), "refresh") {

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -18,6 +19,7 @@ import (
 func main() {
 	addr := flag.String("addr", envOrDefault("OSC_SERVER_ADDR", ":8080"), "HTTP listen address")
 	dbPath := flag.String("db", envOrDefault("OSC_DB_PATH", "osc.db"), "SQLite database path")
+	webSocketOrigins := flag.String("ws-origins", envOrDefault("OSC_WS_ORIGINS", "http://localhost:4321,http://127.0.0.1:4321"), "comma-separated frontend origins allowed to open room WebSockets")
 	flag.Parse()
 
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
@@ -30,7 +32,7 @@ func main() {
 
 	server := &http.Server{
 		Addr:              *addr,
-		Handler:           httpapi.NewHandler(rooms.NewStore(db), db),
+		Handler:           httpapi.NewHandler(rooms.NewStore(db), db, strings.Split(*webSocketOrigins, ",")...),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

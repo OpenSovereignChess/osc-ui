@@ -119,7 +119,7 @@ func TestLegacyMigrationConvertsAndPreservesData(t *testing.T) {
 			}
 			defer db.Close()
 			var gotVersion int
-			if err := db.db.QueryRow(`PRAGMA user_version`).Scan(&gotVersion); err != nil || gotVersion != 2 {
+			if err := db.db.QueryRow(`PRAGMA user_version`).Scan(&gotVersion); err != nil || gotVersion != 3 {
 				t.Fatalf("version=%d %v", gotVersion, err)
 			}
 			if !reflect.DeepEqual(original, originalLegacyData(t, db.db)) {
@@ -298,7 +298,7 @@ func TestDryRunReportsAndMigrationDeletesAllIncompatibleGames(t *testing.T) {
 				t.Fatalf("compatible game lost: %+v %v", state, err)
 			}
 			var gotVersion int
-			if err := db.db.QueryRow(`PRAGMA user_version`).Scan(&gotVersion); err != nil || gotVersion != 2 {
+			if err := db.db.QueryRow(`PRAGMA user_version`).Scan(&gotVersion); err != nil || gotVersion != 3 {
 				t.Fatalf("version=%d %v", gotVersion, err)
 			}
 			if !reflect.DeepEqual(original[:2], originalLegacyData(t, db.db)[:2]) {

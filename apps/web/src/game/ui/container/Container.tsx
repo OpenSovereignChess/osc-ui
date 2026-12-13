@@ -77,8 +77,9 @@ export default function Container(props: ContainerProps) {
 
   const viewingHistory = () =>
     session.getHistoryIndex() !== session.getHistoryLength();
+  const completed = () => !!session.lifecycle?.state()?.result;
   const clockFor = (side: "player1" | "player2") =>
-    viewingHistory()
+    viewingHistory() || completed()
       ? "—"
       : clockTextForPlayer(boardTelemetry(), side, clockNow());
 
@@ -117,7 +118,10 @@ export default function Container(props: ContainerProps) {
           <div class="game-board-stack">
             <div class="game-board-telemetry-row" style={telemetryStripStyle()}>
               <GameTelemetryStrip
-                active={boardTelemetry().top.side === boardTelemetry().turn}
+                active={
+                  !completed() &&
+                  boardTelemetry().top.side === boardTelemetry().turn
+                }
                 ariaLabel="Opponent board telemetry"
                 clock={clockFor(boardTelemetry().top.side)}
                 player={boardTelemetry().top}
@@ -126,7 +130,10 @@ export default function Container(props: ContainerProps) {
             <BoardSurface />
             <div class="game-board-telemetry-row" style={telemetryStripStyle()}>
               <GameTelemetryStrip
-                active={boardTelemetry().bottom.side === boardTelemetry().turn}
+                active={
+                  !completed() &&
+                  boardTelemetry().bottom.side === boardTelemetry().turn
+                }
                 ariaLabel="Current player board telemetry"
                 clock={clockFor(boardTelemetry().bottom.side)}
                 player={boardTelemetry().bottom}
@@ -198,10 +205,12 @@ export default function Container(props: ContainerProps) {
                     </div>
                     <p class="play-history-status" aria-live="polite">
                       {viewingHistory()
-                        ? `Viewing move ${session.getHistoryIndex()} of ${session.getHistoryLength()}. Live game continues.`
+                        ? `Viewing move ${session.getHistoryIndex()} of ${session.getHistoryLength()}.${completed() ? " Game complete." : " Live game continues."}`
                         : session.getSnapshot().pending
                           ? "Move pending…"
-                          : `Live position${session.getSnapshot().status && session.getSnapshot().status !== "ongoing" ? ` · ${session.getSnapshot().status}` : ""}`}
+                          : completed()
+                            ? "Final position"
+                            : `Live position${session.getSnapshot().status && session.getSnapshot().status !== "ongoing" ? ` · ${session.getSnapshot().status}` : ""}`}
                     </p>
                     <Show
                       when={

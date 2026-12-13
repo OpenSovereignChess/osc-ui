@@ -17,6 +17,7 @@ var (
 	ErrWrongTurn    = errors.New("wrong turn")
 	ErrBadSequence  = errors.New("bad sequence")
 	ErrGameInactive = errors.New("game is not active")
+	ErrGameCommand  = errors.New("invalid game command")
 )
 
 type Repository interface {
@@ -26,6 +27,7 @@ type Repository interface {
 	ClaimSeat(ctx context.Context, roomCode string, userID string) (protocol.Seat, bool, error)
 	Snapshot(ctx context.Context, roomCode string, userID string) (protocol.RoomState, error)
 	ApplyMove(ctx context.Context, roomCode string, userID string, move protocol.ClientMove) (protocol.Move, error)
+	ApplyGameCommand(ctx context.Context, roomCode string, userID string, command protocol.GameCommand) (protocol.GameUpdate, error)
 }
 
 type Store struct {
@@ -160,6 +162,21 @@ func (s *Store) ApplyMove(code string, userID string, move protocol.ClientMove) 
 	}
 	s.Broadcast(code, message)
 	return applied, nil
+}
+
+func (s *Store) ApplyGameCommand(code, userID string, command protocol.GameCommand) error {
+	s.operations.Lock()
+	defer s.operations.Unlock()
+	update, err := s.repo.ApplyGameCommand(context.Background(), normalizeCode(code), userID, command)
+	if err != nil {
+		return err
+	}
+	message, err := protocol.Encode(protocol.TypeGameUpdated, update)
+	if err != nil {
+		return err
+	}
+	s.Broadcast(code, message)
+	return nil
 }
 
 func (s *Store) Broadcast(code string, message []byte) {

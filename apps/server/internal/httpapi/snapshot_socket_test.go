@@ -25,6 +25,8 @@ type snapshotSocket struct {
 	reader *bufio.Reader
 }
 
+const snapshotFrontendOrigin = "https://play.example"
+
 func connectSnapshotSocket(t *testing.T, origin, room, token string) *snapshotSocket {
 	t.Helper()
 	conn, err := net.DialTimeout("tcp", strings.TrimPrefix(origin, "http://"), 5*time.Second)
@@ -33,7 +35,7 @@ func connectSnapshotSocket(t *testing.T, origin, room, token string) *snapshotSo
 	}
 	t.Cleanup(func() { _ = conn.Close() })
 	_ = conn.SetDeadline(time.Now().Add(10 * time.Second))
-	_, err = fmt.Fprintf(conn, "GET /api/rooms/%s/ws?rules=2 HTTP/1.1\r\nHost: %s\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nCookie: %s=%s\r\n\r\n", room, strings.TrimPrefix(origin, "http://"), sessionCookieName, token)
+	_, err = fmt.Fprintf(conn, "GET /api/rooms/%s/ws?rules=2 HTTP/1.1\r\nHost: %s\r\nOrigin: %s\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nCookie: %s=%s\r\n\r\n", room, strings.TrimPrefix(origin, "http://"), snapshotFrontendOrigin, sessionCookieName, token)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,6 +111,61 @@ func (s *snapshotSocket) receive(t *testing.T, kind string, target any) int {
 	}
 }
 
+func TestRoomWebSocketRejectsUntrustedOrigins(t *testing.T) {
+	db := testutil.OpenSQLite(t)
+	store := rooms.NewStore(db)
+	const token = "websocket-origin-player"
+	user := testutil.CreateUser(t, db, tokenHash(token))
+	room, err := store.Create(user)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(NewHandler(store, db, snapshotFrontendOrigin))
+	defer server.Close()
+
+	socket := connectSnapshotSocket(t, server.URL, room.Code, token)
+	defer socket.Close()
+	var state protocol.RoomState
+	socket.receive(t, protocol.TypeRoomState, &state)
+	if state.You.Seat != protocol.SeatPlayer1 {
+		t.Fatalf("allowed origin did not connect as player 1: %v", state.You.Seat)
+	}
+
+	for _, tc := range []struct {
+		name    string
+		origins []string
+	}{
+		{"unlisted same-site origin", []string{"https://untrusted.play.example"}},
+		{"missing origin", nil},
+		{"opaque origin", []string{"null"}},
+		{"multiple origins", []string{snapshotFrontendOrigin, "https://untrusted.play.example"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			req, err := http.NewRequest(http.MethodGet, server.URL+"/api/rooms/"+room.Code+"/ws?rules=2", nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			req.Header.Set("Connection", "Upgrade")
+			req.Header.Set("Upgrade", "websocket")
+			req.Header.Set("Sec-WebSocket-Version", "13")
+			req.Header.Set("Sec-WebSocket-Key", "dGhlIHNhbXBsZSBub25jZQ==")
+			for _, origin := range tc.origins {
+				req.Header.Add("Origin", origin)
+			}
+			req.AddCookie(&http.Cookie{Name: sessionCookieName, Value: token})
+
+			response, err := server.Client().Do(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer response.Body.Close()
+			if response.StatusCode != http.StatusForbidden {
+				t.Fatalf("upgrade status = %d, want 403", response.StatusCode)
+			}
+		})
+	}
+}
+
 func TestSnapshotRealWebsocketPlayersObserverAndRefresh(t *testing.T) {
 	db := testutil.OpenSQLite(t)
 	store := rooms.NewStore(db)
@@ -121,7 +178,7 @@ func TestSnapshotRealWebsocketPlayersObserverAndRefresh(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := httptest.NewServer(NewHandler(store, db))
+	server := httptest.NewServer(NewHandler(store, db, snapshotFrontendOrigin))
 	defer server.Close()
 	sockets := []*snapshotSocket{}
 	var state protocol.RoomState

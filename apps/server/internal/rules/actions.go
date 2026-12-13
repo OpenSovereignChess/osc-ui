@@ -251,8 +251,8 @@ const (
 	Stalemate Status = "stalemate"
 )
 
-// Status includes all legal regime changes. Repetition, move-count draws,
-// opening color choice, resignation and agreed draws belong to later phases.
+// Status describes the board and includes all legal regime changes. Online
+// results also consider draw history and commands outside the move sequence.
 func (p Position) Status() Status {
 	status, _ := p.StatusAndLegalActions()
 	return status

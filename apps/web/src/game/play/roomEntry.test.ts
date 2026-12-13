@@ -57,6 +57,13 @@ for (const yourSeat of [null, "player1", "player2"] as const) {
   }
 }
 
+test("a completed room opens for observers even if a seat was never claimed", async () => {
+  const h = harness(vi.fn(async () => ({ ...entry, completed: true })));
+  await h.lookup.check(entry.roomCode);
+  expect(h.connect).toHaveBeenCalledWith(entry.roomCode);
+  expect(h.invitation).not.toHaveBeenCalled();
+});
+
 test("lookup uses credentials, no-store and cancellation", async () => {
   const request = vi.fn(async () => new Response(JSON.stringify(entry)));
   const controller = new AbortController();

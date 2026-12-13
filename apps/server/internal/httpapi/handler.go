@@ -31,8 +31,9 @@ type sessionStore interface {
 }
 
 type Handler struct {
-	rooms    *rooms.Store
-	sessions sessionStore
+	rooms                   *rooms.Store
+	sessions                sessionStore
+	allowedWebSocketOrigins map[string]struct{}
 }
 
 type createRoomResponse struct {
@@ -40,8 +41,15 @@ type createRoomResponse struct {
 	RoomURL  string `json:"roomUrl"`
 }
 
-func NewHandler(roomStore *rooms.Store, sessions sessionStore) http.Handler {
-	handler := &Handler{rooms: roomStore, sessions: sessions}
+func NewHandler(roomStore *rooms.Store, sessions sessionStore, webSocketOrigins ...string) http.Handler {
+	allowedOrigins := make(map[string]struct{}, len(webSocketOrigins))
+	for _, origin := range webSocketOrigins {
+		origin = strings.TrimSpace(origin)
+		if origin != "" && origin != "null" {
+			allowedOrigins[origin] = struct{}{}
+		}
+	}
+	handler := &Handler{rooms: roomStore, sessions: sessions, allowedWebSocketOrigins: allowedOrigins}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /", handleRoot)
 	mux.HandleFunc("GET /healthz", handleHealth)
@@ -122,7 +130,8 @@ func (h *Handler) handleRoomEntry(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, protocol.Error{Message: "could not load room"})
 		return
 	}
-	response := protocol.RoomEntry{RoomCode: state.RoomCode, ClaimedSeats: len(state.Players)}
+	response := protocol.RoomEntry{RoomCode: state.RoomCode, ClaimedSeats: len(state.Players),
+		Completed: state.Position != nil && state.Position.Game != nil && state.Position.Game.Result != nil}
 	if userID != "" && (state.You.Seat == protocol.SeatPlayer1 || state.You.Seat == protocol.SeatPlayer2) {
 		response.YourSeat = &state.You.Seat
 	}
@@ -147,6 +156,17 @@ func (h *Handler) handleCreateRoom(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) handleRoomWebsocket(w http.ResponseWriter, r *http.Request) {
+	// Browser WebSockets use cookies but are not protected by CORS.
+	origins := r.Header.Values("Origin")
+	if len(origins) != 1 {
+		http.Error(w, "WebSocket origin not allowed", http.StatusForbidden)
+		return
+	}
+	if _, allowed := h.allowedWebSocketOrigins[origins[0]]; !allowed {
+		http.Error(w, "WebSocket origin not allowed", http.StatusForbidden)
+		return
+	}
+
 	roomCode := strings.ToUpper(strings.TrimSpace(r.PathValue("roomCode")))
 	if roomCode == "" {
 		writeJSON(w, http.StatusBadRequest, protocol.Error{Message: "missing room code"})
@@ -229,10 +249,25 @@ func (h *Handler) handleClientMessage(roomCode string, clientID string, userID s
 			h.sendMoveRejected(roomCode, clientID, 0, "malformed_action", "invalid move")
 			return
 		}
-		_, err = h.rooms.ApplyMove(roomCode, userID, move)
-		if err != nil {
+		if _, err := h.rooms.ApplyMove(roomCode, userID, move); err != nil {
 			h.sendMoveRejected(roomCode, clientID, move.Seq, moveRejectCode(err), moveRejectReason(err))
+		}
+	case protocol.TypeGameCommand:
+		command, err := protocol.Decode[protocol.GameCommand](envelope.Payload)
+		if err != nil {
+			h.rooms.Send(roomCode, clientID, mustEncode(protocol.TypeGameRejected, protocol.GameRejected{
+				Code: "malformed_action", Reason: "Invalid game command.",
+			}))
 			return
+		}
+		if err := h.rooms.ApplyGameCommand(roomCode, userID, command); err != nil {
+			reason := moveRejectReason(err)
+			if errors.Is(err, rooms.ErrGameCommand) {
+				reason = err.Error()
+			}
+			h.rooms.Send(roomCode, clientID, mustEncode(protocol.TypeGameRejected, protocol.GameRejected{
+				Code: moveRejectCode(err), Reason: reason, Version: command.Version,
+			}))
 		}
 	default:
 		h.sendError(roomCode, clientID, "unknown message type")
@@ -321,6 +356,8 @@ func moveRejectCode(err error) string {
 		return "revision_mismatch"
 	case errors.Is(err, rooms.ErrGameInactive):
 		return "game_inactive"
+	case errors.Is(err, rooms.ErrGameCommand):
+		return "game_command_invalid"
 	default:
 		return "internal_error"
 	}

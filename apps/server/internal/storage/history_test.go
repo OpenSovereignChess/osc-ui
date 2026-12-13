@@ -39,6 +39,7 @@ func TestSnapshotIncludesHistoryPositionsAfterRestart(t *testing.T) {
 		// History contains the same display data, without unusable legal options.
 		expected := *positions[i]
 		expected.LegalActions = nil
+		expected.Game = nil
 		if move.Seq != i+1 || move.Notation == "" || len(move.Position.LegalActions) != 0 || !reflect.DeepEqual(move.Position, &expected) {
 			t.Fatalf("history position %d: %+v", i, move)
 		}
@@ -66,7 +67,7 @@ func TestUnavailableHistoryDoesNotReplaceSavedLivePosition(t *testing.T) {
 		`UPDATE moves SET action_json=NULL`,
 		`UPDATE moves SET seq=3`,
 		`DELETE FROM moves`,
-		`UPDATE games SET current_state=json_set(current_state, '$.unmovedKings[0]', json('false'))`,
+		`UPDATE games SET current_state=json_set(current_state, '$.unmovedKings[0]', json('false')), draw_history=''`,
 	} {
 		t.Run(corruption, func(t *testing.T) {
 			db, _, one, two := authoritativeGame(t)
@@ -77,6 +78,7 @@ func TestUnavailableHistoryDoesNotReplaceSavedLivePosition(t *testing.T) {
 				t.Fatal(err)
 			}
 			expected := gameops.View(persisted(t, db))
+			expected.Game = &protocol.GameState{Version: 1}
 			state, err := db.Snapshot(testContext, "RULES", one)
 			if err != nil || state.InitialPosition != nil || state.HistoryUnavailableReason == "" || !reflect.DeepEqual(state.Position, expected) || state.Seq != 1 {
 				t.Fatalf("live snapshot affected by history: %+v %v", state, err)
