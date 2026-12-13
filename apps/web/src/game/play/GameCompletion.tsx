@@ -22,11 +22,7 @@ function resultText(result: GameResult): string {
   return `${outcome} by ${reasons[result.reason]}`;
 }
 
-export default function GameCompletion(props: {
-  seat?: Seat;
-  players: number;
-  seq: number;
-}) {
+export default function GameCompletion(props: { seat?: Seat }) {
   const lifecycle = useGameSession().lifecycle;
   if (!lifecycle) return null;
   const game = lifecycle.state;
@@ -51,35 +47,56 @@ export default function GameCompletion(props: {
         </Show>
         <Show when={lifecycle.pending()}>Submitting game action…</Show>
       </div>
-      <Show
-        when={
-          game() &&
-          !game()?.result &&
-          props.players === 2 &&
-          props.seat !== "observer"
-        }
-      >
-        <div class="play-room-actions" aria-label="Game result actions">
-          <Show when={props.seq >= 2 && !offer()}>
+      <Show when={!game()?.result && incoming() && isPlayer(props.seat)}>
+        <div class="play-room-actions" aria-label="Respond to draw offer">
+          <Button
+            disabled={disabled()}
+            onClick={() => lifecycle.submit("accept_draw")}
+          >
+            Accept draw
+          </Button>
+          <Button
+            disabled={disabled()}
+            onClick={() => lifecycle.submit("decline_draw")}
+          >
+            Decline draw
+          </Button>
+        </div>
+      </Show>
+    </>
+  );
+}
+
+function isPlayer(seat?: Seat): boolean {
+  return seat === "player1" || seat === "player2";
+}
+
+export function GameCompletionActions(props: {
+  seat?: Seat;
+  players: number;
+  seq: number;
+}) {
+  const lifecycle = useGameSession().lifecycle;
+  if (!lifecycle) return null;
+  const game = lifecycle.state;
+  const disabled = () => !lifecycle.canSubmit();
+
+  return (
+    <Show
+      when={
+        game() && !game()?.result && props.players === 2 && isPlayer(props.seat)
+      }
+    >
+      <section class="board-play-control-group" aria-label="Draw and resign">
+        <h2>Draw and resign</h2>
+        <div class="board-play-control-actions">
+          <Show when={props.seq >= 2 && !game()?.drawOffer}>
             <Button
               disabled={disabled()}
               onClick={() => lifecycle.submit("offer_draw")}
+              size="sm"
             >
               Offer draw
-            </Button>
-          </Show>
-          <Show when={incoming()}>
-            <Button
-              disabled={disabled()}
-              onClick={() => lifecycle.submit("accept_draw")}
-            >
-              Accept draw
-            </Button>
-            <Button
-              disabled={disabled()}
-              onClick={() => lifecycle.submit("decline_draw")}
-            >
-              Decline draw
             </Button>
           </Show>
           <Button
@@ -88,11 +105,12 @@ export default function GameCompletion(props: {
               if (window.confirm("Resign this game?"))
                 lifecycle.submit("resign");
             }}
+            size="sm"
           >
             Resign
           </Button>
         </div>
-      </Show>
-    </>
+      </section>
+    </Show>
   );
 }

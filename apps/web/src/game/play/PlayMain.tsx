@@ -33,7 +33,7 @@ import {
 import { createRoomEntryLookup, fetchRoomEntry } from "./roomEntry.ts";
 import { watchRoomSocket } from "./roomConnection.ts";
 import GameNotFound from "./GameNotFound.tsx";
-import GameCompletion from "./GameCompletion.tsx";
+import GameCompletion, { GameCompletionActions } from "./GameCompletion.tsx";
 
 import "./play-main.css";
 
@@ -290,11 +290,7 @@ export default function PlayMain() {
 
             <Show when={roomInfo().role}>
               <RoomDetails info={roomInfo()} />
-              <GameCompletion
-                seat={roomInfo().role}
-                players={roomInfo().players}
-                seq={roomInfo().seq}
-              />
+              <GameCompletion seat={roomInfo().role} />
             </Show>
 
             <Show when={error()}>
@@ -304,7 +300,16 @@ export default function PlayMain() {
         </aside>
         <Show when={boardVisible()}>
           <div class="tool-stage play-stage">
-            <Container showBoardTelemetry />
+            <Container
+              showBoardTelemetry
+              gameActions={
+                <GameCompletionActions
+                  seat={roomInfo().role}
+                  players={roomInfo().players}
+                  seq={roomInfo().seq}
+                />
+              }
+            />
           </div>
         </Show>
       </section>

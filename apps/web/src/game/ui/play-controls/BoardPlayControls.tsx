@@ -1,4 +1,4 @@
-import { For, Show } from "solid-js";
+import { For, Show, type JSX } from "solid-js";
 
 import Button from "../../../app/components/Button.tsx";
 
@@ -13,6 +13,7 @@ export interface PlayControlAction {
 interface BoardPlayControlsProps {
   readonly castleActions: readonly PlayControlAction[];
   readonly defectActions: readonly PlayControlAction[];
+  readonly children?: JSX.Element;
 }
 
 export default function BoardPlayControls(props: BoardPlayControlsProps) {
@@ -72,6 +73,7 @@ export default function BoardPlayControls(props: BoardPlayControlsProps) {
           </Show>
         </div>
       </section>
+      {props.children}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import {
   createSignal,
   onCleanup,
   onMount,
+  type JSX,
 } from "solid-js";
 import Button from "../../../app/components/Button.tsx";
 import { createBoardBounds } from "../board/createBoardBounds.ts";
@@ -25,6 +26,7 @@ import "./container.css";
 type ContainerProps = {
   showBoardTelemetry?: boolean;
   showControls?: boolean;
+  gameActions?: JSX.Element;
 };
 
 export default function Container(props: ContainerProps) {
@@ -285,7 +287,9 @@ export default function Container(props: ContainerProps) {
                       label: option.label,
                       onClick: () => session.submitAction(option.action),
                     }))}
-                  />
+                  >
+                    {props.gameActions}
+                  </BoardPlayControls>
                 ),
               },
             ]}
