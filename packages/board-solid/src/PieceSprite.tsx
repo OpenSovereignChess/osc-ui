@@ -14,6 +14,7 @@ type PieceSpriteProps = {
   bounds?: DOMRectReadOnly;
   dragPosition?: NumberPair;
   dragging?: boolean;
+  inCheck?: boolean;
   key: BoardKey;
   orientation: BoardOrientation;
   piece: BoardPiece;
@@ -45,7 +46,7 @@ export default function PieceSprite(props: PieceSpriteProps) {
     <div
       class={`piece text-xs ${props.piece.role} ${props.piece.color}${
         props.dragging ? " dragging" : ""
-      }`}
+      }${props.inCheck ? " in-check" : ""}`}
       style={{
         transform: offset()
           ? `translate(${offset()![0]}px, ${offset()![1]}px)`

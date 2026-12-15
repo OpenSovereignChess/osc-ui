@@ -282,6 +282,9 @@ export default function AnalysisBoard() {
               canMove={(orig, dest) =>
                 canMove(orig as types.Key, dest as types.Key)
               }
+              checkedKey={
+                isLatest() && session.pending() ? undefined : position()?.check
+              }
               moveHintKeys={legalDestinations()}
               onCancelDrag={() => setSelectedKey(undefined)}
               onMovePiece={(orig, dest) =>

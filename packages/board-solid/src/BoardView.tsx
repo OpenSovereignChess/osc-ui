@@ -1,5 +1,6 @@
 import {
   For,
+  Show,
   createEffect,
   createMemo,
   createSignal,
@@ -35,6 +36,7 @@ type BoardViewProps = {
   bounds?: DOMRectReadOnly;
   canDragPiece?: (key: BoardKey, piece: BoardPiece) => boolean;
   canMove?: (orig: BoardKey, dest: BoardKey) => boolean;
+  checkedKey?: BoardKey;
   children?: JSX.Element;
   fallback?: JSX.Element;
   moveHintKeys?: Iterable<BoardKey>;
@@ -54,6 +56,8 @@ export default function BoardView(props: BoardViewProps) {
   const [hasDragIntent, setHasDragIntent] = createSignal(false);
   const [dropTargetKey, setDropTargetKey] = createSignal<BoardKey>();
   const pieces = createMemo(() => new Map([...props.pieces]));
+  // Keep sprites mounted across snapshots so an unchanged check doesn't shake again.
+  const pieceKeys = createMemo(() => [...pieces().keys()]);
   const moveHintKeys = createMemo(() => [...(props.moveHintKeys ?? [])]);
 
   const setBoardRef = (el: HTMLElement) => {
@@ -239,20 +243,33 @@ export default function BoardView(props: BoardViewProps) {
 
   return (
     <div class="board" ref={setBoardRef}>
-      <For each={[...props.pieces]} fallback={props.fallback}>
-        {([key, piece]) => (
+      <For each={pieceKeys()} fallback={props.fallback}>
+        {(key) => (
           <PieceSprite
-            bounds={draggingPiece()?.key === key ? pointerBounds() : props.bounds}
+            bounds={
+              draggingPiece()?.key === key ? pointerBounds() : props.bounds
+            }
+            inCheck={props.checkedKey === key}
             dragPosition={
               draggingPiece()?.key === key ? draggingPiece()?.pos : undefined
             }
             dragging={draggingPiece()?.key === key}
             key={key}
             orientation={props.orientation}
-            piece={piece}
+            piece={pieces().get(key)!}
           />
         )}
       </For>
+      <Show when={props.checkedKey} keyed>
+        {(key) => (
+          <HighlightSquare
+            bounds={props.bounds}
+            colorClass="in-check"
+            key={key}
+            orientation={props.orientation}
+          />
+        )}
+      </Show>
       <HighlightSquare
         bounds={props.bounds}
         colorClass="selected"

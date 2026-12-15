@@ -14,6 +14,7 @@ import type {
 type Orientation = Extract<types.Color, "white" | "black">;
 
 export interface GameSnapshot {
+  checkedKey?: types.Key;
   coordinates: boolean;
   orientation: Orientation;
   pieces: types.Pieces;

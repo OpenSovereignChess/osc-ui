@@ -38,6 +38,7 @@ export default function Board(props: BoardProps) {
         !dropMode() &&
         props.board.canMove(props.state, orig as types.Key, dest as types.Key)
       }
+      checkedKey={props.snapshot.checkedKey}
       fallback={<div>Loading...</div>}
       moveHintKeys={moveHintKeys()}
       onCancelDrag={() => {

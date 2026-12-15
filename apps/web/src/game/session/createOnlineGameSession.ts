@@ -381,7 +381,8 @@ export function createOnlineGameSession(
   }
 
   const getSnapshot = createMemo(() => {
-    const pieces = piecesOf(displayed()?.position ?? live());
+    const position = displayed()?.position ?? live();
+    const pieces = piecesOf(position);
     // Keep the dragged pawn at the drop square while the local picker is open,
     // too. No promoted role or resulting regime is guessed before selection.
     const choosing = !browsing() ? promotion() : undefined;
@@ -395,12 +396,13 @@ export function createOnlineGameSession(
       else pieces.delete(key as types.Key);
     }
     return {
+      checkedKey: choosing || preview ? undefined : position?.check,
       coordinates: state.interaction.coordinates,
       orientation: state.position.orientation,
       selected: state.interaction.selected,
       pieces,
       pending: !!pending(),
-      status: (displayed()?.position ?? live())?.status,
+      status: position?.status,
     };
   });
 

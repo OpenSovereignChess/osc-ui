@@ -11,6 +11,24 @@
 }
 
 .piece.dragging {
+  --check-shake-distance: 0%;
   z-index: 4;
   cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .piece.in-check {
+    animation: king-check-shake 320ms ease-in-out;
+  }
+}
+
+@keyframes king-check-shake {
+  20%,
+  60% {
+    translate: calc(-1 * var(--check-shake-distance, 6%));
+  }
+  40%,
+  80% {
+    translate: var(--check-shake-distance, 6%);
+  }
 }
