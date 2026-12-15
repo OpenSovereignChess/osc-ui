@@ -158,4 +158,7 @@ rsync -av server osc@<ip address>:/srv/osc-server/
 
 # Restart service
 ssh osc@<ip address> 'sudo systemctl restart osc-server'
+
+# To view access logs
+sudo goaccess /var/log/caddy/access.log --log-format=CADDY
 ```

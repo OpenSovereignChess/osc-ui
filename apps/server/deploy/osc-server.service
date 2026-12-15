@@ -6,8 +6,7 @@ After=network.target
 User=osc
 Group=osc
 WorkingDirectory=/srv/osc-server
-Environment=OSC_DB_PATH=/var/lib/osc/osc.db
-Environment=OSC_WS_ORIGINS=https://playsovereignchess.com
+Environment=OSC_WS_ORIGINS=https://playsovereignchess.com,playsovereignchess.com
 ExecStart=/srv/osc-server/server
 Restart=always
 RestartSec=3
