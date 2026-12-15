@@ -52,7 +52,7 @@ test("Play renders real Moves and Actions tabs with live player telemetry", () =
   expect(html).toContain('aria-label="Go to previous move"');
   expect(html).toContain('aria-label="Go to next move"');
   expect(html).toContain('aria-label="Return to live position"');
-  expect(html).toContain("Live position");
+  expect(html).toContain('class="sr-only" role="status"></div>');
   expect(html).toContain('aria-label="Castle"');
   expect(html).toContain('aria-label="Defect"');
   expect(html).toContain('aria-label="Opponent board telemetry"');
@@ -69,7 +69,7 @@ test.each([0, 1])(
       session.setOnlineSeat("player1");
       session.applyServerMoves(
         [fixture.move as RoomMove],
-        fixture.move.position,
+        { ...fixture.move.position, status: "check" },
         fixture.before,
       );
       session.viewHistory(index);
@@ -83,11 +83,11 @@ test.each([0, 1])(
     expect(html).toContain('aria-label="View move 1, player 1"');
     expect(html).toContain(fixture.move.notation);
     if (index === 0) {
-      expect(html).toContain("Viewing move 0 of 1. Live game continues.");
       expect(html).not.toContain('aria-current="step"');
+      expect(html).not.toContain("In check");
     } else {
-      expect(html).toContain("Live position");
       expect(html).toContain('aria-current="step"');
+      expect(html).toContain("In check");
     }
   },
 );

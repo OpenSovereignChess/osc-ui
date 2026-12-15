@@ -4,6 +4,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  on,
   onCleanup,
   onMount,
   type JSX,
@@ -87,6 +88,23 @@ export default function Container(props: ContainerProps) {
   const viewingHistory = () =>
     session.getHistoryIndex() !== session.getHistoryLength();
   const completed = () => !!session.lifecycle?.state()?.result;
+  const historyAnnouncement = createMemo(
+    on(
+      [session.getHistoryIndex, session.getHistoryLength],
+      ([index, length], previous) => {
+        if (!previous) return "";
+        if (index !== length) {
+          return index === 0
+            ? "Starting position, before move 1."
+            : `Viewing move ${index} of ${length}.`;
+        }
+        if (previous[0] === previous[1]) return "";
+        return completed()
+          ? "Viewing the final position."
+          : "Returned to the live position.";
+      },
+    ),
+  );
   const clockFor = (side: "player1" | "player2") => {
     if (viewingHistory() || completed()) return "—";
     clockTick();
@@ -154,6 +172,9 @@ export default function Container(props: ContainerProps) {
           <BoardSurface />
         )}
         <Show when={showControls()}>
+          <div class="sr-only" role="status">
+            {historyAnnouncement()}
+          </div>
           <GamePanel
             label="Game moves and actions"
             initialTabId="moves"
@@ -218,13 +239,13 @@ export default function Container(props: ContainerProps) {
                       </Button>
                     </div>
                     <p class="play-history-status" aria-live="polite">
-                      {viewingHistory()
-                        ? `Viewing move ${session.getHistoryIndex()} of ${session.getHistoryLength()}.${completed() ? " Game complete." : " Live game continues."}`
-                        : session.getSnapshot().pending
-                          ? "Move pending…"
-                          : completed()
-                            ? "Final position"
-                            : `Live position${session.getSnapshot().status && session.getSnapshot().status !== "ongoing" ? ` · ${session.getSnapshot().status}` : ""}`}
+                      {session.getSnapshot().pending
+                        ? "Move pending…"
+                        : !viewingHistory() &&
+                            !completed() &&
+                            session.getSnapshot().status === "check"
+                          ? "In check"
+                          : ""}
                     </p>
                     <Show
                       when={
