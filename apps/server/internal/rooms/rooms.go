@@ -7,6 +7,7 @@ import (
 	"errors"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/opensovereignchess/osc-ui/apps/server/internal/protocol"
 )
@@ -132,6 +133,17 @@ func (s *Store) Snapshot(code string, userID string) (protocol.RoomState, error)
 	return s.repo.Snapshot(context.Background(), normalizeCode(code), userID)
 }
 
+func sampleTurnClock(position *protocol.PositionView) {
+	if position == nil {
+		return
+	}
+	startedAt, err := time.Parse(time.RFC3339Nano, position.TurnStartedAt)
+	if err == nil {
+		elapsed := max(0, time.Since(startedAt).Milliseconds())
+		position.TurnElapsedMS = &elapsed
+	}
+}
+
 // SendSnapshot orders reconnect/refresh snapshots with committed broadcasts, so
 // a newly joined client cannot receive a stale snapshot after a newer move.
 func (s *Store) SendSnapshot(code, userID, clientID string) error {
@@ -141,6 +153,7 @@ func (s *Store) SendSnapshot(code, userID, clientID string) error {
 	if err != nil {
 		return err
 	}
+	sampleTurnClock(state.Position)
 	message, err := protocol.Encode(protocol.TypeRoomState, state)
 	if err != nil {
 		return err
@@ -156,6 +169,7 @@ func (s *Store) ApplyMove(code string, userID string, move protocol.ClientMove) 
 	if err != nil {
 		return protocol.Move{}, err
 	}
+	sampleTurnClock(applied.Position)
 	message, err := protocol.Encode(protocol.TypeMoveApplied, applied)
 	if err != nil {
 		return protocol.Move{}, err

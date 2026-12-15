@@ -3,6 +3,7 @@ package storage
 import (
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/opensovereignchess/osc-ui/apps/server/internal/gameops"
 	"github.com/opensovereignchess/osc-ui/apps/server/internal/protocol"
@@ -11,9 +12,16 @@ import (
 
 func TestSnapshotIncludesHistoryPositionsAfterRestart(t *testing.T) {
 	db, path, one, two := authoritativeGame(t)
+	const firstClaim = "2025-01-01T12:00:00Z"
+	if _, err := db.db.Exec(`UPDATE game_seats SET claimed_at = ? WHERE seat = ?`, firstClaim, protocol.SeatPlayer1); err != nil {
+		t.Fatal(err)
+	}
 	initial, err := db.Snapshot(testContext, "RULES", one)
 	if err != nil || initial.InitialPosition == nil || initial.InitialPosition.FEN != gameops.View(rules.Initial()).FEN || len(initial.Moves) != 0 {
 		t.Fatalf("initial snapshot: %+v %v", initial, err)
+	}
+	if initial.Position.TurnStartedAt != firstClaim {
+		t.Fatalf("initial turn started at %q, want %q", initial.Position.TurnStartedAt, firstClaim)
 	}
 	positions := []*protocol.PositionView{}
 	for i, move := range []protocol.ClientMove{
@@ -29,6 +37,9 @@ func TestSnapshotIncludesHistoryPositionsAfterRestart(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		if _, err := time.Parse(time.RFC3339Nano, applied.Position.TurnStartedAt); err != nil {
+			t.Fatalf("move %d has no valid turn timestamp: %v", move.Seq, err)
+		}
 		positions = append(positions, applied.Position)
 	}
 	before, err := db.Snapshot(testContext, "RULES", one)
@@ -40,6 +51,7 @@ func TestSnapshotIncludesHistoryPositionsAfterRestart(t *testing.T) {
 		expected := *positions[i]
 		expected.LegalActions = nil
 		expected.Game = nil
+		expected.TurnStartedAt = ""
 		if move.Seq != i+1 || move.Notation == "" || len(move.Position.LegalActions) != 0 || !reflect.DeepEqual(move.Position, &expected) {
 			t.Fatalf("history position %d: %+v", i, move)
 		}
@@ -59,6 +71,13 @@ func TestSnapshotIncludesHistoryPositionsAfterRestart(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(before, after) {
 		t.Fatalf("history changed after restart: %+v %v", after, err)
 	}
+	if _, err := db.ApplyGameCommand(testContext, "RULES", two, protocol.GameCommand{Version: 4, Kind: "offer_draw"}); err != nil {
+		t.Fatal(err)
+	}
+	afterOffer, err := db.Snapshot(testContext, "RULES", two)
+	if err != nil || afterOffer.Position.TurnStartedAt != before.Position.TurnStartedAt {
+		t.Fatalf("draw offer changed the turn timestamp: %+v %v", afterOffer, err)
+	}
 }
 
 func TestUnavailableHistoryDoesNotReplaceSavedLivePosition(t *testing.T) {
@@ -71,7 +90,8 @@ func TestUnavailableHistoryDoesNotReplaceSavedLivePosition(t *testing.T) {
 	} {
 		t.Run(corruption, func(t *testing.T) {
 			db, _, one, two := authoritativeGame(t)
-			if _, err := db.ApplyMove(testContext, "RULES", one, protocol.ClientMove{Seq: 1, Orig: "e2", Dest: "e4"}); err != nil {
+			applied, err := db.ApplyMove(testContext, "RULES", one, protocol.ClientMove{Seq: 1, Orig: "e2", Dest: "e4"})
+			if err != nil {
 				t.Fatal(err)
 			}
 			if _, err := db.db.Exec(corruption); err != nil {
@@ -80,6 +100,9 @@ func TestUnavailableHistoryDoesNotReplaceSavedLivePosition(t *testing.T) {
 			expected := gameops.View(persisted(t, db))
 			expected.Game = &protocol.GameState{Version: 1}
 			state, err := db.Snapshot(testContext, "RULES", one)
+			if len(state.Moves) == 1 && state.Moves[0].Seq == 1 {
+				expected.TurnStartedAt = applied.Position.TurnStartedAt
+			}
 			if err != nil || state.InitialPosition != nil || state.HistoryUnavailableReason == "" || !reflect.DeepEqual(state.Position, expected) || state.Seq != 1 {
 				t.Fatalf("live snapshot affected by history: %+v %v", state, err)
 			}

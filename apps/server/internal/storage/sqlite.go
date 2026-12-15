@@ -365,6 +365,17 @@ func (s *SQLite) Snapshot(ctx context.Context, roomCode string, userID string) (
 		moves = history
 	}
 	view := gameops.LiveView(p, &g.game)
+	// Lifecycle updates can change games.updated_at without advancing the turn.
+	if err := tx.QueryRowContext(ctx, `
+		SELECT COALESCE(CASE WHEN seq = 0 THEN
+			(SELECT claimed_at FROM game_seats WHERE game_id = games.id AND seat = ?)
+		ELSE
+			(SELECT created_at FROM moves WHERE game_id = games.id AND seq = games.seq)
+		END, '')
+		FROM games WHERE id = ?
+	`, protocol.SeatPlayer1, g.id).Scan(&view.TurnStartedAt); err != nil {
+		return protocol.RoomState{}, err
+	}
 	if len(moves) > 0 {
 		last := moves[len(moves)-1]
 		if last.Position != nil {
@@ -436,6 +447,7 @@ func (s *SQLite) ApplyMove(ctx context.Context, roomCode string, moveUserID stri
 		view.LegalActions = nil
 	}
 	view.LastAction, view.Notation = &canonical, notation
+	view.TurnStartedAt = now
 	applied := protocol.Move{Position: view, Notation: notation, Seq: move.Seq, Seat: seat, Kind: move.Kind, Orig: move.Orig, Dest: move.Dest, Promotion: move.Promotion, Color: move.Color, Rook: canonical.Rook, KingTo: canonical.KingTo}
 	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO moves (game_id, seq, seat, kind, orig, dest, promotion, color, created_at, action_json, notation)

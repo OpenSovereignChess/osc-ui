@@ -51,18 +51,20 @@ type ClientMove struct {
 // PositionView is a rendering snapshot, never the persisted engine state.
 // FEN remains for the Phase 3 client bridge; online clients use the explicit fields.
 type PositionView struct {
-	FEN          string                 `json:"fen"`
-	Revision     uint64                 `json:"revision"`
-	Pieces       map[string]RenderPiece `json:"pieces"`
-	Turn         Seat                   `json:"turn"`
-	Owned        map[Seat]string        `json:"owned"`
-	Controlled   map[Seat][]string      `json:"controlled"`
-	Check        string                 `json:"check,omitempty"`
-	Status       string                 `json:"status"`
-	LastAction   *ClientMove            `json:"lastAction,omitempty"`
-	Notation     string                 `json:"notation,omitempty"`
-	LegalActions []LegalOption          `json:"legalActions,omitempty"`
-	Game         *GameState             `json:"game,omitempty"`
+	FEN           string                 `json:"fen"`
+	Revision      uint64                 `json:"revision"`
+	Pieces        map[string]RenderPiece `json:"pieces"`
+	Turn          Seat                   `json:"turn"`
+	Owned         map[Seat]string        `json:"owned"`
+	Controlled    map[Seat][]string      `json:"controlled"`
+	Check         string                 `json:"check,omitempty"`
+	Status        string                 `json:"status"`
+	TurnStartedAt string                 `json:"-"`
+	TurnElapsedMS *int64                 `json:"turnElapsedMs,omitempty"`
+	LastAction    *ClientMove            `json:"lastAction,omitempty"`
+	Notation      string                 `json:"notation,omitempty"`
+	LegalActions  []LegalOption          `json:"legalActions,omitempty"`
+	Game          *GameState             `json:"game,omitempty"`
 }
 
 type RenderPiece struct {

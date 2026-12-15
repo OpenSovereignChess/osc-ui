@@ -73,6 +73,7 @@ export interface PositionView {
   controlled?: Record<"player1" | "player2", Color[]>;
   check?: types.Key;
   status?: "ongoing" | "check" | "checkmate" | "stalemate";
+  turnElapsedMs?: number;
   lastAction?: ClientAction;
   notation?: string;
   legalActions?: LegalOption[];

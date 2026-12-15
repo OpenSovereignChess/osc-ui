@@ -3,6 +3,7 @@ import { createStore } from "solid-js/store";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { defaults } from "../state/state.ts";
 import type { AuthoritativePosition, RoomMove } from "../online/protocol.ts";
+import { clockTextForPlayer } from "./boardTelemetry.ts";
 import { createOnlineGameSession } from "./createOnlineGameSession.ts";
 import { serverFixtures } from "./serverFixtures.testData.ts";
 
@@ -12,7 +13,11 @@ vi.mock("solid-js/store", () =>
 );
 
 const disposers: (() => void)[] = [];
-beforeEach(() => vi.useFakeTimers());
+beforeEach(() =>
+  vi.useFakeTimers({
+    toFake: ["Date", "performance", "setTimeout", "clearTimeout"],
+  }),
+);
 afterEach(() => {
   disposers.splice(0).forEach((dispose) => dispose());
   vi.useRealTimers();
@@ -36,6 +41,48 @@ function harness(position = serverFixtures[0].before) {
     return { session, state, send, sendGameCommand, refresh };
   });
 }
+
+test("turn clocks use server elapsed time despite browser clock skew and changes", () => {
+  vi.setSystemTime(new Date("2026-01-01T11:00:00Z"));
+  const fixture = serverFixtures[0];
+  const initial = {
+    ...fixture.before,
+    turnElapsedMs: 300_000,
+  };
+  const { session } = harness(initial);
+  const clock = (side: "player1" | "player2") =>
+    clockTextForPlayer(session.getBoardTelemetry(), side, performance.now());
+  expect(clock("player1")).toBe("5:00");
+
+  const move = {
+    ...fixture.move,
+    position: {
+      ...fixture.move.position,
+      turnElapsedMs: 0,
+    },
+  };
+  expect(session.applyServerMove(move)).toBe(true);
+  expect(clock("player1")).toBe("0:00");
+  expect(clock("player2")).toBe("0:00");
+
+  vi.setSystemTime(new Date("2026-01-01T13:00:00Z"));
+  vi.advanceTimersByTime(60_000);
+  expect(clock("player2")).toBe("1:00");
+  session.setConnected(false);
+  const refreshed = { ...move.position, turnElapsedMs: 65_000 };
+  expect(session.applyServerMoves([move], refreshed, initial)).toBe(true);
+  expect(clock("player2")).toBe("1:05");
+  expect(
+    clockTextForPlayer(
+      harness(refreshed).session.getBoardTelemetry(),
+      "player2",
+      performance.now(),
+    ),
+  ).toBe("1:05");
+
+  session.resetOnline();
+  expect(clock("player1")).toBe("—");
+});
 
 test("same-position game updates preserve history and completion locks the board", () => {
   const fixture = serverFixtures[0];

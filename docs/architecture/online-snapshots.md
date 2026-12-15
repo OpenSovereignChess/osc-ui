@@ -22,6 +22,8 @@ engine-state schema migration is needed for Phase 4.
 - `turn`, `owned`, `controlled`: player seats remain distinct from army colors;
 - `check`: checked king square, omitted when not checked;
 - `status`: `ongoing`, `check`, `checkmate`, or `stalemate`;
+- `turnElapsedMs`, when the live turn start is known;
+  the display advances the server's elapsed sample using a monotonic clock;
 - `lastAction` and `notation`, when available;
 - `legalActions`: all options for the side to move, omitted when empty.
 

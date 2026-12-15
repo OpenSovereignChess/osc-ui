@@ -35,7 +35,9 @@ export default function Container(props: ContainerProps) {
   const [boardEl, setBoardEl] = createSignal<HTMLElement>();
   const bounds = createBoardBounds(wrapEl, containerEl);
   const [domRegistered, setDomRegistered] = createSignal<boolean>(false);
-  const [clockNow, setClockNow] = createSignal(Date.now());
+  // The tick invalidates the display; read the clock when rendering so a newly
+  // received server sample is never compared with the previous tick's time.
+  const [clockTick, setClockTick] = createSignal(0);
   const session = useGameSession();
   const showControls = () => props.showControls ?? true;
   const showBoardTelemetry = () => props.showBoardTelemetry ?? false;
@@ -67,7 +69,7 @@ export default function Container(props: ContainerProps) {
     const onFlipBoard = (): void => session.flipOrientation();
     window.addEventListener("osc:flip-board", onFlipBoard);
     const clockInterval = showBoardTelemetry()
-      ? window.setInterval(() => setClockNow(Date.now()), 1000)
+      ? window.setInterval(() => setClockTick((tick) => tick + 1), 1000)
       : undefined;
     onCleanup(() => {
       if (clockInterval !== undefined) {
@@ -80,10 +82,11 @@ export default function Container(props: ContainerProps) {
   const viewingHistory = () =>
     session.getHistoryIndex() !== session.getHistoryLength();
   const completed = () => !!session.lifecycle?.state()?.result;
-  const clockFor = (side: "player1" | "player2") =>
-    viewingHistory() || completed()
-      ? "—"
-      : clockTextForPlayer(boardTelemetry(), side, clockNow());
+  const clockFor = (side: "player1" | "player2") => {
+    if (viewingHistory() || completed()) return "—";
+    clockTick();
+    return clockTextForPlayer(boardTelemetry(), side, performance.now());
+  };
 
   const BoardSurface = () => (
     <div class="wrap" ref={setWrapEl}>

@@ -72,7 +72,6 @@ export function createOnlineGameSession(
     onGameCommand?: (command: GameCommand) => boolean | void;
     onRefresh?: () => void;
     pendingTimeoutMs?: number;
-    now?: () => number;
   } = {},
 ): OnlineGameSession {
   const board = createBoardActions(setState);
@@ -86,7 +85,8 @@ export function createOnlineGameSession(
   const [pending, setPending] = createSignal<LegalOption>();
   const [pendingCommand, setPendingCommand] = createSignal<number>();
   const [promotion, setPromotion] = createSignal<PromotionRequest>();
-  const [startedAt, setStartedAt] = createSignal((options.now ?? Date.now)());
+  const [turnStartedAtMonotonicMs, setTurnStartedAtMonotonicMs] =
+    createSignal<number>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   onCleanup(() => clearTimeout(timer));
 
@@ -266,6 +266,16 @@ export function createOnlineGameSession(
     return { position, captures };
   }
 
+  function syncTurnClock({ turnElapsedMs }: AuthoritativePosition) {
+    setTurnStartedAtMonotonicMs(
+      typeof turnElapsedMs === "number" &&
+        Number.isFinite(turnElapsedMs) &&
+        turnElapsedMs >= 0
+        ? performance.now() - turnElapsedMs
+        : undefined,
+    );
+  }
+
   function applyServerMove(action: SessionAction): boolean {
     const position = action.position;
     if (!isSnapshot(position) || action.seq !== position.revision) {
@@ -284,8 +294,8 @@ export function createOnlineGameSession(
       setSteps((current) => new Map(current).set(position.revision, next));
       setMoves((current) => [...current, action]);
       setLive(position);
+      syncTurnClock(position);
       if (followingLive) setIndex(position.revision);
-      setStartedAt((options.now ?? Date.now)());
       sync();
     });
     return true;
@@ -347,13 +357,12 @@ export function createOnlineGameSession(
         clearPending();
       setSteps(restored);
       setMoves([...actions]);
-      const advanced = position.revision !== revision();
       setLive(position);
+      syncTurnClock(position);
       setIndex(
         wasBrowsing && restored.has(oldIndex) ? oldIndex : position.revision,
       );
       setSynchronized(true);
-      if (advanced) setStartedAt((options.now ?? Date.now)());
       sync();
     });
     return true;
@@ -412,7 +421,9 @@ export function createOnlineGameSession(
     return {
       viewerSeat: seat(),
       turn: position?.turn ?? "player1",
-      turnStartedAt: startedAt(),
+      turnStartedAtMonotonicMs: browsing()
+        ? undefined
+        : turnStartedAtMonotonicMs(),
       players,
       top: players[order.top],
       bottom: players[order.bottom],
@@ -452,6 +463,7 @@ export function createOnlineGameSession(
       batch(() => {
         clearPending();
         setLive(undefined);
+        setTurnStartedAtMonotonicMs(undefined);
         setSteps(new Map());
         setMoves([]);
         setIndex(0);

@@ -22,7 +22,10 @@ test("orders board telemetry by viewer seat", () => {
 });
 
 test("formats count-up clocks and leaves inactive rows at zero", () => {
-  const telemetry = { turn: "player1", turnStartedAt: 1_000 } as const;
+  const telemetry = {
+    turn: "player1",
+    turnStartedAtMonotonicMs: 1_000,
+  } as const;
 
   expect(formatClock(65_400)).toBe("1:05");
   expect(clockTextForPlayer(telemetry, "player1", 66_400)).toBe("1:05");

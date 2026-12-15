@@ -185,10 +185,14 @@ func TestSnapshotRealWebsocketPlayersObserverAndRefresh(t *testing.T) {
 	for i, token := range tokens {
 		socket := connectSnapshotSocket(t, server.URL, room.Code, token)
 		sockets = append(sockets, socket)
+		state = protocol.RoomState{}
 		size := socket.receive(t, protocol.TypeRoomState, &state)
 		expected := []protocol.Seat{protocol.SeatPlayer1, protocol.SeatPlayer2, protocol.SeatObserver}[i]
 		if state.You.Seat != expected || state.Position == nil || len(state.Position.LegalActions) == 0 || len(state.Position.Pieces) == 0 || state.Position.Revision != 0 {
 			t.Fatal("missing authoritative initial snapshot")
+		}
+		if state.Position.TurnElapsedMS == nil || *state.Position.TurnElapsedMS < 0 {
+			t.Fatal("missing initial turn clock")
 		}
 		if i == 0 {
 			t.Logf("initial room_state: %d bytes", size)
@@ -214,6 +218,7 @@ func TestSnapshotRealWebsocketPlayersObserverAndRefresh(t *testing.T) {
 		sockets[i%2].send(t, protocol.TypeMakeMove, action)
 		var applied protocol.Move
 		for _, socket := range sockets {
+			applied = protocol.Move{}
 			size := socket.receive(t, protocol.TypeMoveApplied, &applied)
 			if size > maxBytes {
 				maxBytes = size
@@ -221,14 +226,21 @@ func TestSnapshotRealWebsocketPlayersObserverAndRefresh(t *testing.T) {
 			if applied.Position == nil || applied.Seq != i+1 || applied.Position.Revision != uint64(i+1) || applied.Position.LastAction == nil || applied.Position.Notation == "" || len(applied.Position.LegalActions) == 0 {
 				t.Fatal("incomplete committed snapshot")
 			}
+			if applied.Position.TurnElapsedMS == nil || *applied.Position.TurnElapsedMS < 0 {
+				t.Fatal("missing committed turn clock")
+			}
 		}
 		total += time.Since(start)
 		state.Position = applied.Position
 	}
+	state = protocol.RoomState{}
 	sockets[0].send(t, protocol.TypeJoinRoom, protocol.JoinRoom{RoomCode: room.Code})
 	sockets[0].receive(t, protocol.TypeRoomState, &state)
-	if state.Seq != count || state.Position.Revision != count || len(state.Moves) != count || state.InitialPosition == nil {
+	if state.Seq != count || state.Position == nil || state.Position.Revision != count || len(state.Moves) != count || state.InitialPosition == nil {
 		t.Fatal("refresh lost state/history")
+	}
+	if state.Position.TurnElapsedMS == nil || *state.Position.TurnElapsedMS < 0 {
+		t.Fatal("refresh lost the current turn clock")
 	}
 	for _, move := range state.Moves {
 		if move.Position == nil || move.Position.Revision != uint64(move.Seq) || len(move.Position.Pieces) == 0 || len(move.Position.LegalActions) != 0 {

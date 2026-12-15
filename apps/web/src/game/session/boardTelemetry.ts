@@ -13,7 +13,7 @@ export interface BoardPlayerTelemetry {
 export interface BoardTelemetry {
   readonly viewerSeat?: OnlineSeat;
   readonly turn: Side;
-  readonly turnStartedAt: number;
+  readonly turnStartedAtMonotonicMs?: number;
   readonly players: Readonly<Record<Side, BoardPlayerTelemetry>>;
   readonly top: BoardPlayerTelemetry;
   readonly bottom: BoardPlayerTelemetry;
@@ -38,12 +38,15 @@ export function formatClock(elapsedMs: number): string {
 }
 
 export function clockTextForPlayer(
-  telemetry: Pick<BoardTelemetry, "turn" | "turnStartedAt">,
+  telemetry: Pick<BoardTelemetry, "turn" | "turnStartedAtMonotonicMs">,
   side: Side,
-  now: number,
+  monotonicNowMs: number,
 ): string {
   if (telemetry.turn !== side) {
     return "0:00";
   }
-  return formatClock(now - telemetry.turnStartedAt);
+  if (telemetry.turnStartedAtMonotonicMs === undefined) {
+    return "—";
+  }
+  return formatClock(monotonicNowMs - telemetry.turnStartedAtMonotonicMs);
 }
