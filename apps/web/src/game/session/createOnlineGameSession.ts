@@ -288,14 +288,13 @@ export function createOnlineGameSession(
       return false;
     }
     batch(() => {
-      const followingLive = !browsing();
       const next = capturesAfter(steps().get(revision()), action, position);
       clearPending();
       setSteps((current) => new Map(current).set(position.revision, next));
       setMoves((current) => [...current, action]);
       setLive(position);
       syncTurnClock(position);
-      if (followingLive) setIndex(position.revision);
+      setIndex(position.revision);
       sync();
     });
     return true;
@@ -310,15 +309,15 @@ export function createOnlineGameSession(
       setConnected(false); // Fail closed against an old/incompatible server.
       return false;
     }
-    if (position.revision < revision()) return false;
+    const currentRevision = revision();
+    if (position.revision < currentRevision) return false;
     if (
-      position.revision === revision() &&
+      position.revision === currentRevision &&
       (position.game?.version ?? -1) < (live()?.game?.version ?? -1)
     )
       return false;
     batch(() => {
       const oldIndex = index();
-      const wasBrowsing = browsing();
       const restored = new Map<number, Step>();
       let previous: Step | undefined;
       if (isSnapshot(initial)) {
@@ -360,7 +359,9 @@ export function createOnlineGameSession(
       setLive(position);
       syncTurnClock(position);
       setIndex(
-        wasBrowsing && restored.has(oldIndex) ? oldIndex : position.revision,
+        position.revision === currentRevision && restored.has(oldIndex)
+          ? oldIndex
+          : position.revision,
       );
       setSynchronized(true);
       sync();

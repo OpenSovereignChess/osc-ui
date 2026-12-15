@@ -135,7 +135,7 @@
   outline-offset: -2px;
 }
 
-.analysis-history-list li button.active {
+.analysis-history-list li button[aria-current="step"] {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--card);

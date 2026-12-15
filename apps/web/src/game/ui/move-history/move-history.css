@@ -1,0 +1,21 @@
+.game-panel__body:has(> .move-history):not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.move-history {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.move-history > :not(ol) {
+  flex: none;
+}
+
+.move-history > ol {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}

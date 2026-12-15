@@ -16,6 +16,7 @@ import BoardPlayControls, {
   type PlayControlAction,
 } from "../ui/play-controls/BoardPlayControls.tsx";
 import GamePanel from "../ui/game-panel/GamePanel.tsx";
+import { createHistoryScroll } from "../ui/move-history/createHistoryScroll.ts";
 import type { PromotionRequest } from "../ui/promotion/types.ts";
 import { createAnalysisSession } from "./createAnalysisSession.ts";
 import { fenFromUrl, positionUrl, replaceFenUrl } from "../rules/fen.ts";
@@ -36,7 +37,6 @@ interface HistoryTurn {
 export default function AnalysisBoard() {
   let promotionPickerEl: HTMLDivElement | undefined;
   let fenOutputEl: HTMLTextAreaElement | undefined;
-  let historyListEl: HTMLOListElement | undefined;
   const [stageEl, setStageEl] = createSignal<HTMLElement>();
   const [containerEl, setContainerEl] = createSignal<HTMLElement>();
   const bounds = createBoardBounds(stageEl, containerEl);
@@ -86,6 +86,7 @@ export default function AnalysisBoard() {
     }
     return turns;
   });
+  const historyScroll = createHistoryScroll(currentIndex, historyTurns);
   const specialActions = (kind: "castle" | "defect"): PlayControlAction[] =>
     session
       .options()
@@ -196,33 +197,6 @@ export default function AnalysisBoard() {
     window.addEventListener("osc:flip-board", onFlipBoard);
     onCleanup(() => window.removeEventListener("osc:flip-board", onFlipBoard));
   });
-
-  const scrollActiveMoveIntoView = (): void => {
-    const index = currentIndex();
-    const moveCount = moves().length;
-    const viewport = historyListEl?.closest<HTMLElement>(".game-panel__body");
-    if (!historyListEl || !viewport || viewport.hidden) return;
-    if (index === 0) {
-      viewport.scrollTop = 0;
-      return;
-    }
-    if (index > moveCount) return;
-
-    const activeMove = historyListEl.querySelector<HTMLElement>(
-      `[data-history-index="${index}"]`,
-    );
-    if (!activeMove) return;
-
-    const viewportRect = viewport.getBoundingClientRect();
-    const activeRect = activeMove.getBoundingClientRect();
-    if (activeRect.top < viewportRect.top) {
-      viewport.scrollTop -= viewportRect.top - activeRect.top;
-    } else if (activeRect.bottom > viewportRect.bottom) {
-      viewport.scrollTop += activeRect.bottom - viewportRect.bottom;
-    }
-  };
-
-  createEffect(() => scrollActiveMoveIntoView());
 
   createEffect(() => {
     if (!pendingPromotion()) {
@@ -336,9 +310,9 @@ export default function AnalysisBoard() {
             {
               id: "moves",
               label: "Moves",
-              onActivate: scrollActiveMoveIntoView,
+              onActivate: historyScroll.revealActiveMove,
               content: () => (
-                <>
+                <section class="move-history">
                   <Show
                     when={
                       position()?.status !== "ongoing" && position()?.status
@@ -388,7 +362,10 @@ export default function AnalysisBoard() {
                     </Button>
                   </div>
 
-                  <ol class="analysis-history-list" ref={historyListEl}>
+                  <ol
+                    class="analysis-history-list"
+                    ref={historyScroll.setViewport}
+                  >
                     <For each={historyTurns()}>
                       {(turn) => (
                         <li>
@@ -398,13 +375,16 @@ export default function AnalysisBoard() {
                           {turn.first && (
                             <button
                               classList={{
-                                active: currentIndex() === turn.number * 2 - 1,
                                 future: currentIndex() < turn.number * 2 - 1,
                               }}
                               onClick={() =>
                                 setCurrentIndex(turn.number * 2 - 1)
                               }
-                              data-history-index={turn.number * 2 - 1}
+                              aria-current={
+                                currentIndex() === turn.number * 2 - 1
+                                  ? "step"
+                                  : undefined
+                              }
                               type="button"
                             >
                               {turn.first.san}
@@ -413,11 +393,14 @@ export default function AnalysisBoard() {
                           {turn.second && (
                             <button
                               classList={{
-                                active: currentIndex() === turn.number * 2,
                                 future: currentIndex() < turn.number * 2,
                               }}
                               onClick={() => setCurrentIndex(turn.number * 2)}
-                              data-history-index={turn.number * 2}
+                              aria-current={
+                                currentIndex() === turn.number * 2
+                                  ? "step"
+                                  : undefined
+                              }
                               type="button"
                             >
                               {turn.second.san}
@@ -431,7 +414,7 @@ export default function AnalysisBoard() {
                   {moves().length === 0 && (
                     <p class="analysis-history-empty">No moves yet.</p>
                   )}
-                </>
+                </section>
               ),
             },
             {

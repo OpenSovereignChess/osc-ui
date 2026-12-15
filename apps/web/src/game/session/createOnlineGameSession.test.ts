@@ -297,35 +297,57 @@ test("a revision gap refreshes instead of executing or committing an out-of-orde
   expect(session.submitMove("e2", "e4")).toBe(false);
 });
 
-test("history stays at its cursor during live updates and reconnect, and disables submission", () => {
+test.each(["live update", "room snapshot"])(
+  "a new move returns history to the live position via %s",
+  (delivery) => {
+    const fixture = serverFixtures[0];
+    const { session } = harness();
+    session.applyServerMove(fixture.move);
+    session.viewHistory(0);
+    expect(session.getSnapshot().pieces).toEqual(piecesOf(fixture.before));
+    expect(session.submitMove("e2", "e4")).toBe(false);
+    const reply = {
+      seq: 2,
+      seat: "player2",
+      orig: "e15",
+      dest: "e13",
+      notation: "reply",
+      position: { ...fixture.move.position, revision: 2, turn: "player1" },
+    } satisfies RoomMove;
+    if (delivery === "live update") {
+      expect(session.applyServerMove(reply)).toBe(true);
+    } else {
+      session.setConnected(false);
+      expect(
+        session.applyServerMoves(
+          [fixture.move, reply],
+          reply.position,
+          fixture.before,
+        ),
+      ).toBe(true);
+      session.setConnected(true);
+    }
+    expect(session.getHistoryIndex()).toBe(2);
+    expect(session.getHistoryLength()).toBe(2);
+    expect(session.getSnapshot().pieces).toEqual(piecesOf(reply.position));
+    expect(session.getState().interaction.viewOnly).toBe(false);
+  },
+);
+
+test("reconnecting without a new move preserves the history cursor", () => {
   const fixture = serverFixtures[0];
   const { session } = harness();
   session.applyServerMove(fixture.move);
   session.viewHistory(0);
-  expect(session.getSnapshot().pieces).toEqual(piecesOf(fixture.before));
-  expect(session.submitMove("e2", "e4")).toBe(false);
-  const reply: RoomMove = {
-    seq: 2,
-    seat: "player2",
-    orig: "e15",
-    dest: "e13",
-    notation: "reply",
-    position: { ...fixture.move.position, revision: 2, turn: "player1" },
-  };
-  session.applyServerMove(reply);
-  expect(session.getHistoryIndex()).toBe(0);
-  expect(session.getHistoryLength()).toBe(2);
   session.setConnected(false);
   session.applyServerMoves(
-    [fixture.move, reply],
-    reply.position,
+    [fixture.move],
+    fixture.move.position,
     fixture.before,
   );
   session.setConnected(true);
   expect(session.getHistoryIndex()).toBe(0);
-  session.viewHistory(2);
-  expect(session.getHistoryIndex()).toBe(2);
-  expect(session.getState().interaction.viewOnly).toBe(false);
+  expect(session.getSnapshot().pieces).toEqual(piecesOf(fixture.before));
 });
 
 test("old rendering-only snapshots fail closed; room switching resets revisions", () => {

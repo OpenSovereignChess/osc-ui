@@ -18,6 +18,7 @@ import Board from "../board/Board.tsx";
 import Coords from "../coords/Coords.tsx";
 import BoardPlayControls from "../play-controls/BoardPlayControls.tsx";
 import GamePanel from "../game-panel/GamePanel.tsx";
+import { createHistoryScroll } from "../move-history/createHistoryScroll.ts";
 import GameTelemetryStrip from "../telemetry/GameTelemetryStrip.tsx";
 import { clockTextForPlayer } from "../../session/boardTelemetry.ts";
 
@@ -39,6 +40,10 @@ export default function Container(props: ContainerProps) {
   // received server sample is never compared with the previous tick's time.
   const [clockTick, setClockTick] = createSignal(0);
   const session = useGameSession();
+  const historyScroll = createHistoryScroll(
+    session.getHistoryIndex,
+    session.getHistoryTurns,
+  );
   const showControls = () => props.showControls ?? true;
   const showBoardTelemetry = () => props.showBoardTelemetry ?? false;
   const boardTelemetry = createMemo(() => session.getBoardTelemetry());
@@ -156,8 +161,12 @@ export default function Container(props: ContainerProps) {
               {
                 id: "moves",
                 label: "Moves",
+                onActivate: historyScroll.revealActiveMove,
                 content: () => (
-                  <section class="play-history" aria-label="Move history">
+                  <section
+                    class="move-history play-history"
+                    aria-label="Move history"
+                  >
                     <div
                       class="play-history-controls"
                       aria-label="History navigation"
@@ -227,7 +236,10 @@ export default function Container(props: ContainerProps) {
                         Earlier positions unavailable.
                       </p>
                     </Show>
-                    <ol class="play-history-list">
+                    <ol
+                      class="play-history-list"
+                      ref={historyScroll.setViewport}
+                    >
                       <For each={session.getHistoryTurns()}>
                         {(turn) => (
                           <li>
