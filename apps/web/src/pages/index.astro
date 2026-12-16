@@ -1,6 +1,7 @@
 ---
 import Layout from "./_Layout.astro";
 import Button from "../app/components/Button.tsx";
+import HomeGames from "../app/home/HomeGames.tsx";
 import { startingPieces } from "../game/rules/fen.ts";
 import "../game/ui/board/board.css";
 import "../../../../packages/board-solid/src/styles/piece.css";
@@ -83,6 +84,8 @@ const heroPieces = Array.from(startingPieces().entries()).map(
       </Button>
     </div>
   </section>
+
+  <HomeGames client:load />
 
   <section id="contact" class="contact-band">
     <div class="site-inner landing-cta">

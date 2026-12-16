@@ -1,4 +1,4 @@
-import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Show } from "solid-js";
 import Button from "../components/Button.tsx";
 import {
   playRoomPath,
@@ -6,16 +6,13 @@ import {
   type CompletedGameSummary,
 } from "../../game/online/protocol.ts";
 import {
-  createGamesLoader,
   completedGameStatus,
   completionTime,
-  fetchMyGames,
   gameStatus,
-  initialGamesState,
   relativeTime,
-  watchProfileVisibility,
   type GamesState,
 } from "./games.ts";
+import { createMyGames } from "./createMyGames.ts";
 import "./profile-games.css";
 
 export function ProfileGamesView(props: {
@@ -147,23 +144,7 @@ function GameRow(props: {
 }
 
 export default function ProfileGames() {
-  const [state, setState] = createSignal(initialGamesState());
-  const loader = createGamesLoader(fetchMyGames, setState);
+  const { state, refresh } = createMyGames();
 
-  onMount(() => {
-    const stopWatching = watchProfileVisibility(
-      () => void loader.refresh(),
-      document,
-      window,
-    );
-    void loader.refresh();
-    onCleanup(() => {
-      stopWatching();
-      loader.dispose();
-    });
-  });
-
-  return (
-    <ProfileGamesView state={state()} retry={() => void loader.refresh()} />
-  );
+  return <ProfileGamesView state={state()} retry={refresh} />;
 }
