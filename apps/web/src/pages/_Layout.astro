@@ -109,8 +109,10 @@ gtag("config", "${googleAnalyticsId}");`;
     --osc-header-height: 48px;
   }
 
-  body.header-mode-board {
-    --osc-header-height: 32px;
+  @media (width > 1023px) {
+    body.header-mode-board {
+      --osc-header-height: 32px;
+    }
   }
 
   main {
@@ -329,10 +331,6 @@ gtag("config", "${googleAnalyticsId}");`;
   }
 
   @media (max-width: 1023px) {
-    body.header-mode-board {
-      --osc-header-height: 36px;
-    }
-
     main {
       min-height: calc(100svh - var(--osc-header-height));
     }
