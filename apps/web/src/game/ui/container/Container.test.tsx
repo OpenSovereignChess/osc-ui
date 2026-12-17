@@ -52,7 +52,7 @@ test("Play renders real Moves and Actions tabs with live player telemetry", () =
   expect(html).toContain('aria-label="Go to previous move"');
   expect(html).toContain('aria-label="Go to next move"');
   expect(html).toContain('aria-label="Return to live position"');
-  expect(html).toContain('class="sr-only" role="status"></div>');
+  expect(html).toContain('class="game-history-announcement" role="status"');
   expect(html).toContain('aria-label="Castle"');
   expect(html).toContain('aria-label="Defect"');
   expect(html).toContain('aria-label="Opponent board telemetry"');

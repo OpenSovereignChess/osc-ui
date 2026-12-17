@@ -142,6 +142,11 @@ export default function Container(props: ContainerProps) {
 
   return (
     <>
+      <Show when={showControls()}>
+        <div class="game-history-announcement" role="status">
+          {historyAnnouncement()}
+        </div>
+      </Show>
       <div
         class={`game-board-shell${showControls() ? "" : " game-board-shell--board-only"}`}
       >
@@ -183,9 +188,6 @@ export default function Container(props: ContainerProps) {
           <BoardSurface />
         )}
         <Show when={showControls()}>
-          <div class="sr-only" role="status">
-            {historyAnnouncement()}
-          </div>
           <GamePanel
             label="Game moves and actions"
             initialTabId="moves"
