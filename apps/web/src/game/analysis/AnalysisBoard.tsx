@@ -20,6 +20,7 @@ import { createHistoryScroll } from "../ui/move-history/createHistoryScroll.ts";
 import type { PromotionRequest } from "../ui/promotion/types.ts";
 import { createAnalysisSession } from "./createAnalysisSession.ts";
 import { fenFromUrl, positionUrl, replaceFenUrl } from "../rules/fen.ts";
+import { lastMoveKeys } from "../rules/lastMove.ts";
 
 import "../ui/container/container.css";
 import "./analysis-board.css";
@@ -285,6 +286,10 @@ export default function AnalysisBoard() {
               checkedKey={
                 isLatest() && session.pending() ? undefined : position()?.check
               }
+              lastMoveKeys={lastMoveKeys(
+                position(),
+                positions()[currentIndex() - 1],
+              )}
               moveHintKeys={legalDestinations()}
               onCancelDrag={() => setSelectedKey(undefined)}
               onMovePiece={(orig, dest) =>

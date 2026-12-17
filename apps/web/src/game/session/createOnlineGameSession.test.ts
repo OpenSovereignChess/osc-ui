@@ -206,6 +206,21 @@ test("normal destinations and promotions are taken only from the snapshot", () =
   expect(session.getSnapshot().pieces).toEqual(piecesOf(fixture.move.position));
 });
 
+test("special actions highlight the king's move when it changes squares", () => {
+  const expected = {
+    "controlled-rook-castle": ["i1", "j1"],
+    "compound-defection": ["e5", "e6"],
+    defection: undefined,
+  } as const;
+
+  for (const [name, keys] of Object.entries(expected)) {
+    const { before, move } = serverFixtures.find((f) => f.name === name)!;
+    const { session } = harness(before);
+    expect(session.applyServerMoves([move], move.position, before)).toBe(true);
+    expect(session.getSnapshot().lastMoveKeys).toEqual(keys);
+  }
+});
+
 test("click/drop submission holds at destination; matching rejection restores the confirmed board", () => {
   const fixture = serverFixtures[0];
   const { session, state } = harness();

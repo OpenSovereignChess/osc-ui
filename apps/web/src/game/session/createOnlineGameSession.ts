@@ -2,6 +2,7 @@ import { batch, createMemo, createSignal, onCleanup } from "solid-js";
 import type { SetStoreFunction } from "solid-js/store";
 import { createBoardActions } from "../input/board.ts";
 import type { State } from "../state/state.ts";
+import { lastMoveKeys } from "../rules/lastMove.ts";
 import type * as types from "../rules/types.ts";
 import type { PromotionRequest } from "../ui/promotion/types.ts";
 import type {
@@ -140,13 +141,12 @@ export function createOnlineGameSession(
       if (!destinations.includes(action.dest)) destinations.push(action.dest);
       dests.set(action.orig, destinations);
     }
-    const last = position?.lastAction;
     setState("interaction", "viewOnly", !canAct());
     setState("position", {
       pieces: piecesOf(position),
       turnColor: position ? position.owned[position.turn] : "white",
       check: position?.check,
-      lastMove: last && "orig" in last ? [last.orig, last.dest] : undefined,
+      lastMove: lastMoveKeys(position, steps().get(index() - 1)?.position),
       movable: { free: false, color: "both", dests },
     });
   }
@@ -412,6 +412,7 @@ export function createOnlineGameSession(
     return {
       checkedKey: choosing || preview ? undefined : position?.check,
       coordinates: state.interaction.coordinates,
+      lastMoveKeys: state.position.lastMove,
       orientation: state.position.orientation,
       selected: state.interaction.selected,
       pieces,

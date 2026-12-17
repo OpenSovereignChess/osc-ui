@@ -59,11 +59,17 @@ for (const intent of ["click", "drag"] as const) {
         );
         expect(state.position.pieces.has("e2")).toBe(true);
         expect(new Map(view.pieces).has("e2")).toBe(false);
+        expect(view.lastMoveKeys).toBeUndefined();
         expect(session.rejectPending(1)).toBe(true);
         expect(new Map(view.pieces).has("e2")).toBe(true);
         expect(session.applyServerMove(move)).toBe(true);
         expect(state.position.pieces.has("e2")).toBe(false);
         expect(session.getHistoryTurns()[0].first?.san).toBe(move.notation);
+        expect(view.lastMoveKeys).toEqual(["e2", "e4"]);
+        session.viewHistory(0);
+        expect(view.lastMoveKeys).toBeUndefined();
+        session.viewHistory(1);
+        expect(view.lastMoveKeys).toEqual(["e2", "e4"]);
       } finally {
         dispose();
       }

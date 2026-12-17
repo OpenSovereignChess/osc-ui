@@ -39,6 +39,7 @@ type BoardViewProps = {
   checkedKey?: BoardKey;
   children?: JSX.Element;
   fallback?: JSX.Element;
+  lastMoveKeys?: readonly BoardKey[];
   moveHintKeys?: Iterable<BoardKey>;
   onCancelDrag?: (key: BoardKey) => void;
   onMovePiece?: (orig: BoardKey, dest: BoardKey) => void;
@@ -257,6 +258,16 @@ export default function BoardView(props: BoardViewProps) {
             key={key}
             orientation={props.orientation}
             piece={pieces().get(key)!}
+          />
+        )}
+      </For>
+      <For each={props.lastMoveKeys}>
+        {(key) => (
+          <HighlightSquare
+            bounds={props.bounds}
+            colorClass="last-move"
+            key={key}
+            orientation={props.orientation}
           />
         )}
       </For>
