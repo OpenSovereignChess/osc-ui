@@ -68,31 +68,6 @@ func (g savedGame) position() (rules.Position, rules.DrawHistory, error) {
 	return p, draws, nil
 }
 
-func otherSeat(seat protocol.Seat) protocol.Seat {
-	if seat == protocol.SeatPlayer1 {
-		return protocol.SeatPlayer2
-	}
-	return protocol.SeatPlayer1
-}
-
-func boardResult(p rules.Position, status rules.Status, draws rules.DrawHistory, now string) *protocol.GameResult {
-	result := &protocol.GameResult{CompletedAt: now}
-	switch {
-	case status == rules.Checkmate:
-		result.Reason, result.Winner = "checkmate", otherSeat(gameops.Seat(p))
-	case status == rules.Stalemate:
-		result.Reason = "stalemate"
-	case p.DeadPosition():
-		result.Reason = "dead_position"
-	default:
-		result.Reason = rules.AutomaticDraw(draws.Current(p))
-		if result.Reason == "" {
-			return nil
-		}
-	}
-	return result
-}
-
 // writeLifecycle runs in the same immediate transaction as any board change.
 func writeLifecycle(ctx context.Context, tx *sql.Tx, g savedGame, now string) error {
 	status := "active"
@@ -157,7 +132,7 @@ func (s *SQLite) ApplyGameCommand(ctx context.Context, code, userID string, comm
 		}
 		g.game.DrawOffer = seat
 	case "accept_draw", "decline_draw":
-		if g.game.DrawOffer != otherSeat(seat) {
+		if g.game.DrawOffer != gameops.OtherSeat(seat) {
 			return update, gameCommandError("no draw offer from your opponent")
 		}
 		g.game.DrawOffer = ""
@@ -165,7 +140,7 @@ func (s *SQLite) ApplyGameCommand(ctx context.Context, code, userID string, comm
 			g.game.Result = &protocol.GameResult{Reason: "agreement", CompletedAt: now}
 		}
 	case "resign":
-		g.game.Result = &protocol.GameResult{Reason: "resignation", Winner: otherSeat(seat), CompletedAt: now}
+		g.game.Result = &protocol.GameResult{Reason: "resignation", Winner: gameops.OtherSeat(seat), CompletedAt: now}
 	default:
 		return update, gameCommandError("unknown game command")
 	}

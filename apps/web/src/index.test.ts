@@ -28,7 +28,7 @@ test("home page renders", async () => {
   expect(html).toContain("<title>Play Sovereign Chess</title>");
   expect(html).toContain('<html lang="en">');
   expect(html).toContain("Play Sovereign Chess");
-  expect(html).toContain("Start a match");
+  expect(html).toContain("Start a game");
   expect(html).toContain('href="/play"');
   expect(html).toContain("support@playsovereignchess.com");
   expect(html).toContain('href="https://legacy.playsovereignchess.com/"');

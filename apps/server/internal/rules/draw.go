@@ -3,6 +3,7 @@ package rules
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"strings"
 )
 
 const (
@@ -33,6 +34,30 @@ func (h *DrawHistory) Record(before Position, action Action, after Position) {
 
 func (h DrawHistory) Current(p Position) (repetitions, quietPlies int) {
 	return h.Counts[p.repetitionKey()], h.QuietPlies
+}
+
+// ValidFor checks structural consistency for draw history carried by a client.
+// It cannot certify that the counts came from a particular sequence of moves.
+func (h DrawHistory) ValidFor(p Position) bool {
+	if h.QuietPlies < 0 || h.QuietPlies > quietPliesToDraw ||
+		uint64(h.QuietPlies) > p.Ply || len(h.Counts) > h.QuietPlies+1 {
+		return false
+	}
+	current := p.repetitionKey()
+	if h.Counts[current] < 1 {
+		return false
+	}
+	total := 0
+	for key, count := range h.Counts {
+		if len(key) != sha256.Size*2 || strings.ContainsFunc(key, func(c rune) bool {
+			return !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f')
+		}) || count < 1 || count > repetitionsToDraw ||
+			(count == repetitionsToDraw && key != current) {
+			return false
+		}
+		total += count
+	}
+	return total == h.QuietPlies+1
 }
 
 func AutomaticDraw(repetitions, quietPlies int) string {

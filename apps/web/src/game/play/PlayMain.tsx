@@ -269,6 +269,7 @@ export default function PlayMain() {
                     </Button>
                   </div>
                 </form>
+                <Button href="/play/computer">Play against computer</Button>
               </div>
             </Show>
 

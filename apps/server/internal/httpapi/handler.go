@@ -55,6 +55,8 @@ func NewHandler(roomStore *rooms.Store, sessions sessionStore, webSocketOrigins 
 	mux.HandleFunc("GET /healthz", handleHealth)
 	mux.Handle("POST /api/analysis", newAnalysisHandler())
 	mux.HandleFunc("OPTIONS /api/analysis", handleOptions)
+	mux.Handle("POST /api/computer", newComputerHandler())
+	mux.HandleFunc("OPTIONS /api/computer", handleOptions)
 	mux.HandleFunc("GET /api/me/games", handler.handleMyGames)
 	mux.HandleFunc("OPTIONS /api/me/games", handleOptions)
 	mux.HandleFunc("POST /api/rooms", handler.handleCreateRoom)

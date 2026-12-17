@@ -3,7 +3,7 @@ import type { BoardActions } from "../input/board.ts";
 import type { State } from "../state/state.ts";
 import type * as types from "../rules/types.ts";
 import type { PromotionRequest } from "../ui/promotion/types.ts";
-import type { BoardTelemetry } from "./boardTelemetry.ts";
+import type { BoardCaptures, BoardTelemetry } from "./boardTelemetry.ts";
 import type {
   GameCommand,
   GameState,
@@ -94,6 +94,7 @@ export interface GameSession {
     moves: readonly SessionAction[],
     position?: PositionView,
     initialPosition?: PositionView,
+    captures?: BoardCaptures,
   ) => boolean | void;
   flipOrientation: () => void;
   getCastleActions: Accessor<readonly SessionActionOption[]>;

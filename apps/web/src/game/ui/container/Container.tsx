@@ -27,6 +27,7 @@ import "./container.css";
 
 type ContainerProps = {
   showBoardTelemetry?: boolean;
+  showTurnClock?: boolean;
   showControls?: boolean;
   gameActions?: JSX.Element;
 };
@@ -47,6 +48,8 @@ export default function Container(props: ContainerProps) {
   );
   const showControls = () => props.showControls ?? true;
   const showBoardTelemetry = () => props.showBoardTelemetry ?? false;
+  const showTurnClock = () =>
+    showBoardTelemetry() && props.showTurnClock !== false;
   const boardTelemetry = createMemo(() => session.getBoardTelemetry());
   const telemetryStripStyle = createMemo(() => {
     const boardBounds = bounds();
@@ -74,7 +77,7 @@ export default function Container(props: ContainerProps) {
   onMount(() => {
     const onFlipBoard = (): void => session.flipOrientation();
     window.addEventListener("osc:flip-board", onFlipBoard);
-    const clockInterval = showBoardTelemetry()
+    const clockInterval = showTurnClock()
       ? window.setInterval(() => setClockTick((tick) => tick + 1), 1000)
       : undefined;
     onCleanup(() => {
@@ -151,7 +154,11 @@ export default function Container(props: ContainerProps) {
                   boardTelemetry().top.side === boardTelemetry().turn
                 }
                 ariaLabel="Opponent board telemetry"
-                clock={clockFor(boardTelemetry().top.side)}
+                clock={
+                  showTurnClock()
+                    ? clockFor(boardTelemetry().top.side)
+                    : undefined
+                }
                 player={boardTelemetry().top}
               />
             </div>
@@ -163,7 +170,11 @@ export default function Container(props: ContainerProps) {
                   boardTelemetry().bottom.side === boardTelemetry().turn
                 }
                 ariaLabel="Current player board telemetry"
-                clock={clockFor(boardTelemetry().bottom.side)}
+                clock={
+                  showTurnClock()
+                    ? clockFor(boardTelemetry().bottom.side)
+                    : undefined
+                }
                 player={boardTelemetry().bottom}
               />
             </div>

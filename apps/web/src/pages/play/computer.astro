@@ -1,0 +1,12 @@
+---
+import Layout from "../_Layout.astro";
+import ComputerBoard from "../../game/computer/ComputerBoard.tsx";
+---
+
+<Layout
+  title="Play against computer | Play Sovereign Chess"
+  showFooter={false}
+  headerMode="board"
+>
+  <ComputerBoard client:only="solid-js" />
+</Layout>

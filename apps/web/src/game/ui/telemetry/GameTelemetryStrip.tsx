@@ -11,7 +11,7 @@ import "./game-telemetry-strip.css";
 
 export type GameTelemetryStripProps = {
   player: BoardPlayerTelemetry;
-  clock: string;
+  clock?: string;
   active?: boolean;
   ariaLabel?: string;
 };
@@ -121,7 +121,9 @@ export default function GameTelemetryStrip(props: GameTelemetryStripProps) {
           />
           <span class="game-telemetry-strip__name">{props.player.label}</span>
         </div>
-        <span class="game-telemetry-strip__clock">{props.clock}</span>
+        <Show when={props.clock}>
+          <span class="game-telemetry-strip__clock">{props.clock}</span>
+        </Show>
 
         <Show when={hasDetails()}>
           <div class="game-telemetry-strip__details">

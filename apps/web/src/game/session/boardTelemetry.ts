@@ -1,6 +1,8 @@
 import type { Color, Piece, Side } from "../rules/types.ts";
 import type { OnlineSeat } from "./types.ts";
 
+export type BoardCaptures = Readonly<Record<Side, readonly Piece[]>>;
+
 export interface BoardPlayerTelemetry {
   readonly side: Side;
   readonly label: string;

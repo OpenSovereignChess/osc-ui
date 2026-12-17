@@ -437,11 +437,11 @@ func (s *SQLite) ApplyMove(ctx context.Context, roomCode string, moveUserID stri
 		return protocol.Move{}, err
 	}
 	g.game.Version++
-	if g.game.DrawOffer == otherSeat(seat) {
+	if g.game.DrawOffer == gameops.OtherSeat(seat) {
 		g.game.DrawOffer = ""
 	}
 	view := gameops.LiveView(next, &g.game)
-	g.game.Result = boardResult(next, rules.Status(view.Status), draws, now)
+	g.game.Result = gameops.BoardResult(next, rules.Status(view.Status), draws, now)
 	if g.game.Result != nil {
 		g.game.DrawOffer = ""
 		view.LegalActions = nil

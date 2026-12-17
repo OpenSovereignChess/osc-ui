@@ -108,6 +108,12 @@ func Seat(p rules.Position) protocol.Seat {
 // View includes all options for the side to move, so selection needs no round trip.
 func View(p rules.Position) *protocol.PositionView {
 	status, actions := p.StatusAndLegalActions()
+	return ViewWithActions(p, status, actions)
+}
+
+// ViewWithActions renders a previously evaluated position. Pass no actions
+// for a historical, completed, or otherwise non-interactive position.
+func ViewWithActions(p rules.Position, status rules.Status, actions []rules.Action) *protocol.PositionView {
 	view := positionView(p, status)
 	for _, action := range actions {
 		next, err := p.Apply(action)

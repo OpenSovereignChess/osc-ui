@@ -62,6 +62,24 @@ browser can still browse positions it has already visited. The editor places,
 moves, erases and exports pieces locally; FEN import uses the server. A loaded
 setup keeps its metadata, with castling rights cleared after piece edits.
 
+## Computer play
+
+`POST /api/computer` accepts JSON and returns `{state, position}`. Send
+`{"operation":"start"}` to start the standard game with the human as Player 1.
+Send `{"operation":"human","state":{…},"action":{…}}` with one of the returned
+legal actions (including its `seq`), then
+`{"operation":"computer","state":{…}}` with the updated state to get the
+computer's reply. Each accepted turn advances one ply. Pass `state` back
+unchanged; it includes the full rules position and draw counters. The board
+snapshot includes the last action, notation, and any result. Only an active
+human turn returns legal options.
+
+The endpoint uses no room, cookie, or database. The browser saves progress in
+the tab's session storage. Requests are limited to 16 KiB and two concurrent
+requests, independently of Analysis. Saturated requests return `429` with
+`Retry-After: 1`. The bundled Caddyfile already proxies this endpoint; include
+`/api/computer` if your proxy routes API paths individually.
+
 ## Profile game list
 
 `GET /api/me/games` returns `games` (active summaries) and `completedGames` (results)
@@ -90,6 +108,7 @@ internal/rooms/      live websocket presence and broadcasting
 internal/protocol/   JSON message envelopes and payloads
 internal/storage/    SQLite transactions, schema migrations and durable state
 internal/gameops/    stateless protocol-to-rules action/position adapter
+internal/computer/   weighted random move selection using the rules engine
 internal/rules/      pure authoritative Go engine
 ```
 

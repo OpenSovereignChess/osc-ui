@@ -77,7 +77,7 @@ func migrateLifecycle(ctx context.Context, tx *sql.Tx) error {
 			return err
 		}
 		now := nowString()
-		g.game.Result = boardResult(p, p.Status(), draws, now)
+		g.game.Result = gameops.BoardResult(p, p.Status(), draws, now)
 		if g.game.Result != nil {
 			if err := writeLifecycle(ctx, tx, g, now); err != nil {
 				return err

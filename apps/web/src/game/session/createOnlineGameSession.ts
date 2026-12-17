@@ -11,7 +11,11 @@ import type {
   LegalOption,
   PositionView,
 } from "../online/protocol.ts";
-import { boardTelemetryOrder, type BoardTelemetry } from "./boardTelemetry.ts";
+import {
+  boardTelemetryOrder,
+  type BoardCaptures,
+  type BoardTelemetry,
+} from "./boardTelemetry.ts";
 import type { GameSession, OnlineSeat, SessionAction } from "./types.ts";
 
 function isSnapshot(value?: PositionView): value is AuthoritativePosition {
@@ -51,11 +55,12 @@ function sameAction(a: SessionAction, b: SessionAction): boolean {
 
 type Step = {
   position: AuthoritativePosition;
-  captures?: Record<"player1" | "player2", types.Piece[]>;
+  captures?: BoardCaptures;
 };
 
 export interface OnlineGameSession extends GameSession {
   setConnected: (connected: boolean) => void;
+  setInteractionEnabled: (enabled: boolean) => void;
   rejectPending: (seq?: number) => boolean;
   refreshOnline: () => void;
   resetOnline: () => void;
@@ -72,6 +77,8 @@ export function createOnlineGameSession(
     onGameCommand?: (command: GameCommand) => boolean | void;
     onRefresh?: () => void;
     pendingTimeoutMs?: number;
+    previewPendingMove?: boolean;
+    playerLabels?: Partial<Record<types.Side, string>>;
   } = {},
 ): OnlineGameSession {
   const board = createBoardActions(setState);
@@ -82,6 +89,7 @@ export function createOnlineGameSession(
   const [seat, setSeat] = createSignal<OnlineSeat>();
   const [connected, setConnectedSignal] = createSignal(false);
   const [synchronized, setSynchronized] = createSignal(false);
+  const [interactionEnabled, setInteractionEnabled] = createSignal(true);
   const [pending, setPending] = createSignal<LegalOption>();
   const [pendingCommand, setPendingCommand] = createSignal<number>();
   const [promotion, setPromotion] = createSignal<PromotionRequest>();
@@ -94,6 +102,7 @@ export function createOnlineGameSession(
   const browsing = () => !!live() && index() !== revision();
   const displayed = () => steps().get(index());
   const canUseControls = () =>
+    interactionEnabled() &&
     connected() &&
     synchronized() &&
     !pending() &&
@@ -304,6 +313,7 @@ export function createOnlineGameSession(
     actions: readonly SessionAction[],
     position?: PositionView,
     initial?: PositionView,
+    savedCaptures?: BoardCaptures,
   ) {
     if (!isSnapshot(position)) {
       setConnected(false); // Fail closed against an old/incompatible server.
@@ -342,6 +352,7 @@ export function createOnlineGameSession(
         restored.set(action.position.revision, previous);
       }
       const captures =
+        savedCaptures ??
         restored.get(position.revision)?.captures ??
         (position.revision === 0 ? { player1: [], player2: [] } : undefined);
       restored.set(position.revision, { position, captures });
@@ -390,7 +401,10 @@ export function createOnlineGameSession(
       pieces.delete(choosing.orig);
       pieces.set(choosing.dest, choosing.piece);
     }
-    const preview = !browsing() ? pending()?.preview : undefined;
+    const preview =
+      !browsing() && options.previewPendingMove !== false
+        ? pending()?.preview
+        : undefined;
     for (const [key, piece] of Object.entries(preview ?? {})) {
       if (piece) pieces.set(key as types.Key, piece);
       else pieces.delete(key as types.Key);
@@ -412,7 +426,12 @@ export function createOnlineGameSession(
     const player = (side: "player1" | "player2") => ({
       side,
       label:
-        side === seat() ? "You" : side === "player1" ? "Player 1" : "Player 2",
+        options.playerLabels?.[side] ??
+        (side === seat()
+          ? "You"
+          : side === "player1"
+            ? "Player 1"
+            : "Player 2"),
       currentRegime:
         position?.owned[side] ??
         (side === "player1" ? ("white" as const) : ("black" as const)),
@@ -476,6 +495,12 @@ export function createOnlineGameSession(
         sync();
       }),
     setConnected,
+    setInteractionEnabled: (enabled) =>
+      batch(() => {
+        setInteractionEnabled(enabled);
+        if (!enabled) clearPending();
+        sync();
+      }),
     rejectPending: (seq) => {
       if (!pending() || (seq !== undefined && seq !== pending()!.action.seq))
         return false;
