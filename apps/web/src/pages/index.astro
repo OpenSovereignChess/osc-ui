@@ -24,7 +24,10 @@ const heroPieces = Array.from(startingPieces().entries()).map(
 ---
 
 <Layout title="Play Sovereign Chess">
-  <section class="home-hero landing-section--solid">
+  <section
+    class="home-hero landing-section--solid"
+    data-analytics-surface="home_hero"
+  >
     <div class="site-inner home-hero__grid">
       <div class="home-hero__copy">
         <p class="eyebrow">Sovereign Chess online</p>
@@ -34,11 +37,18 @@ const heroPieces = Array.from(startingPieces().entries()).map(
           friend in your browser. No sign-ups or downloads required.
         </p>
         <div class="button-row">
-          <Button variant="primary" href="/play">Start a game</Button>
+          <Button
+            variant="primary"
+            href="/play"
+            data-analytics-control="start_game"
+          >
+            Start a game
+          </Button>
           <Button
             href="https://www.infinitepigames.com/sc-rules"
             target="_blank"
             rel="noopener"
+            data-analytics-control="read_rules"
           >
             Read the rules
           </Button>

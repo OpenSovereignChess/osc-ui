@@ -8,6 +8,7 @@ import {
   onCleanup,
   onMount,
 } from "solid-js";
+import { trackControl } from "../../app/analytics.ts";
 import Button from "../../app/components/Button.tsx";
 import { createBoardBounds } from "../ui/board/createBoardBounds.ts";
 import PromotionPicker from "../ui/promotion/PromotionPicker.tsx";
@@ -95,6 +96,7 @@ export default function AnalysisBoard() {
       .map((option) => ({
         label: option.label ?? kind,
         onClick: () => {
+          trackControl("analysis", kind);
           cancelPromotion();
           void session.play(option);
         },
@@ -159,7 +161,10 @@ export default function AnalysisBoard() {
       ({ action }) => "promotion" in action && action.promotion === role,
     );
     cancelPromotion();
-    if (choice) void session.play(choice);
+    if (choice) {
+      trackControl("analysis", "promote");
+      void session.play(choice);
+    }
   };
 
   const cancelPromotion = (): void => {
@@ -314,6 +319,7 @@ export default function AnalysisBoard() {
         <GamePanel
           label="Analysis moves, actions, and position"
           initialTabId="moves"
+          onTabSelect={(id) => trackControl("analysis", `tab_${id}`)}
           tabs={[
             {
               id: "moves",
@@ -338,6 +344,7 @@ export default function AnalysisBoard() {
                   <div class="analysis-history-controls">
                     <Button
                       aria-label="Go to first move"
+                      data-analytics-control="history_first"
                       disabled={currentIndex() === 0}
                       onClick={goToFirst}
                       size="sm"
@@ -346,6 +353,7 @@ export default function AnalysisBoard() {
                     </Button>
                     <Button
                       aria-label="Go to previous move"
+                      data-analytics-control="history_previous"
                       disabled={currentIndex() === 0}
                       onClick={goToPrevious}
                       size="sm"
@@ -354,6 +362,7 @@ export default function AnalysisBoard() {
                     </Button>
                     <Button
                       aria-label="Go to next move"
+                      data-analytics-control="history_next"
                       disabled={isLatest()}
                       onClick={goToNext}
                       size="sm"
@@ -362,6 +371,7 @@ export default function AnalysisBoard() {
                     </Button>
                     <Button
                       aria-label="Go to last move"
+                      data-analytics-control="history_last"
                       disabled={isLatest()}
                       onClick={goToLast}
                       size="sm"
@@ -382,6 +392,7 @@ export default function AnalysisBoard() {
                           </span>
                           {turn.first && (
                             <button
+                              data-analytics-control="history_select_move"
                               classList={{
                                 future: currentIndex() < turn.number * 2 - 1,
                               }}
@@ -400,6 +411,7 @@ export default function AnalysisBoard() {
                           )}
                           {turn.second && (
                             <button
+                              data-analytics-control="history_select_move"
                               classList={{
                                 future: currentIndex() < turn.number * 2,
                               }}
@@ -449,12 +461,18 @@ export default function AnalysisBoard() {
                     value={currentFen()}
                   />
                   <div class="analysis-fen-actions">
-                    <Button size="sm" disabled={!position()} onClick={copyFen}>
+                    <Button
+                      size="sm"
+                      disabled={!position()}
+                      onClick={copyFen}
+                      data-analytics-control="copy_fen"
+                    >
                       Copy FEN
                     </Button>
                     <Button
                       href={position() ? editPositionHref() : "/editor"}
                       size="sm"
+                      data-analytics-control="edit_position"
                     >
                       Edit position
                     </Button>
@@ -475,6 +493,7 @@ export default function AnalysisBoard() {
                     size="sm"
                     disabled={session.busy() || !fenInput().trim()}
                     onClick={() => void loadPosition(fenInput(), true)}
+                    data-analytics-control="load_fen"
                   >
                     Load FEN
                   </Button>
@@ -514,11 +533,16 @@ export default function AnalysisBoard() {
         <Button
           size="sm"
           onClick={() => void loadPosition(fenInput() || undefined, true)}
+          data-analytics-control="retry"
         >
           Retry
         </Button>
         <Show when={fenInput()}>
-          <Button size="sm" onClick={() => void loadPosition(undefined, true)}>
+          <Button
+            size="sm"
+            onClick={() => void loadPosition(undefined, true)}
+            data-analytics-control="load_starting_position"
+          >
             Load starting position
           </Button>
         </Show>

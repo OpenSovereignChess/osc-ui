@@ -173,6 +173,47 @@ test("restores the latest tab save when returning via the back-forward cache", a
   }
 });
 
+test("tracks a successful computer game start once, even after retry and reload", async () => {
+  browser();
+  const gtag = vi.fn();
+  Object.assign(window, {
+    gtag,
+    location: new URL("https://playsovereignchess.com/play/computer#private"),
+  });
+  vi.stubGlobal("document", {
+    referrer: "https://playsovereignchess.com/play?room=INVITE",
+  });
+  const request = vi
+    .fn<typeof requestComputer>()
+    .mockRejectedValueOnce(new Error("Try again."))
+    .mockResolvedValueOnce(initial);
+  const first = open(request);
+  try {
+    await vi.waitFor(() =>
+      expect(first.session.failed()?.operation).toBe("start"),
+    );
+    expect(gtag).not.toHaveBeenCalled();
+    first.session.retry();
+    await vi.waitFor(() => expect(first.session.position()?.revision).toBe(0));
+    expect(gtag).toHaveBeenCalledExactlyOnceWith("event", "game_started", {
+      game_mode: "computer",
+      page_location: "https://playsovereignchess.com/play/computer",
+      page_referrer: "https://playsovereignchess.com/play",
+    });
+  } finally {
+    first.dispose();
+  }
+
+  const restored = open(request);
+  try {
+    expect(restored.session.position()?.revision).toBe(0);
+    expect(gtag).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledTimes(2);
+  } finally {
+    restored.dispose();
+  }
+});
+
 test("retries from the last accepted position and keeps a terminal human move on reload", async () => {
   browser();
   const terminal = snapshot({

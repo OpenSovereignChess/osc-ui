@@ -29,6 +29,7 @@ import { loadEditorSetup } from "../analysis/api.ts";
 import { createBoardActions } from "../input/board.ts";
 import { createEditorActions } from "../input/editor.ts";
 import { defaults } from "../state/state.ts";
+import { trackControl } from "../../app/analytics.ts";
 import Button from "../../app/components/Button.tsx";
 import ColorSwatch from "../../app/components/ColorSwatch.tsx";
 import Board from "../ui/board/Board.tsx";
@@ -266,6 +267,9 @@ export default function EditorShell() {
 
     const onEnd = (endEvent: PointerEvent) => {
       cleanup();
+      if (endEvent.type === "pointerup") {
+        trackControl("board_editor", "select_piece");
+      }
       if (dragged) {
         applyDropAtClientPosition(endEvent.clientX, endEvent.clientY);
         setPaletteDrag(undefined);
@@ -291,7 +295,7 @@ export default function EditorShell() {
   };
 
   return (
-    <section class="editor-shell">
+    <section class="editor-shell" data-analytics-surface="board_editor">
       <aside class="editor-panel">
         <p class="editor-eyebrow">Position setup</p>
         <h1>Board editor</h1>
@@ -306,13 +310,24 @@ export default function EditorShell() {
             variant={eraseModeActive() ? "primary" : "secondary"}
             size="sm"
             onClick={editor.toggleEraseMode}
+            data-analytics-control="erase"
           >
             Erase
           </Button>
-          <Button class="editor-tool" size="sm" onClick={editor.stopDropMode}>
+          <Button
+            class="editor-tool"
+            size="sm"
+            onClick={editor.stopDropMode}
+            data-analytics-control="stop_placing"
+          >
             Stop placing
           </Button>
-          <Button class="editor-tool" size="sm" onClick={clearBoard}>
+          <Button
+            class="editor-tool"
+            size="sm"
+            onClick={clearBoard}
+            data-analytics-control="clear_board"
+          >
             Clear board
           </Button>
         </div>
@@ -329,7 +344,10 @@ export default function EditorShell() {
                 class="editor-color-swatch"
                 classList={{ active: paletteColor() === color }}
                 selected={paletteColor() === color}
-                onClick={() => setPaletteColor(color)}
+                onClick={() => {
+                  trackControl("board_editor", "select_piece_color");
+                  setPaletteColor(color);
+                }}
               />
             )}
           </For>
@@ -373,10 +391,18 @@ export default function EditorShell() {
             value={currentFen()}
           />
           <div class="editor-fen-actions">
-            <Button size="sm" onClick={copyFen}>
+            <Button
+              size="sm"
+              onClick={copyFen}
+              data-analytics-control="copy_fen"
+            >
               Copy FEN
             </Button>
-            <Button href={analysisPositionHref()} size="sm">
+            <Button
+              href={analysisPositionHref()}
+              size="sm"
+              data-analytics-control="analyze_position"
+            >
               Analyze position
             </Button>
           </div>
@@ -396,6 +422,7 @@ export default function EditorShell() {
             size="sm"
             disabled={loading() || !fenInput().trim()}
             onClick={() => void loadFen(fenInput())}
+            data-analytics-control="load_fen"
           >
             Load FEN
           </Button>

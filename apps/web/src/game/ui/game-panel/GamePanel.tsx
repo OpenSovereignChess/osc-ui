@@ -21,6 +21,7 @@ interface GamePanelProps {
   readonly label: string;
   readonly tabs: readonly GamePanelTab[];
   readonly initialTabId: string;
+  readonly onTabSelect?: (id: string) => void;
 }
 
 export default function GamePanel(props: GamePanelProps) {
@@ -30,6 +31,10 @@ export default function GamePanel(props: GamePanelProps) {
   const panels = new Map<string, HTMLDivElement>();
   const tabId = (tab: GamePanelTab) => `${id}-tab-${tab.id}`;
   const panelId = (tab: GamePanelTab) => `${id}-panel-${tab.id}`;
+  const selectTab = (tab: GamePanelTab) => {
+    setActiveId(tab.id);
+    props.onTabSelect?.(tab.id);
+  };
 
   createEffect(() => {
     const tab = props.tabs.find((entry) => entry.id === activeId());
@@ -54,7 +59,7 @@ export default function GamePanel(props: GamePanelProps) {
               aria-controls={panelId(tab)}
               aria-selected={activeId() === tab.id}
               tabIndex={activeId() === tab.id ? 0 : -1}
-              onClick={() => setActiveId(tab.id)}
+              onClick={() => selectTab(tab)}
               onKeyDown={(event) => {
                 const index = tabIndexForKey(
                   event.key,
@@ -64,7 +69,7 @@ export default function GamePanel(props: GamePanelProps) {
                 if (index === undefined) return;
                 event.preventDefault();
                 const next = props.tabs[index];
-                setActiveId(next.id);
+                selectTab(next);
                 buttons.get(next.id)?.focus();
               }}
             >

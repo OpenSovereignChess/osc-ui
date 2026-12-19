@@ -48,6 +48,14 @@ gtag("config", "${googleAnalyticsId}");`;
       <slot />
     </main>
     {showFooter && <Footer />}
+    <script>
+      import { trackControlClick } from "../app/analytics.ts";
+
+      if (import.meta.env.PROD) {
+        document.addEventListener("click", trackControlClick, true);
+        document.addEventListener("auxclick", trackControlClick, true);
+      }
+    </script>
   </body>
 </html>
 

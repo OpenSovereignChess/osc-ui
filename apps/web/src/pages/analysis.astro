@@ -9,7 +9,10 @@ import AnalysisBoard from "../game/analysis/AnalysisBoard.tsx";
   showFooter={false}
   headerMode="board"
 >
-  <section class="app-workbench analysis-workbench">
+  <section
+    class="app-workbench analysis-workbench"
+    data-analytics-surface="analysis"
+  >
     <div class="app-canvas analysis-canvas">
       <div class="analysis-toolbar ui-panel">
         <div>
@@ -17,7 +20,9 @@ import AnalysisBoard from "../game/analysis/AnalysisBoard.tsx";
           <h1>Board analysis</h1>
         </div>
         <div class="button-row">
-          <Button href="/editor">Set up board</Button>
+          <Button href="/editor" data-analytics-control="set_up_board">
+            Set up board
+          </Button>
           <Button disabled>Import PGN</Button>
         </div>
       </div>

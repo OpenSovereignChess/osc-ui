@@ -10,6 +10,7 @@ import {
 import { GameProvider } from "../provider/GameProvider.tsx";
 import { useGameSession } from "../session/useGameSession.ts";
 import type { SessionAction } from "../session/types.ts";
+import { trackGameStarted } from "../../app/analytics.ts";
 import Button from "../../app/components/Button.tsx";
 import Container from "../ui/container/Container.tsx";
 import {
@@ -168,10 +169,13 @@ export default function PlayMain() {
         throw new Error("Could not create room.");
       }
       const body = (await response.json()) as { roomCode: string };
-      connect(body.roomCode, {
+      const code = normalizeRoomCode(body.roomCode);
+      if (!code) throw new Error("Could not create room.");
+      connect(code, {
         optimisticPlayers: 1,
         optimisticSeat: "player1",
       });
+      trackGameStarted("online");
     } catch (err) {
       setStatus("error");
       setError(err instanceof Error ? err.message : "Could not create room.");

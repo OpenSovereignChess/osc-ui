@@ -1,5 +1,6 @@
 import { batch, createSignal, onCleanup } from "solid-js";
 import { createStore } from "solid-js/store";
+import { trackGameStarted } from "../../app/analytics.ts";
 import type { BoardCaptures } from "../session/boardTelemetry.ts";
 import { createOnlineGameSession } from "../session/createOnlineGameSession.ts";
 import type { SessionAction } from "../session/types.ts";
@@ -185,6 +186,7 @@ export function createComputerSession(request = requestComputer) {
       }
       if (body.operation === "start") {
         replaceGame(next);
+        trackGameStarted("computer");
       } else {
         const move = {
           ...next.position.lastAction!,
